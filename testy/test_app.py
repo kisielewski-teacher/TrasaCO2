@@ -82,7 +82,7 @@ def test_zakladka_pomoc_pokazuje_instrukcje_i_metodyke_bez_czesci_instalacyjnej(
     tekst = " ".join(m.value for m in at.markdown)
     assert "Import CSV i scenariusz" in tekst and "Wzór podstawowy" in tekst
     assert "pip install" not in tekst and "streamlit run" not in tekst   # sekcja „Uruchomienie” jest dla instalującego
-    assert [e.label for e in at.expander if not e.label.startswith("Co to znaczy")] == ["Instrukcja użytkownika", "Metodyka obliczeń i ograniczenia"]
+    assert [e.label for e in at.expander if not e.label.startswith(("Co to znaczy", "Opcje zaawansowane"))] == ["Instrukcja użytkownika", "Metodyka obliczeń i ograniczenia"]
 
 
 def test_przyklad_csv_do_pobrania_jest_poprawnym_plikiem():

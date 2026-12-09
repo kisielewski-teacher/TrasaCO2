@@ -151,30 +151,32 @@ with t1:
     b_odbiorca = c[1].checkbox("Odbiorca ma bocznicę kolejową", key="b_odbiorca")
     ladunek = c[2].selectbox("Ładunek na kolei", M.LADUNKI_KOLEJ, key="ladunek",
                              help="Współczynniki z GLEC v3.1 (Table 4 i 5) zależą od rodzaju ładunku, np. kontener jest niższy od średniej, a samochody wyższe. Wariant intermodalny zawsze liczy kontener.")
-    c = st.columns(4)
-    lotnisko = c[0].checkbox("Lotnisko cargo przy nadawcy i odbiorcy", key="lotnisko", help="Odblokowuje wariant lotniczy (dowóz drogowy, przelot, dowóz drogowy).")
-    droga_wodna = c[1].checkbox("Droga wodna przy nadawcy i odbiorcy", key="droga_wodna", help="Odblokowuje wariant wodny śródlądowy (dowóz drogowy do portu, żegluga, dowóz).")
-    km_lot = c[2].number_input("Odległość lotnicza [km] (0 = szacunek)", 0.0, 20000.0, key="km_lot",
-                               help="Po linii prostej; przycisk z mapy wpisuje ją między miejscowościami (nie między lotniskami). Gdy 0, aplikacja przyjmuje część odległości drogowej (parametr wsp_lot, PRZYKŁAD).")
-    km_wod = c[3].number_input("Odległość wodna [km] (0 = szacunek)", 0.0, 20000.0, key="km_wod",
-                               help="Po drodze wodnej. Gdy 0, aplikacja przyjmuje wielokrotność odległości drogowej (parametr wsp_woda, PRZYKŁAD).")
-    c = st.columns(2)
-    rodzaj_lotu = c[0].selectbox("Rodzaj przewozu lotniczego", list(M.LOTY), help="GLEC v3.1 Table 1: frachtowiec jest bardziej emisyjny na krótkich trasach, luk pasażerski na długich.")
-    typ_statku = c[1].selectbox("Typ statku śródlądowego", list(M.STATKI), key="typ_statku",
-                                help="GLEC v3.1 Table 2: mniejsze statki są wyraźnie bardziej emisyjne na tonokilometr.")
-    c = st.columns(3)
-    port_morski = c[0].checkbox("Port morski przy nadawcy i odbiorcy", key="port_morski", help="Odblokowuje wariant morski (dowóz drogowy do portu, rejs, dowóz).")
-    km_mor = c[1].number_input("Odległość morska [km] (0 = szacunek)", 0.0, 20000.0, key="km_mor",
-                               help="Najkrótsza trasa morska między portami. Gdy 0, aplikacja przyjmuje odległość drogową (parametr wsp_morze, PRZYKŁAD).")
-    typ_morski = c[2].selectbox("Rodzaj statku morskiego", list(M.STATKI_MORSKIE),
-                                help="GLEC v3.1 Table 14 (kontenerowiec, średnia branży, na TEU-km) i Table 13 (masowce wg nośności, na tkm). "
-                                     "Kontenerowiec jest przeliczany na tonokilometry wg masy ładunku na TEU (parametr t_na_teu, PRZYKŁAD).")
-    chlodnia = st.checkbox("Transport w kontrolowanej temperaturze (chłodnia)", key="chlodnia",
-                           help="GLEC v3.1 zaleca podwyżkę 12% do współczynników CO₂ drogi (pojazdy powyżej 3,5 t) i kolei. Nie obejmuje emisji czynnika chłodniczego, "
-                                "a koszt i czas pozostają bez zmian.")
-    czynnik = st.selectbox("Czynnik chłodniczy agregatu (tylko dla chłodni)", list(M.CZYNNIKI), disabled=not chlodnia,
-                           help="Doliczenie rocznego wycieku czynnika z agregatu naczepy (GLEC v3.1 Module 3: 5,5 kg i 32,5% rocznie) rozłożonego na godziny jazdy "
-                                "drogowej (parametr godz_chlodni_rok, PRZYKŁAD). Dotyczy tylko części drogowej.")
+    with st.expander("Opcje zaawansowane: lotnisko, droga wodna, port morski, chłodnia",
+                     expanded=any(st.session_state.get(k) for k in ("lotnisko", "droga_wodna", "port_morski", "chlodnia"))):
+        c = st.columns(4)
+        lotnisko = c[0].checkbox("Lotnisko cargo przy nadawcy i odbiorcy", key="lotnisko", help="Odblokowuje wariant lotniczy (dowóz drogowy, przelot, dowóz drogowy).")
+        droga_wodna = c[1].checkbox("Droga wodna przy nadawcy i odbiorcy", key="droga_wodna", help="Odblokowuje wariant wodny śródlądowy (dowóz drogowy do portu, żegluga, dowóz).")
+        km_lot = c[2].number_input("Odległość lotnicza [km] (0 = szacunek)", 0.0, 20000.0, key="km_lot",
+                                   help="Po linii prostej; przycisk z mapy wpisuje ją między miejscowościami (nie między lotniskami). Gdy 0, aplikacja przyjmuje część odległości drogowej (parametr wsp_lot, PRZYKŁAD).")
+        km_wod = c[3].number_input("Odległość wodna [km] (0 = szacunek)", 0.0, 20000.0, key="km_wod",
+                                   help="Po drodze wodnej. Gdy 0, aplikacja przyjmuje wielokrotność odległości drogowej (parametr wsp_woda, PRZYKŁAD).")
+        c = st.columns(2)
+        rodzaj_lotu = c[0].selectbox("Rodzaj przewozu lotniczego", list(M.LOTY), help="GLEC v3.1 Table 1: frachtowiec jest bardziej emisyjny na krótkich trasach, luk pasażerski na długich.")
+        typ_statku = c[1].selectbox("Typ statku śródlądowego", list(M.STATKI), key="typ_statku",
+                                    help="GLEC v3.1 Table 2: mniejsze statki są wyraźnie bardziej emisyjne na tonokilometr.")
+        c = st.columns(3)
+        port_morski = c[0].checkbox("Port morski przy nadawcy i odbiorcy", key="port_morski", help="Odblokowuje wariant morski (dowóz drogowy do portu, rejs, dowóz).")
+        km_mor = c[1].number_input("Odległość morska [km] (0 = szacunek)", 0.0, 20000.0, key="km_mor",
+                                   help="Najkrótsza trasa morska między portami. Gdy 0, aplikacja przyjmuje odległość drogową (parametr wsp_morze, PRZYKŁAD).")
+        typ_morski = c[2].selectbox("Rodzaj statku morskiego", list(M.STATKI_MORSKIE),
+                                    help="GLEC v3.1 Table 14 (kontenerowiec, średnia branży, na TEU-km) i Table 13 (masowce wg nośności, na tkm). "
+                                         "Kontenerowiec jest przeliczany na tonokilometry wg masy ładunku na TEU (parametr t_na_teu, PRZYKŁAD).")
+        chlodnia = st.checkbox("Transport w kontrolowanej temperaturze (chłodnia)", key="chlodnia",
+                               help="GLEC v3.1 zaleca podwyżkę 12% do współczynników CO₂ drogi (pojazdy powyżej 3,5 t) i kolei. Nie obejmuje emisji czynnika chłodniczego, "
+                                    "a koszt i czas pozostają bez zmian.")
+        czynnik = st.selectbox("Czynnik chłodniczy agregatu (tylko dla chłodni)", list(M.CZYNNIKI), disabled=not chlodnia,
+                               help="Doliczenie rocznego wycieku czynnika z agregatu naczepy (GLEC v3.1 Module 3: 5,5 kg i 32,5% rocznie) rozłożonego na godziny jazdy "
+                                    "drogowej (parametr godz_chlodni_rok, PRZYKŁAD). Dotyczy tylko części drogowej.")
     zl = dict(skad=skad, dokad=dokad, km_drogowe=km, km_kolejowe=km_rail or None, masa_t=masa,
               objetosc_m3=obj, termin_dni=termin or None, klasa_pojazdu=klasa, ladunek_kolej=ladunek, chlodnia=chlodnia, czynnik_chlodniczy=czynnik,
               bocznica_nadawca=b_nadawca, bocznica_odbiorca=b_odbiorca,

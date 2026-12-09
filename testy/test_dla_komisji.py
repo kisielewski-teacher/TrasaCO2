@@ -162,3 +162,12 @@ def test_naglowek_nie_zostaje_sam_na_koncu_strony_pdf():
         for i, t in enumerate(strony):
             if "Nagłówek końcowy" in t:
                 assert "Treść pod nagłówkiem" in t, (ile, i)
+
+
+def test_opcje_zaawansowane_sa_zwiniete_domyslnie_i_rozwiniete_gdy_uzyte():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    ex = next(e for e in at.expander if e.label.startswith("Opcje zaawansowane"))
+    assert not ex.proto.expanded
+    at.checkbox(key="lotnisko").set_value(True).run()
+    assert not at.exception
+    assert next(e for e in at.expander if e.label.startswith("Opcje zaawansowane")).proto.expanded
