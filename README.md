@@ -1,26 +1,46 @@
-# Kalkulator śladu węglowego transportu (prototyp)
+# Kalkulator śladu węglowego transportu (TrasaCO2)
 
-Uruchomienie: `pip install -r requirements.txt`, potem `streamlit run app.py`. Wszystkie testy jednym poleceniem: `python testy/uruchom_testy.py` (pytest, test w Edge i krótszy test w Firefoksie równolegle; Edge: układ 320–1920 px, tryb jasny i ciemny, kontrast WCAG AA, obsługa klawiaturą, cele dotykowe 44 px, prefers-reduced-motion, duża czcionka systemowa (200%); `--bez-przegladarki` pomija przeglądarki; Firefox jest pobierany do katalogu tymczasowego).
+Aplikacja (Python, Streamlit), która porównuje środki transportu towarów pod względem emisji CO₂, kosztu i czasu. Projekt przygotowywany na konkurs „Razem do zawodu”.
+
+## Uruchomienie
+
+`pip install -r requirements.txt`, potem `streamlit run app.py`. Najszybciej zobaczysz działanie przyciskiem „Pokaż przykład” (Gdańsk – Wrocław, działa bez internetu).
 
 ## Co robi
-- Zlecenie (trasa, masa, objętość, termin, klasa pojazdu) -> cztery warianty (drogowy, kolejowy, kolej z dowozem, intermodalny): CO2, koszt, czas.
-- Odległości z mapy: droga (OSRM) i tory (OpenRailRouting, między głównymi stacjami miejscowości), geokodowanie Nominatim. Wszystko darmowe, bez klucza, na danych OpenStreetMap.
-- Ważenie kryteriów suwakami; warianty poza terminem są wykluczone z rankingu.
-- Import listy zleceń z CSV (wzór: `przyklad_zlecen.csv`) i scenariusz „co by było, gdybyśmy zmienili środek transportu”.
-- Raport PDF dla klienta ze źródłami, założeniami i zastrzeżeniem, że to estymacja.
-- Walidacja: wpisujesz wynik z uznanego kalkulatora (np. EcoTransIT), aplikacja liczy odchylenie i dodaje je do raportu.
 
-## Wiarygodność - najważniejsze
-Współczynniki CO2 dla drogi (7 klas pojazdu), kolei spalinowej i elektrycznej (średnia UE, także wartości dla kontenerów) i przeładunku **zweryfikowano w oryginale GLEC Framework v3.1** (strony i tabele w `data/parametry.csv`). Polski miks energii to szacunek (`SZACUNEK - DO WERYFIKACJI`). Porównanie z EcoTransIT: `walidacja/porownaj.py`.
+- Zlecenie (skąd, dokąd, masa, objętość, termin) -> siedem wariantów: drogowy, kolejowy, kolej z dowozem, intermodalny, lotniczy, wodny śródlądowy i morski. Dla każdego: CO₂, koszt, czas i ocena. Rekomendacja przy wagach ustawionych suwakami (ocena w skali logarytmicznej, odporna na skrajne warianty).
+- Odległości z map: droga (OSRM), tory (OpenRailRouting, między głównymi stacjami) i geokodowanie (Nominatim). Darmowe, bez klucza, dane OpenStreetMap.
+- Szczegóły modelu: 7 klas pojazdu, 10 rodzajów ładunku kolejowego, trzy trakcje (w tym polski miks energii z KOBiZE), chłodnia (+12% i wyciek czynnika chłodniczego), typy statków śródlądowych i morskich, rodzaje przewozu lotniczego.
+- Odpowiedniki emisji (drzewa, kilometry autem, litry benzyny, prąd) i raport PDF dla klienta ze źródłami i zastrzeżeniem.
+- Import wielu zleceń z CSV (wzór: `przyklad_zlecen.csv`), scenariusz „co by było, gdybyśmy zmienili środek transportu”, raport zbiorczy PDF i szkic fragmentu sprawozdania ESG (zakres 3, kategoria 4) jako Markdown i Word.
+- Walidacja: wpisujesz wynik z uznanego kalkulatora (np. EcoTransIT), a aplikacja liczy odchylenie i dodaje je do raportu.
+- Zakładka „Dla komisji”: krótkie podsumowanie projektu do pobrania jako PDF lub Word.
 
-Wszystkie liczby są w `data/parametry.csv` ze źródłem, rokiem, założeniami i statusem.
-- `SZACUNEK`: obliczenie własne (polski miks energii), do weryfikacji.
-- `PRZYKŁAD`: koszty, prędkości, czasy, dowóz, gęstość - to nie dane ze źródła, trzeba je ustawić wg ofert i doświadczenia.
-- Kolej liczona wg trasy drogowej, jeśli nie podasz km kolejowych. Obie odległości można pobrać z mapy i poprawić ręcznie.
+## Wiarygodność
+
+Współczynniki CO₂ dla drogi, kolei, lotu, żeglugi śródlądowej i morskiej oraz GWP czynników chłodniczych pochodzą z **GLEC Framework v3.1** (odczytane z oryginału, strony i tabele podane w `trasaco2/data/parametry.csv`). Polski miks energii to wskaźnik KOBiZE. Odpowiedniki emisji to UK Defra 2026.
+
+Każdy parametr ma źródło, rok, założenia i status:
+
+- `ZWERYFIKOWANO`: sprawdzone w oryginale.
+- `SZACUNEK`: obliczenie własne (np. polski miks energii bez emisji upstream).
+- `PRZYKŁAD`: koszty, prędkości, czasy, dowóz i podobne; to nie dane ze źródła, trzeba je ustawić wg ofert przewoźników.
+- `DO WERYFIKACJI`: wartość orientacyjna (np. pochłanianie CO₂ przez drzewo).
+
+Wyniki nie zostały jeszcze porównane z EcoTransIT (narzędzie: `walidacja/porownaj.py`). Wynik jest szacunkiem, a nie certyfikatem.
+
+## Testy
+
+Wszystkie testy jednym poleceniem: `python testy/uruchom_testy.py`. Uruchamia równolegle pytest (logika, aplikacja, PDF i Word, dokumenty), test w Edge (układ 320–1920 px, tryb jasny i ciemny, kontrast WCAG AA, klawiatura, cele dotykowe 44 px, `prefers-reduced-motion`, duża czcionka, XSS, wolne łącze) i test w Firefoksie (to samo w mniejszym zakresie). `--bez-przegladarki` pomija przeglądarki, `TRASACO2_PELNY=1` pokazuje pełny log. Wymaga Node.js, Edge i pobrania `playwright-core` oraz Firefoksa do katalogu tymczasowego (robi to skrypt).
 
 ## Dokumentacja
+
 - [Metodyka obliczeń](dokumentacja/metodyka.md): wzory, założenia, ograniczenia.
 - [Instrukcja użytkownika](dokumentacja/instrukcja.md): obsługa i format pliku CSV.
+- [Podsumowanie dla komisji](dokumentacja/dla_komisji.md), [Karta Projektu (wersja robocza)](dokumentacja/karta_projektu.md) i [scenariusz prezentacji](dokumentacja/scenariusz_prezentacji.md).
+- Projekty polityki prywatności i regulaminu (`dokumentacja/`) są odłożone na później i nie są pokazywane w aplikacji.
+- Lista zadań: [ToDo.md](ToDo.md).
 
-## Podział ról
-Interfejs: `app.py`. Logika w pakiecie `trasaco2/`: model i dane (`model.py`, `data/`), raport PDF (`report.py`, `fonts/`), routing (`routing.py`), oprawa graficzna (`styl.py`). Walidacja (`walidacja/`), testy (`testy/`), dokumentacja.
+## Struktura
+
+Interfejs: `app.py`. Logika w pakiecie `trasaco2/`: model i dane (`model.py`, `data/`), raporty PDF, Word i szkic ESG (`report.py`, `fonts/`), routing (`routing.py`), oprawa graficzna (`styl.py`). Walidacja (`walidacja/`), testy (`testy/`), dokumentacja (`dokumentacja/`).
