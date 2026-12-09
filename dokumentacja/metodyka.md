@@ -1,0 +1,80 @@
+# Metodyka obliczeń
+
+Kalkulator szacuje emisję CO₂e, koszt i czas dostawy dla czterech wariantów transportu. Wynik jest **estymacją** na podstawie domyślnych współczynników, a nie pomiarem ani certyfikatem emisji.
+
+## Podstawa
+
+- Metodyka: GLEC Framework v3.1 (Smart Freight Centre, 2024), zgodny z normą ISO 14083.
+- Emisja liczona jako WTW (well-to-wheel): spalanie paliwa oraz jego wytworzenie i dostarczenie (upstream).
+- Jednostka: kg CO₂e (ekwiwalent dwutlenku węgla).
+- Współczynniki są w `trasaco2/data/parametry.csv` wraz ze źródłem (tabela i strona oryginału), rokiem, założeniami i statusem.
+
+## Wzór podstawowy
+
+Emisja = masa [t] × odległość [km] × współczynnik [kg CO₂e/tkm].
+
+Przykład: 20 t na 700 km zestawem 34–40 t: 20 × 700 × 0,101 = 1414 kg CO₂e. Koleją elektryczną (średnia UE): 20 × 700 × 0,0115 = 161 kg CO₂e.
+
+## Warianty
+
+| Wariant | Co obejmuje | Współczynnik kolei |
+| --- | --- | --- |
+| Drogowy | cała trasa samochodem | nie dotyczy |
+| Kolejowy | cała trasa koleją, od bocznicy do bocznicy (wymaga bocznic u nadawcy i odbiorcy) | średni ładunek lub kontener (wybór) |
+| Kolej z dowozem | jeden dowóz drogowy, jeden przeładunek, kolej (wymaga bocznicy po jednej stronie) | średni ładunek lub kontener (wybór) |
+| Intermodalny | dowóz po obu stronach, dwa przeładunki, kolej | kontenery |
+
+- Dowóz do terminalu to `dowoz_km` (domyślnie 50 km) po każdej stronie, liczony współczynnikiem wybranej klasy pojazdu.
+- Przeładunek: 1,3 kg CO₂e na tonę za jedną operację (GLEC Table 3).
+- Odległość kolejowa: jeśli nie podano, przyjmowana jest równa drogowej.
+
+## Warianty lotniczy i wodny śródlądowy
+
+Oba warianty są niedostępne, dopóki użytkownik nie zaznaczy „Lotnisko cargo przy nadawcy i odbiorcy” albo „Droga wodna przy nadawcy i odbiorcy” (w CSV kolumny `lotnisko` i `droga_wodna`). Każdy liczy dowóz drogowy po obu stronach (`dowoz_km`), przeładunek po obu stronach i część główną: przelot albo żeglugę. Współczynniki WTW z GLEC v3.1: lotniczy (Table 1, s. 93, ładunek o nieznanym sposobie przewozu) 1,363 kg/tkm do 1500 km i 0,788 kg/tkm powyżej, z dodatkiem +95 km do odległości; wodny (Table 2, s. 94) domyślnie statek motorowy 85-110 m, 0,0214 kg/tkm. Odległość lotniczą i wodną najlepiej wpisać (`km_lotnicze`, `km_wodne`); gdy jest 0, przyjmowany jest mnożnik odległości drogowej (`wsp_lot` 0,85 i `wsp_woda` 1,3, oba PRZYKŁAD). Koszt, prędkość i czas obsługi są przykładowe. Podwyżka chłodni (+12%) dotyczy tu tylko dowozu drogowego, bo GLEC podaje ją dla drogi i kolei. Typ statku (8 pozycji z Table 2, bez konwojów pchanych dla USA) i rodzaj przewozu lotniczego (frachtowiec, luk pasażerski, nieznany) wybiera użytkownik; w CSV kolumny `statek` i `rodzaj_lotu` (puste = wartość domyślna).
+
+## Wariant morski
+
+Niedostępny, dopóki użytkownik nie zaznaczy „Port morski przy nadawcy i odbiorcy” (CSV: `port_morski`). Liczy dowóz drogowy po obu stronach, przeładunek w portach i rejs (`km_morskie`; przy 0 przyjmowana jest odległość drogowa pomnożona przez `wsp_morze`, PRZYKŁAD, więc najlepiej wpisać najkrótszą trasę morską). Współczynniki WTW z GLEC v3.1: kontenerowiec, średnia branży (Table 14, s. 109) 72,7 g CO₂e na TEU-km, przeliczany na tkm przez masę ładunku na TEU (`t_na_teu`, PRZYKŁAD 10 t), albo masowce wg nośności (Table 13, s. 105, paliwo VLSFO, kolumna z 15% DAF). Nie uwzględniono tankowców, drobnicowców, ro-ro ani konkretnych szlaków (Table 14 ma wartości dla szlaków, np. Trans-Suez 46,8 g/TEU-km). Koszt, prędkość i czas obsługi w porcie są przykładowe.
+
+## Współczynniki
+
+- Droga: GLEC Table 8, diesel, średni ładunek (60% załadowania, 17% pustych przebiegów). Siedem klas pojazdu od 101 g/tkm (zestaw 34–40 t) do 335 g/tkm (sztywna 3,5–7,5 t). Domyślnie zestaw 34–40 t.
+- Klasa „Automatycznie z masy” wybiera najmniejszą klasę, której orientacyjna ładowność wystarcza na całą masę zlecenia: do 3 t sztywna 3,5–7,5 t, do 6 t 7,5–12 t, do 11 t 12–20 t, do 15 t 20–26 t, do 20 t 26–32 t, do 24 t zestaw do 34 t, powyżej zestaw 34–40 t. **Ładowności to przybliżenie inżynierskie, a nie dane GLEC** (do weryfikacji z przewoźnikiem). Masa większa niż jeden pojazd nie zmienia klasy, bo współczynnik jest liczony na tonokilometr.
+- Kolej spalinowa: GLEC Table 4, 30,7 g/tkm (średni ładunek), 28,5 g/tkm (kontenery).
+- Kolej elektryczna: GLEC Table 5, 11,5 g/tkm (średni ładunek), 10,7 g/tkm (kontenery); średni miks energii UE 2024.
+- Rodzaj ładunku na kolei wybiera się w formularzu dla wariantów „Kolejowy” i „Kolej z dowozem”: średni (drobnicowy), kontener albo jeden z towarów z GLEC Table 4 i 5 (samochody, chemikalia, węgiel i stal, materiały budowlane, wyroby gotowe, zboża, ciągniki z naczepami na pociągu, same naczepy). Wartości są w `data/kolej_ladunki.csv`; dla każdego rodzaju liczone są trzy współczynniki: elektryczna (UE), elektryczna (miks Polski, szacunek tym samym wzorem co wyżej) i spalinowa. Wariant „Intermodalny” zawsze liczy kontener. Współczynniki GLEC dla towarów zakładają inne załadowanie i puste przebiegi (np. 100% i 50% dla chemikaliów), co jest podane w tabeli źródeł.
+- Kolej elektryczna z polskim miksem: **szacunek własny**, skalowanie części „wytwarzanie” proporcją 553 kg/MWh (KOBiZE, dane za 2024) do 356,4 g/kWh (średnia UE z GLEC). Wskaźnik KOBiZE obejmuje tylko CO₂ ze spalania, więc wynik jest dolnym oszacowaniem.
+
+## Kontrolowana temperatura (chłodnia)
+
+Opcja „Transport w kontrolowanej temperaturze” mnoży współczynniki CO₂ drogi i kolei przez 1,12 (GLEC v3.1: kolej s. 97, droga s. 104, pojazdy powyżej 3,5 t; dla vanów do 3,5 t GLEC podaje 15%, ale aplikacja ich nie obsługuje). Podwyżka obejmuje też dowóz i wariant intermodalny, a nie obejmuje przeładunku. **Nie uwzględnia emisji czynnika chłodniczego** (GLEC Module 3) ani większego kosztu i czasu: te wartości zostają bez zmian.
+
+
+Opcjonalnie można doliczyć wyciek czynnika chłodniczego z agregatu naczepy (GLEC Module 3: Table 1, s. 111 i Table 2, s. 112): ładunek 5,5 kg, wyciek 32,5% rocznie, GWP100 (AR6) wybranego czynnika (R-404A, R-452A, R-449A, R-448A, R-134a, R-744). Roczny wyciek jest rozkładany na godziny jazdy drogowej przez `godz_chlodni_rok` (PRZYKŁAD, 4000 h), bo GLEC nie podaje takiego przeliczenia. Wyciek dotyczy tylko części drogowej przewozu (agregaty kontenerów kolejowych, lotniczych i morskich nie są modelowane). Domyślnie czynnik jest pomijany (w CSV kolumna `czynnik_chlodniczy`).
+## Odpowiedniki emisji
+
+Aplikacja i raport PDF przeliczają emisję rekomendowanego wariantu na codzienne odpowiedniki: drzewa rosnące rok, kilometry autem benzynowym, litry benzyny, kWh z polskiej sieci, kilometry pociągiem i autokarem (na osobę). Współczynniki są w pliku `trasaco2/data/odpowiedniki.csv` ze źródłem i statusem. Auto, benzyna, pociąg i autokar pochodzą z UK DESNZ/Defra 2026 (dla Polski orientacyjnie), prąd z KOBiZE 2024 (553 kg CO₂/MWh), a wartość dla drzewa (22 kg CO₂ rocznie, zakres 10-40) jest orientacyjna i oznaczona DO WERYFIKACJI. To ilustracja skali, nie wynik pomiaru.
+
+## Koszt i czas
+
+- Koszt = masa rozliczeniowa × odległość × stawka za tkm (+ koszt przeładunku za tonę). Masa rozliczeniowa to większa z wartości: masa rzeczywista albo objętość × gęstość referencyjna (0,25 t/m³).
+- Czas = odległość ÷ średnia prędkość handlowa (+ czas przeładunku). Dla drogi 50 km/h, dla kolei 25 km/h, przeładunek 12 h.
+- Wszystkie stawki, prędkości i czasy mają status **PRZYKŁAD**: to wartości orientacyjne do zastąpienia ofertami przewoźników. Raport PDF zawiera o tym ostrzeżenie.
+
+## Ocena i rekomendacja
+
+1. Z oceny wykluczane są warianty niedostępne (brak bocznicy) oraz poza terminem.
+2. Dla pozostałych CO₂, koszt i czas są normalizowane do przedziału 0–1 w skali logarytmicznej: ocena kryterium to ln(wartość / najlepsza) / ln(najgorsza / najlepsza). Dzięki temu skrajny wariant (np. lotniczy, kilkanaście razy bardziej emisyjny) nie ściska różnic między pozostałymi, a ocena nie zależy od jednostek (PLN czy tysiące PLN).
+3. Ocena = średnia ważona (wagi 0–10 z suwaków). Niższa wartość jest lepsza.
+4. Rekomendacja to wariant z najniższą oceną.
+
+## Ograniczenia
+
+- Wartości domyślne, nie dane przewoźnika. Rzeczywista emisja zależy od taboru, załadowania i trasy.
+- Dla jednego rodzaju paliwa (diesel). Pojazdy CNG, LNG i elektryczne nie są obsługiwane.
+- Dla kolei nie ma rozróżnienia ładunków poza tymi z GLEC Table 4 i 5. Wartości GLEC dla towarów są średnimi europejskimi dla danej kategorii, nie danymi konkretnego przewoźnika.
+- Klasa pojazdu zmienia emisje, ale nie koszt ani prędkość.
+- Odległość drogowa z mapy (OpenStreetMap, OSRM) to trasa najkrótsza między środkami miejscowości.
+- Odległość kolejowa z mapy (OpenRailRouting, profil „all_tracks”) to trasa po torach między głównymi stacjami miejscowości. Stację wybiera się spośród obiektów OpenStreetMap w promieniu 25 km od środka (stacja przed przystankiem, nazwa „główny/centralna/Hauptbahnhof” preferowana). To szacunek: nie uwzględnia dojazdu do terminala ani ograniczeń tras towarowych. Wynik poza przedziałem 0,5–2,5 × odległość drogowa jest odrzucany jako nieprawdopodobny.
+- Ostrzeżenie o krótkiej trasie (poniżej progu `min_km_kolej`, domyślnie 300 km) opiera się na wartości orientacyjnej.
+- Wynik nie jest raportem zgodnym z ISO 14083 ani audytowanym raportem ESG.

@@ -1,0 +1,13 @@
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+# Kolory dobrane tak, żeby tekst miał kontrast co najmniej 4,5:1 (WCAG AA) także na szarym panelu bocznym.
+[theme.light]
+primaryColor = "#0f766e"
+greenColor = "#0f6b2e"
+
+[theme.dark]
+primaryColor = "#5eead4"

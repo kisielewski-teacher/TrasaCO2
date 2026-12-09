@@ -1,0 +1,47 @@
+# Scenariusz prezentacji (wersja robocza, 10–15 minut)
+
+**Wersja robocza** pod punktację z regulaminu edycji Energetyka 2024/25 (karta oceny prezentacji, maks. 40 pkt). Czas i kryteria sprawdź w regulaminie właściwej edycji. Role przypisz członkom zespołu: ocena obejmuje zaangażowanie wszystkich.
+
+## Plan minutowy
+
+| Czas | Część | Kto | Kryterium |
+| --- | --- | --- | --- |
+| 0:00–1:30 | Problem: transport a emisje, pytanie „czym wozić towar?” | [Uczeń 1] | struktura wystąpienia, język przedmiotowy |
+| 1:30–4:00 | Rozwiązanie i dane: skąd liczby (GLEC, KOBiZE, Defra), jak model liczy | [Uczeń 2] | wartość merytoryczna, wielostronne ujęcie |
+| 4:00–8:00 | Pokaz na żywo: „Pokaż przykład”, tabela, rekomendacja, zmiana wag, wykres, odpowiedniki, raport PDF | [Uczeń 3] | ICT, estetyka |
+| 8:00–10:30 | CSV i scenariusz „zmieniamy środek transportu”, szkic ESG | [Uczeń 4] | wartość praktyczna, kreatywność |
+| 10:30–12:30 | Uczciwe ograniczenia i plan rozwoju (EcoTransIT, stawki przewoźników) | [Uczeń 5] | wiarygodność |
+| 12:30–13:30 | Podsumowanie i wnioski | [Uczeń 1] | struktura wystąpienia |
+| do 10 min | Pytania komisji | cały zespół | zaangażowanie wszystkich |
+
+Zostaw 1–2 minuty zapasu: dotrzymanie czasu jest oceniane.
+
+## Pokaz na żywo (4 minuty)
+
+1. Zakładka „Pojedyncze zlecenie”, przycisk „Pokaż przykład”: Gdańsk – Wrocław, 24 t.
+2. Tabela: które warianty są dostępne i dlaczego niektóre nie (bocznica, lotnisko, port).
+3. Rekomendacja: kolej i mniej emisji niż droga. Zmiana wag (więcej na czas) i zmiana rekomendacji.
+4. Rozwinąć „Co to znaczy w praktyce?”: drzewa, kilometry autem.
+5. Zaznaczyć lotnisko i pokazać, jak lot wygląda na wykresie.
+6. Pobrać raport PDF. Opcjonalnie: zakładka CSV i szkic ESG.
+
+Plan B przy braku internetu: przykład działa bez sieci; przycisk „Oblicz odległości z mapy” pomijamy i mówimy, że wymaga połączenia.
+
+## Pytania, które może zadać komisja
+
+- **Skąd są współczynniki?** Z GLEC Framework v3.1 (międzynarodowa metodyka dla logistyki), odczytane z oryginału; energia elektryczna dla kolei z KOBiZE. W zakładce „Źródła i walidacja” każdy parametr ma źródło i status.
+- **Czy wynik jest dokładny?** To szacunek na wartościach domyślnych, nie certyfikat. Odległości z map są przybliżeniem trasy.
+- **Co jest przykładowe?** Koszty, prędkości i czasy obsługi (status PRZYKŁAD). Planujemy zastąpić je stawkami przewoźników.
+- **Czy porównaliście z innym kalkulatorem?** [Uzupełnić po porównaniu z EcoTransIT; jeśli nie wykonano, powiedzieć wprost, że to następny krok i że narzędzie do tego jest w aplikacji.]
+- **Dlaczego kolej bywa lepsza, a lot gorszy?** Lot emituje wielokrotnie więcej CO₂ na tonokilometr (wartości GLEC); kolej elektryczna ma najniższy współczynnik, a polski miks energii podnosi go względem średniej UE.
+- **Kto korzysta?** Spedytorzy, planiści transportu, firmy raportujące emisje zakresu 3, uczniowie jako narzędzie edukacyjne.
+- **Co dalej?** Własne stawki przewoźników, lista lotnisk i portów, więcej szlaków morskich.
+- **Co w projekcie zrobił każdy z was?** [Każdy przygotowuje własną odpowiedź.]
+- **Czy korzystaliście z pomocy?** [Odpowiedzieć zgodnie z prawdą i wymaganiami regulaminu: opiekun, eksperci i narzędzia AI.]
+
+## Lista kontrolna przed prezentacją
+
+- Aplikacja uruchomiona i sprawdzona dzień wcześniej, drugie okno ze zrzutami ekranu.
+- Podsumowanie dla komisji wydrukowane (zakładka „Dla komisji”, przycisk PDF).
+- Próba z zegarem: całość 12–14 minut, każdy mówi swoją część.
+- Odpowiedzi na pytania przećwiczone w parach.

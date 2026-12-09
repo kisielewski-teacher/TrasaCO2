@@ -1,0 +1,7 @@
+klucz,nazwa,kg_co2_na_jednostke,jednostka,zrodlo,status
+drzewo,drzewa rosnące przez rok (pochłanianie CO₂),22,drzewo·rok,Przybliżona wartość z opracowań wtórnych (zakres 10-40 kg CO₂ na drzewo rocznie zależnie od gatunku i wieku),DO WERYFIKACJI (wartość orientacyjna; zakres 10-40)
+samochod,km przejechane przeciętnym autem benzynowym,0.16152,km,UK DESNZ/Defra GHG Conversion Factors 2026 (Passenger vehicles; Average car; Petrol; km),ZWERYFIKOWANO (współczynnik brytyjski; dla polskich aut tylko orientacyjnie)
+benzyna,litry spalonej benzyny,2.075,l,UK DESNZ/Defra GHG Conversion Factors 2026 (Fuels; Petrol average biofuel blend; litres),ZWERYFIKOWANO
+prad,kWh energii elektrycznej z polskiej sieci,0.553,kWh,KOBiZE Wskaźniki emisyjności CO2 2024 Tabela 2 (553 kg CO₂/MWh; bez emisji upstream),ZWERYFIKOWANO
+pociag,km podróży jednej osoby pociągiem,0.03092,km·osoba,UK DESNZ/Defra GHG Conversion Factors 2026 (Business travel- land; National rail; passenger.km),ZWERYFIKOWANO (współczynnik brytyjski)
+autokar,km podróży jednej osoby autokarem,0.03948,km·osoba,UK DESNZ/Defra GHG Conversion Factors 2026 (Business travel- land; Coach; passenger.km),ZWERYFIKOWANO (współczynnik brytyjski)

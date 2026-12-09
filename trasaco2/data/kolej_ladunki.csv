@@ -1,0 +1,9 @@
+slug,nazwa,nazwa_en,diesel_wtw_g,el_total_g,el_straty_g,el_wytwarzanie_g,zaladowanie_proc,puste_proc
+samochody,Samochody,Cars,66.0,24.7,0.9,23.8,85,33
+chemikalia,Chemikalia,Chemicals,26.4,9.9,0.4,9.5,100,50
+wegiel_stal,Węgiel i stal,Coal & Steel,20.4,7.6,0.3,7.4,100,50
+budowlane,Materiały budowlane,Building Materials,25.6,9.6,0.4,9.2,100,50
+wyroby,Wyroby gotowe,Manufactured Products,26.9,10.1,0.4,9.7,75,38
+zboza,Zboża,Cereals,20.2,7.6,0.3,7.3,100,38
+ciagnik_naczepa,Ciągniki z naczepami na pociągu,Truck + trailer on train,62.9,15.5,0.9,14.6,85,33
+naczepa,Same naczepy na pociągu,Trailer only on train,39.4,9.7,0.6,9.2,85,33

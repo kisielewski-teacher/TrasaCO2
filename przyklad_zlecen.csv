@@ -1,0 +1,5 @@
+id,skad,dokad,km_drogowe,masa_t,objetosc_m3,termin_dni,obecny_wariant,bocznica,km_kolejowe,klasa_pojazdu,lotnisko,droga_wodna
+1,Słupsk,Katowice,700,20,40,4,Drogowy,tak,,,tak,nie
+2,Słupsk,Gdańsk,120,8,20,1,Drogowy,nie,,"Sztywna 12–20 t",nie,nie
+3,Gdańsk,Wrocław,550,24,60,5,Drogowy,tak,590,,nie,tak
+4,Słupsk,Poznań,330,15,30,3,Drogowy,nie,,"Zestaw do 34 t",nie,nie
