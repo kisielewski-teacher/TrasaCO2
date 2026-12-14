@@ -9,7 +9,7 @@ Aplikacja (Python, Streamlit), która porównuje środki transportu towarów pod
 
 Plik sam rozpakowuje aplikację (do `%LOCALAPPDATA%\TrasaCO2`), sprawdza, czy jest Python (3.10 lub nowszy) i biblioteki, a potem otwiera aplikację w przeglądarce. Czego brakuje, instaluje sam, bez pytań. Gdy nie ma Pythona, pobiera oficjalny instalator z python.org, sprawdza sumę kontrolną i instaluje go tylko dla bieżącego konta (bez hasła administratora). Przy pierwszym uruchomieniu potrzebny jest internet (biblioteki to ok. 400 MB).
 
-Dopóki repozytorium jest prywatne, link działa tylko po zalogowaniu na konto GitHub z dostępem. Sam plik można też wysłać mailem lub przez Dysk.
+Link działa bez konta GitHub.
 
 Plik buduje `python zbuduj_instalator.py` (wynik w `dist/`). Nowe wydanie powstaje samo po wysłaniu zmian na GitHub (`.github/workflows/wydanie.yml`), więc link zawsze pobiera najnowszą wersję. Kto pobrał cały projekt jako ZIP, może po rozpakowaniu kliknąć `uruchom.bat`.
 

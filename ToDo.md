@@ -41,6 +41,7 @@
 
 ## Konkurs
 
+- Repo jest publiczne od 2026-12-14, a regulamin wymaga pracy niepublikowanej wcześniej. Przed zgłoszeniem zapytać organizatora, czy publiczne repozytorium się liczy, albo wrócić do prywatnego (link do pobrania przestanie wtedy działać). Publiczne są też robocze dokumenty, `ToDo.md` i podręcznik (w metadanych PDF jest imię i nazwisko autora).
 - Projekt jest teraz przygotowywany na konkurs: ma zainteresować i zadowolić komisję. Część biznesowa (licencje, RODO, płatności, hosting, regulamin) jest odłożona na później, projekty dokumentów prawnych są w `dokumentacja/` i nie są pokazywane w aplikacji.
 - Konkurs to „Razem do zawodu” (Regionalna Izba Gospodarcza Pomorza, projekt „Regionalne wsparcie rozwoju szkolnictwa zawodowego”, Pomorskie). Przeczytano regulamin edycji Energetyka 2024/25 (`edukacja.pomorskie.eu`, plik `Regulamin-konkursu_2024_Energetyka.pdf`); regulaminu edycji w branży Transport, logistyka i magazynowanie (TSL) nie znaleziono, więc ustalić u autora: branża, rok edycji, terminy i czy kryteria są takie same.
 - Zasady z regulaminu Energetyka: zespoły 3–5 uczniów technikum lub branżowej szkoły I stopnia, projekt oryginalny i niepublikowany wcześniej, rozwiązanie problemu branży metodą projektu edukacyjnego, praca samodzielna (dozwolona opieka nauczyciela lub eksperta), oświadczenia o prawach autorskich. Etapy: karta zgłoszeniowa, Karta Projektu (cele, opis, realizacja, analiza ryzyka, sposób prezentacji), ocena karty (kryteria 0/1: wpisuje się w branżę, dotyczy rzeczywistych problemów, rozwija samodzielność uczniów, jest realny), szkolenie z wystąpień, prezentacja przed komisją (10–15 min plus do 10 min pytań).
@@ -50,7 +51,7 @@
 
 ## Wydanie
 
-- `TrasaCO2.bat` (jeden plik z projektem w środku): sprawdzić na czystym komputerze bez Pythona (samo działanie instalatora Pythona, komunikat SmartScreen i reakcja antywirusa innego niż Defender nie były testowane; wersja i suma kontrolna Pythona są wpisane na stałe w `uruchom.bat`, więc co jakiś czas je zaktualizować). Repo jest prywatne, więc link do wydania wymaga dostępu: wysłać sam plik albo po konkursie upublicznić repo.
+- `TrasaCO2.bat` (jeden plik z projektem w środku): sprawdzić na czystym komputerze bez Pythona (samo działanie instalatora Pythona, komunikat SmartScreen i reakcja antywirusa innego niż Defender nie były testowane; wersja i suma kontrolna Pythona są wpisane na stałe w `uruchom.bat`, więc co jakiś czas je zaktualizować).
 - Hosting aplikacji Streamlit (Streamlit Community Cloud lub własny serwer) i domena.
 
 ## Sprzedaż i monetyzacja
