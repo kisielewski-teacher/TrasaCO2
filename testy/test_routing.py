@@ -219,7 +219,7 @@ def test_przycisk_ustawia_droge_i_kolej(monkeypatch):
     at = AppTest.from_file(APP, default_timeout=30).run()
     at.button[0].click().run()
     assert not at.exception
-    assert at.number_input[0].value == 651.0 and at.number_input[1].value == 622.0
+    assert at.number_input[0].value == 651.0 and at.number_input(key="km_rail").value == 622.0
     assert next(n for n in at.number_input if n.label.startswith("Odległość lotnicza")).value == 540.0
     assert not any("Session State" in w.value for w in at.warning)  # regresja: ostrzeżenie Streamlit o wartości domyślnej i session_state
 
@@ -229,7 +229,7 @@ def test_przycisk_bez_trasy_kolejowej_zostawia_kolej_i_pokazuje_ostrzezenie(monk
     at = AppTest.from_file(APP, default_timeout=30).run()
     at.button[0].click().run()
     assert not at.exception
-    assert at.number_input[0].value == 651.0 and at.number_input[1].value == 0.0
+    assert at.number_input[0].value == 651.0 and at.number_input(key="km_rail").value == 0.0
     assert any("połączenia kolejowego" in w.value for w in at.warning)
 
 
@@ -247,4 +247,4 @@ def test_przycisk_blad_drogi_pokazuje_komunikat(monkeypatch):
 def test_start_bez_ostrzezen_streamlit_o_session_state():
     at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception and not any("Session State" in w.value for w in at.warning)
-    assert at.number_input[0].value == 700.0 and at.number_input[1].value == 0.0
+    assert at.number_input[0].value == 700.0 and at.number_input(key="km_rail").value == 0.0

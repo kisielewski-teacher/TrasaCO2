@@ -89,3 +89,18 @@ def test_przyklad_csv_do_pobrania_jest_poprawnym_plikiem():
     plik = (Path(__file__).parent.parent / "przyklad_zlecen.csv").read_bytes()
     wyn = M.przetworz_csv(M.wczytaj_csv(plik), P, {"co2": 5, "koszt": 3, "czas": 2})
     assert len(wyn) == 4
+
+
+def test_samochod_jest_na_pierwszym_miejscu_a_inne_srodki_pod_nim():
+    """Transport drogowy to w Polsce podstawa: jego dane i wynik idą pierwsze, kolej, wagi i porównanie dopiero potem."""
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    zlecenie = at.tabs[0]
+    assert [s.value for s in zlecenie.subheader] == ["Transport samochodowy", "Inne sposoby transportu", "Porównanie wariantów"]
+    assert [n.key for n in zlecenie.number_input][:5] == ["km", "masa", "obj", "termin", "km_rail"]
+    assert len(zlecenie.radio) == 1 and len(zlecenie.slider) == 3  # trakcja i wagi nie stoją już nad formularzem
+    karty = [m.value for m in zlecenie.markdown if 'class="karty"' in m.value]
+    drogowy = _tabela(at).loc["Drogowy"]
+    assert len(karty) == 2 and "CO₂ samochodem" in karty[0]  # wynik samochodu przed rekomendacją
+    assert f"{drogowy['CO₂ [kg]']:,.0f} kg CO₂e" in karty[0]
+    assert f"{drogowy['Koszt [PLN]']:,.0f} PLN" in karty[0]
+    assert 'dnia</span>' in karty[0]  # po liczbie z przecinkiem: „0,5 dnia”, nie „0,5 dni”

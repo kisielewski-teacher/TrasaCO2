@@ -8,7 +8,7 @@
 
 ## Ważenie kryteriów
 
-Na górze strony ustaw suwakami wagi CO₂, kosztu i czasu (0–10) oraz rodzaj trakcji kolejowej. Wagi wpływają na rekomendację, ale nie na same wyniki. Przynajmniej jedna waga musi być większa od zera.
+Formularz zaczyna się od transportu samochodowego: po jego danych od razu widać CO₂, koszt i czas. Niżej są inne sposoby transportu (tam wybierasz trakcję kolejową). W części „Porównanie wariantów” ustaw suwakami wagi CO₂, kosztu i czasu (0–10). Wagi wpływają na rekomendację, ale nie na same wyniki. Przynajmniej jedna waga musi być większa od zera.
 
 ## Pojedyncze zlecenie
 

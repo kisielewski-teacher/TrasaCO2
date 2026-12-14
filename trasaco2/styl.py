@@ -96,6 +96,22 @@ BANER = ("""<div class="hero"><p>Porównaj transport drogowy, kolejowy i intermo
 """ + "".join(_KOLA.format(x=x, y=28) for x in (14, 28, 72)) + "</svg></div>")
 
 
+def _liczba(v, jedn, opis):
+    """Liczba z animowanym licznikiem CSS i tekstem dla czytników ekranu."""
+    return (f'<div class="wart"><span class="ukryty">{escape(opis)}</span>'
+            f'<span class="licz" style="--cel:{abs(v)}" aria-hidden="true"></span><span class="jedn">{jedn}</span></div>')
+
+
+def karty_samochodu(v):
+    """Wynik transportu drogowego (CO₂, koszt, czas): pokazywany jako pierwszy, przed porównaniem z innymi środkami."""
+    czas = f"{v['czas_dni']:.1f}".replace(".", ",")
+    return ('<div class="karty">'
+            f'<div class="karta"><div class="et">CO₂ samochodem</div>{_liczba(round(v["co2_kg"]), "kg CO₂e", f"{v['co2_kg']:,.0f} kg CO₂e")}</div>'
+            f'<div class="karta"><div class="et">Koszt samochodem</div>{_liczba(round(v["koszt_pln"]), "PLN", f"{v['koszt_pln']:,.0f} PLN")}</div>'
+            f'<div class="karta"><div class="et">Czas samochodem</div><div class="wart">{czas} <span class="jedn">dnia</span></div></div>'
+            '</div>')
+
+
 def karty_wynikow(rekomendacja, w):
     """Trzy karty: rekomendacja, CO₂ rekomendowanego wariantu i różnica względem transportu drogowego.
     Wartości liczbowe są zapisane też tekstem dla czytników ekranu (licznik CSS jest tylko ozdobą)."""
@@ -105,11 +121,8 @@ def karty_wynikow(rekomendacja, w):
     baza = w["Drogowy"]["co2_kg"]
     roznica = round((baza - co2) / baza * 100) if baza else 0
     etykieta = "mniej CO₂ niż drogowy" if roznica >= 0 else "więcej CO₂ niż drogowy"
-    def liczba(v, jedn, opis):
-        return (f'<div class="wart"><span class="ukryty">{escape(opis)}</span>'
-                f'<span class="licz" style="--cel:{abs(v)}" aria-hidden="true"></span><span class="jedn">{jedn}</span></div>')
     return ('<div class="karty">'
             f'<div class="karta"><div class="et">Rekomendacja przy bieżących wagach</div><div class="wart">{escape(rekomendacja)}</div></div>'
-            f'<div class="karta"><div class="et">CO₂ rekomendowanego wariantu</div>{liczba(round(co2), "kg CO₂e", f"{co2:,.0f} kg CO₂e")}</div>'
-            f'<div class="karta"><div class="et">{etykieta}</div>{liczba(roznica, "%", f"{abs(roznica)} procent")}</div>'
+            f'<div class="karta"><div class="et">CO₂ rekomendowanego wariantu</div>{_liczba(round(co2), "kg CO₂e", f"{co2:,.0f} kg CO₂e")}</div>'
+            f'<div class="karta"><div class="et">{etykieta}</div>{_liczba(roznica, "%", f"{abs(roznica)} procent")}</div>'
             '</div>')

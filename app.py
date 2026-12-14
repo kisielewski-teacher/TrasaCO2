@@ -81,16 +81,6 @@ st.markdown(styl.BANER, unsafe_allow_html=True)
 st.warning("Wyniki to szacunki na podstawie domyślnych współczynników. Parametry oznaczone w zakładce "
            "„Źródła” jako PRZYKŁAD lub DO WERYFIKACJI trzeba sprawdzić, zanim raport trafi do klienta.")
 
-# Wagi i trakcja w głównym widoku (a nie w panelu bocznym): na telefonie panel jest zwinięty i łatwo go przeoczyć.
-with st.container(border=True):
-    st.subheader("Ważenie kryteriów")
-    c = st.columns(3)
-    wagi = {"co2": c[0].slider("CO₂", 0, 10, 5), "koszt": c[1].slider("Koszt", 0, 10, 3), "czas": c[2].slider("Czas", 0, 10, 2)}
-    trakcja = st.radio("Trakcja kolejowa", list(M.TRAKCJE), horizontal=True)
-    if sum(wagi.values()) == 0:
-        st.error("Ustaw choć jedną wagę powyżej 0")
-        st.stop()
-
 t1, t2, t3, t4, t5 = st.tabs(["Pojedyncze zlecenie", "Import CSV i scenariusz", "Źródła i walidacja", "Pomoc", "Dla komisji"])
 
 with t1:
@@ -135,22 +125,28 @@ with t1:
                "Odległość kolejowa to szacunek między głównymi stacjami obu miejscowości, bez dojazdu do terminala. Wartości można poprawić ręcznie.")
     if st.session_state.get("km_info"):
         st.warning(st.session_state["km_info"])
+    st.subheader("Transport samochodowy")
     c = st.columns(3)
     km = c[0].number_input("Odległość drogowa [km]", 1.0, 20000.0, key="km")
-    km_rail = c[1].number_input("Odległość kolejowa [km] (0 = jak drogowa)", 0.0, 20000.0, key="km_rail")
-    masa = c[2].number_input("Masa [t]", 0.1, 10000.0, key="masa")
-    c = st.columns(3)
-    obj = c[0].number_input("Objętość [m³]", 0.0, 100000.0, key="obj")
-    termin = c[1].number_input("Termin [dni] (0 = brak)", 0.0, 365.0, key="termin")
+    masa = c[1].number_input("Masa [t]", 0.1, 10000.0, key="masa")
     klasa = c[2].selectbox("Klasa pojazdu drogowego", M.KLASY_DOSTEPNE, key="klasa",
                            help="„Automatycznie z masy” dobiera najmniejszą klasę, której orientacyjna ładowność wystarcza na całą masę.")
     if klasa == M.KLASA_AUTO:
         c[2].caption(f"Dobrana klasa: {M.klasa_z_masy(masa)}")
     c = st.columns(3)
+    obj = c[0].number_input("Objętość [m³]", 0.0, 100000.0, key="obj")
+    termin = c[1].number_input("Termin [dni] (0 = brak)", 0.0, 365.0, key="termin")
+    wynik_samochodu = st.container()  # wypełniany po obliczeniach (zależy też od chłodni z opcji zaawansowanych)
+
+    st.subheader("Inne sposoby transportu")
+    c = st.columns(3)
+    km_rail = c[0].number_input("Odległość kolejowa [km] (0 = jak drogowa)", 0.0, 20000.0, key="km_rail")
+    ladunek = c[1].selectbox("Ładunek na kolei", M.LADUNKI_KOLEJ, key="ladunek",
+                             help="Współczynniki z GLEC v3.1 (Table 4 i 5) zależą od rodzaju ładunku, np. kontener jest niższy od średniej, a samochody wyższe. Wariant intermodalny zawsze liczy kontener.")
+    trakcja = c[2].radio("Trakcja kolejowa", list(M.TRAKCJE))
+    c = st.columns(3)
     b_nadawca = c[0].checkbox("Nadawca ma bocznicę kolejową", key="b_nadawca")
     b_odbiorca = c[1].checkbox("Odbiorca ma bocznicę kolejową", key="b_odbiorca")
-    ladunek = c[2].selectbox("Ładunek na kolei", M.LADUNKI_KOLEJ, key="ladunek",
-                             help="Współczynniki z GLEC v3.1 (Table 4 i 5) zależą od rodzaju ładunku, np. kontener jest niższy od średniej, a samochody wyższe. Wariant intermodalny zawsze liczy kontener.")
     with st.expander("Opcje zaawansowane: lotnisko, droga wodna, port morski, chłodnia",
                      expanded=any(st.session_state.get(k) for k in ("lotnisko", "droga_wodna", "port_morski", "chlodnia"))):
         c = st.columns(4)
@@ -183,6 +179,16 @@ with t1:
               lotnisko=lotnisko, droga_wodna=droga_wodna, rodzaj_lotu=rodzaj_lotu, statek=typ_statku,
               port_morski=port_morski, km_morskie=km_mor or None, statek_morski=typ_morski, km_lotnicze=km_lot or None, km_wodne=km_wod or None)
     w = M.oblicz_warianty(zl, P, trakcja)
+    wynik_samochodu.markdown(styl.karty_samochodu(w["Drogowy"]), unsafe_allow_html=True)
+
+    st.subheader("Porównanie wariantów")
+    with st.container(border=True):
+        st.markdown("**Ważenie kryteriów**")
+        c = st.columns(3)
+        wagi = {"co2": c[0].slider("CO₂", 0, 10, 5), "koszt": c[1].slider("Koszt", 0, 10, 3), "czas": c[2].slider("Czas", 0, 10, 2)}
+        if sum(wagi.values()) == 0:
+            st.error("Ustaw choć jedną wagę powyżej 0")
+            st.stop()
     oc = M.ranking(w, wagi)
     tab = pd.DataFrame(w).T.rename(columns={"co2_kg": "CO₂ [kg]", "koszt_pln": "Koszt [PLN]",
                                             "czas_dni": "Czas [dni]", "na_czas": "W terminie",

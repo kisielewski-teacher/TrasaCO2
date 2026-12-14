@@ -2,6 +2,7 @@
 
 ## Funkcje
 
+- Transport samochodowy jest teraz na pierwszym miejscu; pogłębić go: norma Euro i rodzaj paliwa (diesel, LNG, HVO, elektryczny), puste przebiegi, opłaty drogowe e-TOLL i czas pracy kierowcy (przerwy), bo to one decydują o koszcie i czasie w Polsce. Raport PDF i import CSV też mogłyby zaczynać od wyniku drogowego.
 - Warianty lotniczy, wodny śródlądowy i morski są w modelu (dostępność z pól użytkownika, typ statku i rodzaj lotu do wyboru). Do zrobienia: odległość lotnicza jest po linii prostej między miejscowościami (przycisk z mapy), a powinna być między lotniskami cargo; odległości wodne z danych o drogach wodnych; lista lotnisk cargo i portów; koszty i czasy z ofert (PRZYKŁAD); konwoje pchane z Table 2 (dotyczą USA, pominięte). Wariant morski jest w modelu tylko dla kontenerowca (średnia branży) i masowców: dodać tankowce, drobnicowce, ro-ro (Table 13, s. 105-108) i szlaki kontenerowe (Table 14-15, s. 109-110, np. Trans-Suez, Europa-Azja), odległości portowe (tabela Gdańsk/Gdynia/Szczecin i porty UE) oraz przeliczenie TEU z rzeczywistej masy.
 - Próg „kolej opłaca się od 300 km" (`min_km_kolej`) to wartość orientacyjna ze statusem PRZYKŁAD. Ustalić z doświadczenia lub danych przewoźników.
 - Pozostałe angielskie elementy Streamlit: komunikat „No results" w listach wyboru i menu kontekstowe tabel rysowanych na canvas (poza kontrolą CSS). Rozwiązanie wymaga własnego komponentu.
@@ -64,6 +65,8 @@
 
 - Dokumenty w `dokumentacja/` (metodyka, instrukcja) są napisane przeze mnie na podstawie kodu i widoczne w zakładce „Pomoc”. Dać je do przeglądu osobie z branży logistycznej. Wersja dla klienta w PDF.
 - Zastrzeżenie w raporcie ma zdanie o braku odpowiedzialności autora: przed sprzedażą uzgodnić brzmienie z prawnikiem i spójnie z regulaminem.
+
+- README podaje `streamlit run app.py`, a na komputerze autora `streamlit` nie jest w PATH (błąd 127). Zmienić w README na `python -m streamlit run app.py` i sprawdzić to samo w instrukcji, żeby uruchomienie nie zawiodło przy prezentacji.
 
 ## Pomysły
 
