@@ -50,7 +50,7 @@
 
 ## Wydanie
 
-- `TrasaCO2.bat` (jeden plik z projektem w środku): sprawdzić na czystym komputerze bez Pythona (samo działanie instalatora Pythona, komunikat SmartScreen i reakcja antywirusa innego niż Defender nie były testowane; wersja i suma kontrolna Pythona są wpisane na stałe w `uruchom.bat`, więc co jakiś czas je zaktualizować). Po każdej zmianie w aplikacji zbudować plik od nowa (`python zbuduj_instalator.py`) i dodać nowe wydanie na GitHubie, inaczej odbiorcy dostaną starą wersję (można to zautomatyzować w GitHub Actions). Repo jest prywatne, więc link do wydania wymaga dostępu: wysłać sam plik albo po konkursie upublicznić repo.
+- `TrasaCO2.bat` (jeden plik z projektem w środku): sprawdzić na czystym komputerze bez Pythona (samo działanie instalatora Pythona, komunikat SmartScreen i reakcja antywirusa innego niż Defender nie były testowane; wersja i suma kontrolna Pythona są wpisane na stałe w `uruchom.bat`, więc co jakiś czas je zaktualizować). Repo jest prywatne, więc link do wydania wymaga dostępu: wysłać sam plik albo po konkursie upublicznić repo.
 - Hosting aplikacji Streamlit (Streamlit Community Cloud lub własny serwer) i domena.
 
 ## Sprzedaż i monetyzacja

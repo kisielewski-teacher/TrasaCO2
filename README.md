@@ -11,7 +11,7 @@ Plik sam rozpakowuje aplikację (do `%LOCALAPPDATA%\TrasaCO2`), sprawdza, czy je
 
 Dopóki repozytorium jest prywatne, link działa tylko po zalogowaniu na konto GitHub z dostępem. Sam plik można też wysłać mailem lub przez Dysk.
 
-Plik buduje `python zbuduj_instalator.py` (wynik w `dist/`). Po zmianach w aplikacji trzeba go zbudować i wydać od nowa. Kto pobrał cały projekt jako ZIP, może po rozpakowaniu kliknąć `uruchom.bat`.
+Plik buduje `python zbuduj_instalator.py` (wynik w `dist/`). Nowe wydanie powstaje samo po wysłaniu zmian na GitHub (`.github/workflows/wydanie.yml`), więc link zawsze pobiera najnowszą wersję. Kto pobrał cały projekt jako ZIP, może po rozpakowaniu kliknąć `uruchom.bat`.
 
 ## Uruchomienie dla programisty
 
