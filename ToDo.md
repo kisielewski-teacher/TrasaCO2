@@ -22,6 +22,7 @@
 
 ## Testy
 
+- Niestabilny test (2026-12-14): w Edge A raz nie pojawiły się przyciski po imporcie CSV (limit 15–90 s), przy powtórce zielono. Prawdopodobnie obciążenie (równolegle pytest tworzy dwa środowiska `.venv` w testach instalatora). Jeśli się powtórzy, czekać na koniec przeliczenia zamiast na sztywny limit albo przenieść testy instalatora poza część równoległą.
 - Firefox (`testy/firefox.js`) sprawdza układ 320–1920 px, konsolę, bocznice, CSV, PDF, XSS, kontrast WCAG AA, klawiaturę (fokus, brak pułapki) i cele dotykowe 44 px (320 px). Test dużej czcionki (preferencja Firefoksa 32 px, 320 i 1280 px) i `prefers-reduced-motion` też są (`TRASACO2_PELNY=1 python testy/uruchom_testy.py` pokazuje pełny log przeglądarek). Firefox pobierany przez Playwright nie ma weryfikacji sumy kontrolnej po naszej stronie, a Safari/WebKit i prawdziwe telefony nie były testowane.
 - Pełny zestaw trwa ok. 90 s (pytest, Edge w dwóch procesach i Firefox równolegle, każdy z własnym serwerem). Przy kolejnych testach nadal pilnować wyścigów czasowych (oczekiwanie na elementy zamiast stałych pauz) i, jeśli zestaw urośnie, podzielić Firefoksa albo test B dalej.
 - Cele dotykowe 44 px wymuszają CSS (`app.py`) na przyciskach, polach i suwakach Streamlit. Po każdej aktualizacji Streamlit uruchomić testy: selektory `data-testid` i klasy mogą się zmienić. Anchor linki nagłówków i menu eksportu wykresu są ukryte, bo mają 16 i 26 px.

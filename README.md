@@ -7,7 +7,7 @@ Aplikacja (Python, Streamlit), która porównuje środki transportu towarów pod
 1. Pobierz jeden plik: [TrasaCO2.bat](https://github.com/kisielewski-teacher/TrasaCO2/releases/latest/download/TrasaCO2.bat).
 2. Kliknij go dwa razy. Gdy Windows pokaże ostrzeżenie o nieznanym pliku, wybierz „Więcej informacji”, potem „Uruchom mimo to”.
 
-Plik sam rozpakowuje aplikację (do `%LOCALAPPDATA%\TrasaCO2`), sprawdza, czy jest Python (3.10 lub nowszy) i biblioteki, a potem otwiera aplikację w przeglądarce. Czego brakuje, instaluje dopiero po odpowiedzi „T”. Gdy nie ma Pythona, sam pobiera oficjalny instalator z python.org, sprawdza sumę kontrolną i instaluje go tylko dla bieżącego konta (bez hasła administratora). Przy pierwszym uruchomieniu potrzebny jest internet (biblioteki to ok. 400 MB).
+Plik sam rozpakowuje aplikację (do `%LOCALAPPDATA%\TrasaCO2`), sprawdza, czy jest Python (3.10 lub nowszy) i biblioteki, a potem otwiera aplikację w przeglądarce. Czego brakuje, instaluje sam, bez pytań. Gdy nie ma Pythona, pobiera oficjalny instalator z python.org, sprawdza sumę kontrolną i instaluje go tylko dla bieżącego konta (bez hasła administratora). Przy pierwszym uruchomieniu potrzebny jest internet (biblioteki to ok. 400 MB).
 
 Dopóki repozytorium jest prywatne, link działa tylko po zalogowaniu na konto GitHub z dostępem. Sam plik można też wysłać mailem lub przez Dysk.
 
@@ -48,6 +48,7 @@ Wszystkie testy jednym poleceniem: `python testy/uruchom_testy.py`. Uruchamia r�
 
 - [Metodyka obliczeń](dokumentacja/metodyka.md): wzory, założenia, ograniczenia.
 - [Instrukcja użytkownika](dokumentacja/instrukcja.md): obsługa i format pliku CSV.
+- [Podręcznik ucznia](dokumentacja/PODRECZNIK_UCZNIA.md) (wersja PDF obok): uruchomienie, obsługa, zadania dla zespołu, pytania komisji.
 - [Podsumowanie dla komisji](dokumentacja/dla_komisji.md), [Karta Projektu (wersja robocza)](dokumentacja/karta_projektu.md) i [scenariusz prezentacji](dokumentacja/scenariusz_prezentacji.md).
 - Projekty polityki prywatności i regulaminu (`dokumentacja/`) są odłożone na później i nie są pokazywane w aplikacji.
 - Lista zadań: [ToDo.md](ToDo.md).

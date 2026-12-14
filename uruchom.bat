@@ -1,5 +1,5 @@
 @echo off
-rem TrasaCO2: sprawdza, czego brakuje na komputerze, pyta o instalacje i uruchamia aplikacje.
+rem TrasaCO2: sprawdza, czego brakuje na komputerze, sam to instaluje i uruchamia aplikacje.
 rem Teksty bez polskich znakow celowo: cmd.exe psuje je zaleznie od strony kodowej.
 setlocal
 title TrasaCO2
@@ -24,9 +24,7 @@ call :szukaj_pythona
 if defined PY goto :python_jest
 
 echo  Brak Pythona. Jest potrzebny do dzialania aplikacji.
-echo  Moge pobrac go z python.org (ok. 32 MB) i zainstalowac tylko dla Twojego konta, bez hasla administratora.
-choice /c TN /m " Zainstalowac Pythona teraz"
-if errorlevel 2 goto :odmowa
+echo  Pobiore go z python.org (ok. 32 MB) i zainstaluje tylko dla Twojego konta, bez hasla administratora.
 echo  Pobieram instalator...
 curl.exe -fL --retry 3 -o "%PY_INST%" "%PY_URL%"
 if errorlevel 1 goto :recznie
@@ -46,10 +44,8 @@ set "VPY=.venv\Scripts\python.exe"
 if not errorlevel 1 goto :biblioteki_sa
 
 echo  Brakuje bibliotek (streamlit, pandas, reportlab).
-echo  Pobiore je z internetu do folderu .venv obok tego pliku (kilkaset MB, kilka minut).
-echo  Reszta komputera pozostanie bez zmian.
-choice /c TN /m " Doinstalowac biblioteki"
-if errorlevel 2 goto :odmowa
+echo  Instaluje biblioteki z internetu do folderu .venv obok tego pliku (ok. 400 MB, kilka minut).
+echo  Nie zamykaj tego okna.
 rem --clear naprawia tez folder .venv skopiowany z innego komputera
 %PY% -m venv --clear .venv
 if errorlevel 1 goto :blad_instalacji
@@ -89,9 +85,9 @@ goto :koniec_blad
 
 :recznie
 echo.
-echo  Nie udalo sie zainstalowac automatycznie. Otwieram strone python.org:
-echo  pobierz Pythona, przy instalacji zaznacz "Add python.exe to PATH" i uruchom ten plik ponownie.
-start "" "https://www.python.org/downloads/windows/"
+echo  Nie udalo sie zainstalowac Pythona. Sprawdz internet i uruchom ten plik ponownie.
+echo  Mozesz tez pobrac go recznie: https://www.python.org/downloads/windows/
+echo  (przy instalacji zaznacz "Add python.exe to PATH").
 goto :koniec_blad
 
 :zla_suma
@@ -99,11 +95,6 @@ del "%PY_INST%" >nul 2>&1
 echo.
 echo  Pobrany plik ma zla suma kontrolna, wiec go nie uruchamiam. Sprobuj ponownie pozniej
 echo  albo zainstaluj Pythona samodzielnie z python.org.
-goto :koniec_blad
-
-:odmowa
-echo.
-echo  Nic nie zainstalowano. Bez tego aplikacja nie ruszy.
 goto :koniec_blad
 
 :blad_instalacji

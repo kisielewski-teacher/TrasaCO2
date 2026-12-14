@@ -65,20 +65,17 @@ def test_uruchomiony_prosto_z_zip_prosi_o_rozpakowanie(tmp_path):
 
 
 @tylko_windows
-def test_bez_pythona_pyta_o_instalacje_i_szanuje_odmowe(tmp_path):
-    system = os.environ["SystemRoot"]
-    env = dict(os.environ, PATH=f"{system}\\System32", LOCALAPPDATA=str(tmp_path), ProgramFiles=str(tmp_path))
-    kod, wyjscie = _uruchom(_kopia(tmp_path), "N\n", env)
-    assert kod == 1 and "Zainstalowac Pythona" in wyjscie
-
-
-@tylko_windows
-def test_bez_bibliotek_pyta_i_po_odmowie_niczego_nie_tworzy(tmp_path):
+def test_bez_bibliotek_instaluje_je_od_razu_bez_pytania(tmp_path):
     katalog = _kopia(tmp_path)
-    env = dict(os.environ, PATH=str(Path(sys.base_prefix)) + os.pathsep + os.environ["PATH"])
-    kod, wyjscie = _uruchom(katalog, "N\n", env)
-    assert kod == 1 and "Doinstalowac biblioteki" in wyjscie
-    assert not (katalog / ".venv").exists()
+    # PIP_NO_INDEX: pip nie sięga do sieci i od razu kończy się błędem, więc test niczego nie pobiera.
+    env = dict(os.environ, PATH=str(Path(sys.base_prefix)) + os.pathsep + os.environ["PATH"], PIP_NO_INDEX="1")
+    kod, wyjscie = _uruchom(katalog, "", env)
+    assert kod == 1 and "Instaluje biblioteki" in wyjscie, wyjscie
+    assert (katalog / ".venv").exists() and "Instalacja sie nie udala" in wyjscie
+
+
+def test_plik_o_nic_nie_pyta():
+    assert "choice" not in BAT.read_text(encoding="ascii").lower()
 
 
 def _bez_pythona(tmp_path, instalator, suma):
@@ -105,7 +102,7 @@ def test_instalator_pythona_jest_z_python_org_z_suma_kontrolna():
 @tylko_windows
 def test_plik_ze_zla_suma_kontrolna_nie_jest_uruchamiany(tmp_path):
     env = _bez_pythona(tmp_path, _udawany_instalator(tmp_path), "0" * 64)
-    kod, wyjscie = _uruchom(_kopia(tmp_path), "T\n", env)
+    kod, wyjscie = _uruchom(_kopia(tmp_path), "", env)
     assert kod == 1 and "suma kontrolna" in wyjscie and "Instaluje Pythona" not in wyjscie, wyjscie
 
 
@@ -113,6 +110,10 @@ def test_plik_ze_zla_suma_kontrolna_nie_jest_uruchamiany(tmp_path):
 def test_po_zgodzie_pobiera_sprawdza_i_uruchamia_instalator(tmp_path):
     plik = _udawany_instalator(tmp_path)
     env = _bez_pythona(tmp_path, plik, hashlib.sha256(plik.read_bytes()).hexdigest())
-    kod, wyjscie = _uruchom(_kopia(tmp_path), "T\n", env)
+    kod, wyjscie = _uruchom(_kopia(tmp_path), "", env)
     assert kod == 1 and "Instaluje Pythona" in wyjscie, wyjscie
     assert "Nie udalo sie zainstalowac" in wyjscie  # udawany instalator nic nie instaluje, więc plik to zauważa
+
+
+def test_plik_nie_otwiera_przegladarki_przy_bledzie():
+    assert 'start "" "http' not in BAT.read_text(encoding="ascii")
