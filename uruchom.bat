@@ -5,6 +5,14 @@ setlocal
 title TrasaCO2
 cd /d "%~dp0"
 
+rem Oficjalny instalator z python.org. Suma kontrolna pliku z poprawnym podpisem Python Software Foundation.
+rem Zmienne TRASACO2_PYTHON_* sluza do testow.
+set "PY_URL=https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe"
+set "PY_SHA256=6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae"
+if defined TRASACO2_PYTHON_URL set "PY_URL=%TRASACO2_PYTHON_URL%"
+if defined TRASACO2_PYTHON_SHA256 set "PY_SHA256=%TRASACO2_PYTHON_SHA256%"
+set "PY_INST=%TEMP%\trasaco2-python.exe"
+
 if not exist "app.py" goto :nie_rozpakowano
 if not exist "requirements.txt" goto :nie_rozpakowano
 
@@ -15,12 +23,18 @@ echo  [1/3] Szukam Pythona (3.10 lub nowszy)...
 call :szukaj_pythona
 if defined PY goto :python_jest
 
-echo  Brak Pythona. Jest potrzebny do dzialania aplikacji (darmowy, z python.org).
-choice /c TN /m " Zainstalowac Pythona 3.13 teraz"
+echo  Brak Pythona. Jest potrzebny do dzialania aplikacji.
+echo  Moge pobrac go z python.org (ok. 32 MB) i zainstalowac tylko dla Twojego konta, bez hasla administratora.
+choice /c TN /m " Zainstalowac Pythona teraz"
 if errorlevel 2 goto :odmowa
-where winget >nul 2>&1
+echo  Pobieram instalator...
+curl.exe -fL --retry 3 -o "%PY_INST%" "%PY_URL%"
 if errorlevel 1 goto :recznie
-winget install --id Python.Python.3.13 -e --scope user --accept-package-agreements --accept-source-agreements
+certutil -hashfile "%PY_INST%" SHA256 | findstr /i /c:"%PY_SHA256%" >nul
+if errorlevel 1 goto :zla_suma
+echo  Instaluje Pythona. To moze potrwac kilka minut, nie zamykaj okien.
+"%PY_INST%" /passive InstallAllUsers=0 PrependPath=1 Include_launcher=1 InstallLauncherAllUsers=0 Include_test=0
+del "%PY_INST%" >nul 2>&1
 call :szukaj_pythona
 if not defined PY goto :recznie
 
@@ -78,6 +92,13 @@ echo.
 echo  Nie udalo sie zainstalowac automatycznie. Otwieram strone python.org:
 echo  pobierz Pythona, przy instalacji zaznacz "Add python.exe to PATH" i uruchom ten plik ponownie.
 start "" "https://www.python.org/downloads/windows/"
+goto :koniec_blad
+
+:zla_suma
+del "%PY_INST%" >nul 2>&1
+echo.
+echo  Pobrany plik ma zla suma kontrolna, wiec go nie uruchamiam. Sprobuj ponownie pozniej
+echo  albo zainstaluj Pythona samodzielnie z python.org.
 goto :koniec_blad
 
 :odmowa

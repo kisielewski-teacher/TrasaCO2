@@ -7,7 +7,7 @@ Aplikacja (Python, Streamlit), która porównuje środki transportu towarów pod
 1. Pobierz jeden plik: [TrasaCO2.bat](https://github.com/kisielewski-teacher/TrasaCO2/releases/latest/download/TrasaCO2.bat).
 2. Kliknij go dwa razy. Gdy Windows pokaże ostrzeżenie o nieznanym pliku, wybierz „Więcej informacji”, potem „Uruchom mimo to”.
 
-Plik sam rozpakowuje aplikację (do `%LOCALAPPDATA%\TrasaCO2`), sprawdza, czy jest Python (3.10 lub nowszy) i biblioteki, a potem otwiera aplikację w przeglądarce. Czego brakuje, instaluje dopiero po odpowiedzi „T”. Przy pierwszym uruchomieniu potrzebny jest internet (biblioteki to ok. 400 MB).
+Plik sam rozpakowuje aplikację (do `%LOCALAPPDATA%\TrasaCO2`), sprawdza, czy jest Python (3.10 lub nowszy) i biblioteki, a potem otwiera aplikację w przeglądarce. Czego brakuje, instaluje dopiero po odpowiedzi „T”. Gdy nie ma Pythona, sam pobiera oficjalny instalator z python.org, sprawdza sumę kontrolną i instaluje go tylko dla bieżącego konta (bez hasła administratora). Przy pierwszym uruchomieniu potrzebny jest internet (biblioteki to ok. 400 MB).
 
 Dopóki repozytorium jest prywatne, link działa tylko po zalogowaniu na konto GitHub z dostępem. Sam plik można też wysłać mailem lub przez Dysk.
 
