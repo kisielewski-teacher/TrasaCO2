@@ -18,7 +18,7 @@ def test_liczby_w_readme_zgadzaja_sie_z_modelem():
 
 
 def test_odnosniki_i_sciezki_z_readme_istnieja():
-    for cel in re.findall(r"\]\(([^)#]+)\)", README):
+    for cel in re.findall(r"\]\((?!https?://)([^)#]+)\)", README):  # tylko lokalne pliki
         assert (KORZEN / cel).exists(), cel
     for sciezka in re.findall(r"`((?:app\.py|testy|walidacja|trasaco2|dokumentacja)[^`\s]*)`", README):
         assert (KORZEN / sciezka.rstrip("/")).exists(), sciezka

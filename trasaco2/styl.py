@@ -105,9 +105,10 @@ def _liczba(v, jedn, opis):
 def karty_samochodu(v):
     """Wynik transportu drogowego (CO₂, koszt, czas): pokazywany jako pierwszy, przed porównaniem z innymi środkami."""
     czas = f"{v['czas_dni']:.1f}".replace(".", ",")
+    co2, koszt = v["co2_kg"], v["koszt_pln"]
     return ('<div class="karty">'
-            f'<div class="karta"><div class="et">CO₂ samochodem</div>{_liczba(round(v["co2_kg"]), "kg CO₂e", f"{v['co2_kg']:,.0f} kg CO₂e")}</div>'
-            f'<div class="karta"><div class="et">Koszt samochodem</div>{_liczba(round(v["koszt_pln"]), "PLN", f"{v['koszt_pln']:,.0f} PLN")}</div>'
+            f'<div class="karta"><div class="et">CO₂ samochodem</div>{_liczba(round(co2), "kg CO₂e", f"{co2:,.0f} kg CO₂e")}</div>'
+            f'<div class="karta"><div class="et">Koszt samochodem</div>{_liczba(round(koszt), "PLN", f"{koszt:,.0f} PLN")}</div>'
             f'<div class="karta"><div class="et">Czas samochodem</div><div class="wart">{czas} <span class="jedn">dnia</span></div></div>'
             '</div>')
 

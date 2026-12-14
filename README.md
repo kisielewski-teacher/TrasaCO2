@@ -2,9 +2,19 @@
 
 Aplikacja (Python, Streamlit), która porównuje środki transportu towarów pod względem emisji CO₂, kosztu i czasu. Projekt przygotowywany na konkurs „Razem do zawodu”.
 
-## Uruchomienie
+## Uruchomienie na nowym komputerze (Windows)
 
-`pip install -r requirements.txt`, potem `streamlit run app.py`. Najszybciej zobaczysz działanie przyciskiem „Pokaż przykład” (Gdańsk – Wrocław, działa bez internetu).
+1. Pobierz projekt: [TrasaCO2.zip](https://github.com/kisielewski-teacher/TrasaCO2/archive/refs/heads/main.zip).
+2. Kliknij plik ZIP prawym przyciskiem i wybierz „Wyodrębnij wszystkie”.
+3. W rozpakowanym folderze kliknij dwa razy `uruchom.bat`. Gdy Windows pokaże ostrzeżenie o nieznanym pliku, wybierz „Więcej informacji”, potem „Uruchom mimo to”.
+
+Plik sprawdza, czy jest Python (3.10 lub nowszy) i biblioteki. Czego brakuje, instaluje dopiero po odpowiedzi „T”, a potem otwiera aplikację w przeglądarce. Biblioteki (ok. 400 MB) trafiają do folderu `.venv` obok pliku. Przy pierwszym uruchomieniu potrzebny jest internet.
+
+Dopóki repozytorium jest prywatne, link działa tylko po zalogowaniu na konto GitHub, które ma do niego dostęp.
+
+## Uruchomienie dla programisty
+
+`pip install -r requirements.txt`, potem `python -m streamlit run app.py`. Najszybciej zobaczysz działanie przyciskiem „Pokaż przykład” (Gdańsk – Wrocław, działa bez internetu).
 
 ## Co robi
 

@@ -49,6 +49,7 @@
 
 ## Wydanie
 
+- `uruchom.bat`: sprawdzić na czystym komputerze bez Pythona (instalacja przez winget i komunikat SmartScreen nie były testowane na żywo). Repo jest prywatne, więc link do ZIP wymaga dostępu: przed rozdaniem linka dodać odbiorców jako współpracowników, wysłać sam ZIP albo po konkursie upublicznić repo (regulamin wymaga pracy niepublikowanej wcześniej).
 - Hosting aplikacji Streamlit (Streamlit Community Cloud lub własny serwer) i domena.
 
 ## Sprzedaż i monetyzacja
@@ -65,8 +66,6 @@
 
 - Dokumenty w `dokumentacja/` (metodyka, instrukcja) są napisane przeze mnie na podstawie kodu i widoczne w zakładce „Pomoc”. Dać je do przeglądu osobie z branży logistycznej. Wersja dla klienta w PDF.
 - Zastrzeżenie w raporcie ma zdanie o braku odpowiedzialności autora: przed sprzedażą uzgodnić brzmienie z prawnikiem i spójnie z regulaminem.
-
-- README podaje `streamlit run app.py`, a na komputerze autora `streamlit` nie jest w PATH (błąd 127). Zmienić w README na `python -m streamlit run app.py` i sprawdzić to samo w instrukcji, żeby uruchomienie nie zawiodło przy prezentacji.
 
 ## Pomysły
 

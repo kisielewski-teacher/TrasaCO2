@@ -1,5 +1,6 @@
-streamlit
-pandas
-reportlab
+streamlit==1.55.0
+pandas==2.3.3
+altair==6.0.0
+reportlab==5.0.1
 pytest
 pypdf
