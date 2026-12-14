@@ -49,7 +49,7 @@
 
 ## Wydanie
 
-- `uruchom.bat`: sprawdzić na czystym komputerze bez Pythona (instalacja przez winget i komunikat SmartScreen nie były testowane na żywo). Repo jest prywatne, więc link do ZIP wymaga dostępu: przed rozdaniem linka dodać odbiorców jako współpracowników, wysłać sam ZIP albo po konkursie upublicznić repo (regulamin wymaga pracy niepublikowanej wcześniej).
+- `TrasaCO2.bat` (jeden plik z projektem w środku): sprawdzić na czystym komputerze bez Pythona (instalacja przez winget, komunikat SmartScreen i reakcja antywirusa innego niż Defender nie były testowane). Po każdej zmianie w aplikacji zbudować plik od nowa (`python zbuduj_instalator.py`) i dodać nowe wydanie na GitHubie, inaczej odbiorcy dostaną starą wersję (można to zautomatyzować w GitHub Actions). Repo jest prywatne, więc link do wydania wymaga dostępu: wysłać sam plik albo po konkursie upublicznić repo.
 - Hosting aplikacji Streamlit (Streamlit Community Cloud lub własny serwer) i domena.
 
 ## Sprzedaż i monetyzacja
