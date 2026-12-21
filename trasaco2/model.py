@@ -45,6 +45,42 @@ ZUZYCIE_ELEKTRYCZNE = {"Zestaw 34–40 t": "kwh_road_el_26_40", "Zestaw do 34 t"
                        "Sztywna 7,5–12 t": "kwh_road_el_7_12", "Sztywna 3,5–7,5 t": "kwh_road_el_3_7"}
 
 
+# Mnożnik kosztu przewozu drogowego względem zestawu 34–40 t (koszt_road) per klasa; zestaw 34–40 t = 1.
+MNOZNIK_KOSZTU = {"Zestaw do 34 t": "mnoznik_koszt_artic_do34", "Sztywna 26–32 t": "mnoznik_koszt_rigid_26_32",
+                  "Sztywna 20–26 t": "mnoznik_koszt_rigid_20_26", "Sztywna 12–20 t": "mnoznik_koszt_rigid_12_20",
+                  "Sztywna 7,5–12 t": "mnoznik_koszt_rigid_7_12", "Sztywna 3,5–7,5 t": "mnoznik_koszt_rigid_3_7"}
+KIEROWCY = [1, 2]   # jeden kierowca (przerwy i dobowy odpoczynek) albo załoga dwuosobowa (jazda na zmianę)
+
+
+def liczba_kierowcow(zlecenie):
+    """Liczba kierowców (puste = 1). ValueError dla innej niż 1 lub 2."""
+    v = zlecenie.get("kierowcy")
+    if v is None or v == "" or (not isinstance(v, str) and pd.isna(v)):
+        return 1
+    try:
+        n = int(float(str(v).strip()))
+    except ValueError:
+        n = None
+    if n not in KIEROWCY:
+        raise ValueError(f"Nieznana liczba kierowców: {v!r} (dozwolone: {', '.join(map(str, KIEROWCY))})")
+    return n
+
+
+def czas_drogowy_h(km, kierowcy, P):
+    """Czas przewozu drogowego [h] z przerwami i odpoczynkiem kierowców (rozp. (WE) 561/2006).
+    Jeden kierowca: przerwa 45 min po 4,5 h jazdy i 11 h odpoczynku po 9 h jazdy. Załoga: jazda na zmianę bez przerw,
+    odpoczynek `odpoczynek_zalogi_h` po 2 x 9 h jazdy (uproszczenie)."""
+    jazda = km / P["predkosc_jazdy_road"]
+    dzien = P["jazda_dzien_h"] * (2 if kierowcy == 2 else 1)
+    dni = max(1, math.ceil(round(jazda / dzien, 9)))
+    odpoczynki = dni - 1
+    if kierowcy == 2:
+        return jazda + odpoczynki * P["odpoczynek_zalogi_h"]
+    reszta = jazda - dzien * odpoczynki   # jazda ostatniego dnia, (0, dzien]
+    przerwy = odpoczynki * (math.ceil(round(dzien / P["jazda_do_przerwy_h"], 9)) - 1) + max(0, math.ceil(round(reszta / P["jazda_do_przerwy_h"], 9)) - 1)
+    return jazda + przerwy * P["przerwa_kierowcy_h"] + odpoczynki * P["odpoczynek_dzienny_h"]
+
+
 def klasa_z_masy(masa_t):
     """Klasa pojazdu dobrana z masy zlecenia (ponad 24 t: zestaw 34–40 t; masy większe niż jeden pojazd nie zmieniają klasy)."""
     return next((k for ladownosc, k in LADOWNOSC_KLASY_T if masa_t <= ladownosc), KLASA_DOMYSLNA)
@@ -230,12 +266,13 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     co2_rail = P[klucz_kolej(ladunek_kolej(zlecenie), trakcja)] * uplift
     co2_road = wspolczynnik_drogi(zlecenie, P) * uplift
     d = P["dowoz_km"]
+    koszt_road = P["koszt_road"] * P.get(MNOZNIK_KOSZTU.get(klasa_efektywna(zlecenie)), 1.0)
     nadawca, odbiorca = bocznice(zlecenie)
     wynik = {
         "Drogowy": dict(
             co2_kg=masa * km * co2_road,
-            koszt_pln=rozl * km * P["koszt_road"],
-            czas_h=km / P["predkosc_road"],
+            koszt_pln=rozl * km * koszt_road,
+            czas_h=czas_drogowy_h(km, liczba_kierowcow(zlecenie), P),
         ),
         # kolej "od bocznicy do bocznicy": bez dowozu i bez przeładunku, więc dostępna tylko, gdy nadawca i odbiorca
         # mają bocznicę. W przeciwnym razie trzeba dowozu i przeładunku, czyli wariantu intermodalnego.
@@ -247,12 +284,12 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
         # kolej z jedną bocznicą: dowóz i przeładunek tylko po stronie bez bocznicy
         "Kolej z dowozem": dict(
             co2_kg=masa * (d * co2_road + km_rail * co2_rail) + masa * P["co2_transship"],
-            koszt_pln=rozl * (d * P["koszt_road"] + km_rail * P["koszt_rail"]) + rozl * P["koszt_transship"],
+            koszt_pln=rozl * (d * koszt_road + km_rail * P["koszt_rail"]) + rozl * P["koszt_transship"],
             czas_h=d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + P["czas_transship"],
         ),
         "Intermodalny": dict(
             co2_kg=masa * (2 * d * co2_road + km_rail * co2_rail_kont) + 2 * masa * P["co2_transship"],
-            koszt_pln=rozl * (2 * d * P["koszt_road"] + km_rail * P["koszt_rail"]) + 2 * rozl * P["koszt_transship"],
+            koszt_pln=rozl * (2 * d * koszt_road + km_rail * P["koszt_rail"]) + 2 * rozl * P["koszt_transship"],
             czas_h=2 * d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + 2 * P["czas_transship"],
         ),
     }
@@ -265,7 +302,7 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     km_woda = _liczba(zlecenie.get("km_wodne")) or km * P["wsp_woda"]
     wynik["Lotniczy"] = dict(
         co2_kg=masa * (2 * d * co2_road + km_lot_ef * co2_air) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * P["koszt_road"] + km_lot_ef * P["koszt_air"]) + 2 * rozl * P["koszt_transship"],
+        koszt_pln=rozl * (2 * d * koszt_road + km_lot_ef * P["koszt_air"]) + 2 * rozl * P["koszt_transship"],
         czas_h=2 * d / P["predkosc_road"] + km_lot_ef / P["predkosc_air"] + 2 * P["czas_air_obsluga"],
     )
     klucz_morze = STATKI_MORSKIE[statek_morski(zlecenie)]
@@ -273,12 +310,12 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     km_morze = _liczba(zlecenie.get("km_morskie")) or km * P["wsp_morze"]
     wynik["Morski"] = dict(
         co2_kg=masa * (2 * d * co2_road + km_morze * co2_sea) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * P["koszt_road"] + km_morze * P["koszt_sea"]) + 2 * rozl * P["koszt_transship"],
+        koszt_pln=rozl * (2 * d * koszt_road + km_morze * P["koszt_sea"]) + 2 * rozl * P["koszt_transship"],
         czas_h=2 * d / P["predkosc_road"] + km_morze / P["predkosc_sea"] + 2 * P["czas_port_morski"],
     )
     wynik["Wodny śródlądowy"] = dict(
         co2_kg=masa * (2 * d * co2_road + km_woda * co2_water) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * P["koszt_road"] + km_woda * P["koszt_water"]) + 2 * rozl * P["koszt_transship"],
+        koszt_pln=rozl * (2 * d * koszt_road + km_woda * P["koszt_water"]) + 2 * rozl * P["koszt_transship"],
         czas_h=2 * d / P["predkosc_road"] + km_woda / P["predkosc_water"] + 2 * P["czas_transship"],
     )
     wynik = {n: wynik[n] for n in WARIANTY}   # stała kolejność wariantów
