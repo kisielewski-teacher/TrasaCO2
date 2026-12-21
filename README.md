@@ -21,7 +21,7 @@ Plik buduje `python zbuduj_instalator.py` (wynik w `dist/`). Nowe wydanie powsta
 
 - Zlecenie (skąd, dokąd, masa, objętość, termin) -> siedem wariantów: drogowy, kolejowy, kolej z dowozem, intermodalny, lotniczy, wodny śródlądowy i morski. Dla każdego: CO₂, koszt, czas i ocena. Rekomendacja przy wagach ustawionych suwakami (ocena w skali logarytmicznej, odporna na skrajne warianty).
 - Odległości z map: droga (OSRM), tory (OpenRailRouting, między głównymi stacjami) i geokodowanie (Nominatim). Darmowe, bez klucza, dane OpenStreetMap.
-- Szczegóły modelu: 7 klas pojazdu, 10 rodzajów ładunku kolejowego, trzy trakcje (w tym polski miks energii z KOBiZE), chłodnia (+12% i wyciek czynnika chłodniczego), typy statków śródlądowych i morskich, rodzaje przewozu lotniczego.
+- Szczegóły modelu: 7 klas pojazdu, 10 rodzajów ładunku kolejowego, cztery trakcje (w tym dwa warianty polskiego miksu energii: KOBiZE i urzędowy wskaźnik CO₂e), chłodnia (+12% i wyciek czynnika chłodniczego), typy statków śródlądowych i morskich, rodzaje przewozu lotniczego.
 - Odpowiedniki emisji (drzewa, kilometry autem, litry benzyny, prąd) i raport PDF dla klienta ze źródłami i zastrzeżeniem.
 - Import wielu zleceń z CSV (wzór: `przyklad_zlecen.csv`), scenariusz „co by było, gdybyśmy zmienili środek transportu”, raport zbiorczy PDF i szkic fragmentu sprawozdania ESG (zakres 3, kategoria 4) jako Markdown i Word.
 - Walidacja: wpisujesz wynik z uznanego kalkulatora (np. EcoTransIT), a aplikacja liczy odchylenie i dodaje je do raportu.

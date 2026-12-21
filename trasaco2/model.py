@@ -8,9 +8,11 @@ import pandas as pd
 DANE = Path(__file__).parent / "data" / "parametry.csv"
 WARIANTY = ["Drogowy", "Kolejowy", "Kolej z dowozem", "Intermodalny", "Lotniczy", "Wodny śródlądowy", "Morski"]
 # Rodzaje trakcji kolejowej i odpowiadające im parametry (nieznana nazwa to błąd, a nie cichy diesel)
-TRAKCJE = {"elektryczna": "co2_rail_electric", "elektryczna (Polska)": "co2_rail_electric_pl", "spalinowa": "co2_rail_diesel"}
+TRAKCJE = {"elektryczna": "co2_rail_electric", "elektryczna (Polska)": "co2_rail_electric_pl",
+           "elektryczna (Polska, CO₂e)": "co2_rail_electric_pl_co2e", "spalinowa": "co2_rail_diesel"}
 # W wariancie intermodalnym kolej wozi kontenery: GLEC v3.1 podaje dla nich osobne, niższe wartości niż średnia.
 TRAKCJE_KONTENER = {"elektryczna": "co2_rail_electric_kontener", "elektryczna (Polska)": "co2_rail_electric_pl_kontener",
+                    "elektryczna (Polska, CO₂e)": "co2_rail_electric_pl_co2e_kontener",
                     "spalinowa": "co2_rail_diesel_kontener"}
 # Rodzaj ładunku na kolei w wariantach „Kolejowy” i „Kolej z dowozem” (w „Intermodalny” zawsze kontener).
 # Średni i kontener mają parametry w parametry.csv, pozostałe rodzaje (GLEC Table 4 i 5) w data/kolej_ladunki.csv:
@@ -20,9 +22,13 @@ DANE_LADUNKI = DANE.with_name("kolej_ladunki.csv")
 LADUNKI_DODATKOWE = pd.read_csv(DANE_LADUNKI, dtype={"slug": str})
 LADUNKI_KOLEJ = [LADUNEK_SREDNI, LADUNEK_KONTENER, *LADUNKI_DODATKOWE["nazwa"]]
 _SLUG_LADUNKU = dict(zip(LADUNKI_DODATKOWE["nazwa"], LADUNKI_DODATKOWE["slug"]))
-_SUFIKS_TRAKCJI = {"elektryczna": "electric", "elektryczna (Polska)": "electric_pl", "spalinowa": "diesel"}
+_SUFIKS_TRAKCJI = {"elektryczna": "electric", "elektryczna (Polska)": "electric_pl",
+                  "elektryczna (Polska, CO₂e)": "electric_pl_co2e", "spalinowa": "diesel"}
 # Polski miks: część „wytwarzanie” energii skalowana proporcją wskaźnika KOBiZE (odbiorcy końcowi, 2024) do średniej UE z GLEC Module 1.
 KOBIZE_PL_KG_MWH, GLEC_UE_G_KWH = 553.0, 356.4
+# Urzędowy wskaźnik emisji gazów cieplarnianych dla energii elektrycznej w 2025 r.: 171,3 gCO2eq/MJ (rozp. MKiŚ z 24.09.2024, Dz.U. 2024 poz. 1439) = 616,68 kg/MWh.
+ROZPORZADZENIE_PL_G_MJ = 171.3
+PL_CO2E_KG_MWH = ROZPORZADZENIE_PL_G_MJ * 3.6
 # Klasy pojazdu drogowego (GLEC v3.1 Table 8, diesel, średni ładunek) -> klucz parametru. Pierwsza jest domyślna.
 KLASA_DOMYSLNA = "Zestaw 34–40 t"
 KLASY_POJAZDU = {KLASA_DOMYSLNA: "co2_road", "Zestaw do 34 t": "co2_road_artic_do34", "Sztywna 26–32 t": "co2_road_rigid_26_32",
@@ -290,6 +296,12 @@ def _parametry_ladunkow():
                  zrodlo=(f"Obliczenie wlasne: {r.el_wytwarzanie_g} x ({KOBIZE_PL_KG_MWH:.0f} / {GLEC_UE_G_KWH}) + {r.el_straty_g} g CO2e/t-km. "
                          f"{r.el_wytwarzanie_g} i {r.el_straty_g} z GLEC v3.1 Table 5 ({r.nazwa_en}); 356.4 g/kWh to srednia UE z GLEC v3.1 Module 1; "
                          "553 kg/MWh to wskaznik KOBiZE dla odbiorcow koncowych (CO2 - dane za 2024), Tabela 2 na s. 5 publikacji za 2024 rok")),
+            dict(klucz=f"co2_rail_{r.slug}_electric_pl_co2e", wartosc=round((r.el_wytwarzanie_g * PL_CO2E_KG_MWH / GLEC_UE_G_KWH + r.el_straty_g) / 1000, 4),
+                 jednostka="kgCO2e/tkm", opis=f"Kolej - trakcja elektryczna - {r.nazwa} - miks energii elektrycznej Polski (CO2e wg rozporzadzenia, szacunek)", rok=2025,
+                 zalozenia=zal + "; wytwarzanie skalowane proporcja urzedowego wskaznika CO2eq (171,3 g/MJ, rozp. Dz.U. 2024 poz. 1439) do sredniej UE; zakres wskaznika nieokreslony",
+                 status="SZACUNEK - wskaznik z rozporzadzenia (Dz.U. 2024 poz. 1439) przeczytany w tekscie aktu (2026-12-21); DO WERYFIKACJI: zakres wskaznika (upstream, straty przesylu)",
+                 zrodlo=(f"Obliczenie wlasne: {r.el_wytwarzanie_g} x ({PL_CO2E_KG_MWH:.2f} / {GLEC_UE_G_KWH}) + {r.el_straty_g} g CO2e/t-km. "
+                         f"{r.el_wytwarzanie_g} i {r.el_straty_g} z GLEC v3.1 Table 5 ({r.nazwa_en}); 616.68 kg/MWh = 171,3 gCO2eq/MJ x 3,6 z rozporzadzenia MKiS z 24.09.2024 (Dz.U. 2024 poz. 1439)")),
         ]
     return pd.DataFrame(wiersze)
 

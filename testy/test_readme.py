@@ -14,7 +14,7 @@ def test_liczby_w_readme_zgadzaja_sie_z_modelem():
     assert len(M.WARIANTY) == 7 and "siedem wariantów" in README
     assert len(M.KLASY_POJAZDU) == 7 and "7 klas pojazdu" in README
     assert len(M.LADUNKI_KOLEJ) == 10 and "10 rodzajów ładunku kolejowego" in README
-    assert len(M.TRAKCJE) == 3 and "trzy trakcje" in README
+    assert len(M.TRAKCJE) == 4 and "cztery trakcje" in README
 
 
 def test_odnosniki_i_sciezki_z_readme_istnieja():

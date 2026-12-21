@@ -260,7 +260,7 @@ const sprawdz = (ok, opis) => { if (!ok) bledy.push(opis); console.log((ok ? 'OK
     const suwaki = r.wszystkie.filter(e => e.el.includes('[slider]')).length;
     sprawdz(suwaki === 3, `${w}px: trzy suwaki wag zmierzone bez otwierania czegokolwiek (${suwaki})`);
     const radia = await p.getByRole('radio', { name: /elektryczna|spalinowa/ }).count();
-    sprawdz(radia === 3, `${w}px: wybór trakcji kolejowej widoczny w głównym widoku (${radia} opcje)`);
+    sprawdz(radia === 4, `${w}px: wybór trakcji kolejowej widoczny w głównym widoku (${radia} opcje)`);
     const wX = await p.locator('[role="slider"]').first().evaluate(e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; });
     sprawdz(wX[0] >= 0 && wX[1] <= w, `${w}px: suwak mieści się w szerokości ekranu (${Math.round(wX[0])}..${Math.round(wX[1])})`);
     sprawdz(r.bledy.length === 0, `${w}px dotyk >= 44 px, zakładka zlecenia: ${raport(r)}`);

@@ -200,9 +200,9 @@ def test_parametr_progu_ma_status_przyklad():
 
 # --- rodzaje trakcji ---
 def test_trakcje_i_ich_wspolczynniki():
-    assert list(M.TRAKCJE) == ["elektryczna", "elektryczna (Polska)", "spalinowa"]
+    assert list(M.TRAKCJE) == ["elektryczna", "elektryczna (Polska)", "elektryczna (Polska, CO₂e)", "spalinowa"]
     co2 = {t: M.oblicz_warianty(Z, P, t)["Kolejowy"]["co2_kg"] for t in M.TRAKCJE}
-    assert co2["elektryczna"] < co2["elektryczna (Polska)"] < co2["spalinowa"]
+    assert co2["elektryczna"] < co2["elektryczna (Polska)"] < co2["elektryczna (Polska, CO₂e)"] < co2["spalinowa"]
     assert co2["elektryczna (Polska)"] == pytest.approx(20 * 700 * P["co2_rail_electric_pl"])
 
 
@@ -214,6 +214,7 @@ def test_nieznana_trakcja_to_blad_a_nie_cichy_diesel():
 @pytest.mark.parametrize("trakcja,klucz_sr,klucz_kont", [
     ("elektryczna", "co2_rail_electric", "co2_rail_electric_kontener"),
     ("elektryczna (Polska)", "co2_rail_electric_pl", "co2_rail_electric_pl_kontener"),
+    ("elektryczna (Polska, CO₂e)", "co2_rail_electric_pl_co2e", "co2_rail_electric_pl_co2e_kontener"),
     ("spalinowa", "co2_rail_diesel", "co2_rail_diesel_kontener")])
 def test_intermodal_uzywa_wartosci_kontenerowych_a_kolej_srednich(trakcja, klucz_sr, klucz_kont):
     zl = dict(km_drogowe=700, masa_t=20, objetosc_m3=0, termin_dni=None)
