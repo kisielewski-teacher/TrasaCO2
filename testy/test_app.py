@@ -69,7 +69,10 @@ def test_tabela_ma_wszystkie_warianty_i_dostepnosc_zalezy_od_bocznic():
 
 def test_ostrzezenie_o_krotkiej_trasie_w_interfejsie():
     at = AppTest.from_file(APP, default_timeout=30).run()
-    assert not any("Trasa (" in w.value for w in at.warning)  # domyślnie 700 km
+    # domyślnie 700 km bez bocznic: poniżej progu kosztowego intermodalu (ok. 914 km przy parametrach PRZYKŁAD), więc jest uwaga o progu
+    assert any("Trasa (700 km)" in w.value and "próg opłacalności" in w.value for w in at.warning)
+    at.number_input[0].set_value(1500.0).run()
+    assert not any("Trasa (" in w.value for w in at.warning)   # powyżej progu: bez ostrzeżenia
     at.number_input[0].set_value(80.0).run()
     assert any("Trasa (80 km)" in w.value for w in at.warning)
     at.number_input[0].set_value(250.0).run()
@@ -82,7 +85,7 @@ def test_zakladka_pomoc_pokazuje_instrukcje_i_metodyke_bez_czesci_instalacyjnej(
     tekst = " ".join(m.value for m in at.markdown)
     assert "Import CSV i scenariusz" in tekst and "Wzór podstawowy" in tekst
     assert "pip install" not in tekst and "streamlit run" not in tekst   # sekcja „Uruchomienie” jest dla instalującego
-    assert [e.label for e in at.expander if not e.label.startswith(("Co to znaczy", "Opcje zaawansowane", "Własne stawki"))] == ["Instrukcja użytkownika", "Metodyka obliczeń i ograniczenia"]
+    assert [e.label for e in at.expander if not e.label.startswith(("Co to znaczy", "Opcje zaawansowane", "Własne stawki", "Próg opłacalności"))] == ["Instrukcja użytkownika", "Metodyka obliczeń i ograniczenia"]
 
 
 def test_przyklad_csv_do_pobrania_jest_poprawnym_plikiem():

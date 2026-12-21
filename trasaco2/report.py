@@ -113,7 +113,7 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
            Paragraph(f"Wagi kryteriów: CO₂ {wagi['co2']}, koszt {wagi['koszt']}, czas {wagi['czas']}. "
                      "Ocena (niższa wartość jest lepsza) to znormalizowana średnia ważona (skala logarytmiczna, 0 = najlepszy wariant w danym kryterium) wśród wariantów dostępnych i mieszczących się w terminie.", n)]
     if parametry:
-        for uwaga in ostrzezenia(zlecenie, parametry):
+        for uwaga in ostrzezenia(zlecenie, parametry, trakcja):
             el.append(Paragraph(f"<b>Uwaga:</b> {escape(uwaga)}", n))
     ok = {k: v for k, v in wyniki_oceny.items() if v is not None}
     if ok:

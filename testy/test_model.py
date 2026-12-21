@@ -173,13 +173,17 @@ def test_ostrzezenie_gdy_trasa_krotsza_niz_dwa_dowozy():
     assert len(o) == 1 and "dowozy" in o[0].lower() and "Intermodalny" in o[0]
 
 
-def test_ostrzezenie_gdy_trasa_krotsza_niz_prog_kolei():
-    o = M.ostrzezenia(dict(Z, km_drogowe=P["min_km_kolej"] - 1), P)
-    assert len(o) == 1 and "kolej" in o[0].lower()
+def test_ostrzezenie_gdy_trasa_krotsza_niz_prog_kolei_liczony_z_modelu():
+    z = dict(Z, bocznica=False)
+    prog = M.progi_oplacalnosci(z, P)["Intermodalny"]["koszt"]
+    o = M.ostrzezenia(dict(z, km_drogowe=prog - 5), P)
+    assert len(o) == 1 and "próg opłacalności" in o[0] and f"{prog:.0f}" in o[0]
 
 
 def test_brak_ostrzezenia_na_dlugiej_trasie():
-    assert M.ostrzezenia(dict(Z, km_drogowe=P["min_km_kolej"] + 1), P) == []
+    z = dict(Z, bocznica=False)
+    prog = M.progi_oplacalnosci(z, P)["Intermodalny"]["koszt"]
+    assert M.ostrzezenia(dict(z, km_drogowe=prog + 5), P) == []
 
 
 def test_ostrzezenia_dla_granicy_dwoch_dowozow():
@@ -194,8 +198,8 @@ def test_csv_ma_kolumne_ostrzezenie():
     assert wyn.loc[0, "ostrzezenie"] and not wyn.loc[1, "ostrzezenie"]
 
 
-def test_parametr_progu_ma_status_przyklad():
-    assert DF.set_index("klucz").loc["min_km_kolej", "status"].startswith("PRZYKLAD")
+def test_stala_min_km_kolej_nie_istnieje_juz():
+    assert "min_km_kolej" not in P
 
 
 # --- rodzaje trakcji ---

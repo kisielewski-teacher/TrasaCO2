@@ -73,7 +73,7 @@ Wariant, który nie mieści się w terminie, jest wyłączony z oceny. Gdy żade
 | --- | --- |
 | Ocena (niżej = lepiej) | średnia ważona wyników CO₂, kosztu i czasu; rekomendowany jest wariant z najniższą oceną |
 | „niedostępny lub poza terminem” | wariant jest wyłączony z oceny (patrz tabela wyżej) |
-| Żółte ostrzeżenie | np. trasa krótsza niż 300 km, na której kolej i intermodal się nie opłacają |
+| Żółte ostrzeżenie | np. trasa krótsza niż próg opłacalności kolei policzony z modelu (od ilu km kolej jest tańsza niż droga) |
 | Odpowiedniki emisji | ilustracja skali, a nie wynik pomiaru |
 
 Wagi zmieniają tylko rekomendację, a nie sam wynik CO₂, kosztu i czasu. Przynajmniej jedna waga musi być większa od zera.

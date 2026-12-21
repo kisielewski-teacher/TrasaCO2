@@ -241,7 +241,16 @@ with t1:
         "Czas [dni]": st.column_config.NumberColumn(format="%.1f")})
     if not (lotnisko and droga_wodna and port_morski):
         st.caption("Warianty lotniczy, wodny śródlądowy i morski są dostępne po zaznaczeniu pól „Lotnisko cargo”, „Droga wodna” i „Port morski”. Ich koszt i czas to wartości przykładowe (PRZYKŁAD).")
-    for ostrzezenie in M.ostrzezenia(zl, P):
+    with st.expander("Próg opłacalności kolei dla tego zlecenia (od ilu km kolej wygrywa z drogą)"):
+        pr = M.progi_oplacalnosci(zl, P, trakcja)
+        def _km(v):
+            return "od 1 km" if v == 0 else ("nigdy (do 20000 km)" if v is None else f"od ok. {v:.0f} km")
+        st.markdown("| Wariant | Tańszy niż drogowy | Mniej CO₂ niż drogowy | Szybszy niż drogowy |\n|---|---|---|---|\n" +
+                    "\n".join(f"| {n} | {_km(v['koszt'])} | {_km(v['co2'])} | {_km(v['czas'])} |" for n, v in pr.items()))
+        st.caption("Liczone z modelu dla tego zlecenia (masa, klasa pojazdu, ładunek, dowozy, stawki z sekcji „Własne stawki”), przy tej samej proporcji "
+                   "kilometrów kolejowych do drogowych. Wynik zależy od parametrów PRZYKŁAD, więc to wskazówka, nie gwarancja. "
+                   "Wariant bez wymaganych bocznic może być niedostępny dla tego zlecenia.")
+    for ostrzezenie in M.ostrzezenia(zl, P, trakcja):
         st.warning(ostrzezenie)
     best = M.najlepszy(w, wagi)
     if not (b_nadawca and b_odbiorca):

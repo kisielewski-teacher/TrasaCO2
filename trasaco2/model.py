@@ -490,17 +490,71 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     return wynik
 
 
-def ostrzezenia(zlecenie, P):
-    """Ostrzeżenia o wariantach, które na tak krótkiej trasie nie mają sensu (lista napisów, pusta = brak uwag)."""
+WARIANTY_KOLEJOWE = ["Kolejowy", "Kolej z dowozem", "Intermodalny"]
+MAKS_KM_PROGU = 20000.0
+
+
+def progi_oplacalnosci(zlecenie, P, trakcja="elektryczna", czas=True):
+    """Odległość drogowa [km], od której wariant kolejowy jest tańszy, ma mniejsze CO2 albo jest szybszy niż drogowy:
+    {wariant: {"koszt": km, "co2": km, "czas": km}}. Wartość 0.0 = zawsze (od 1 km), None = nigdy do MAKS_KM_PROGU.
+    Liczone z modelu dla parametrów tego zlecenia (masa, klasa, ładunek, dowozy, stawki), przy zachowaniu proporcji km kolejowych do drogowych.
+    Koszt i CO2 są liniowe względem km, więc próg to miejsce zerowe prostej wyznaczonej z dwóch punktów; czas ma skoki (przerwy kierowcy),
+    więc jest szukany skanem co 10 km (czas=False pomija skan: dla pojedynczego zlecenia jest tani, ale nie dla tysięcy wierszy CSV)."""
+    km0 = float(zlecenie["km_drogowe"])
+    r = (_liczba(zlecenie.get("km_kolejowe")) or km0) / km0
+    def wyn(k):
+        return oblicz_warianty(dict(zlecenie, km_drogowe=k, km_kolejowe=k * r), P, trakcja)
+    w1, w2 = wyn(1000.0), wyn(2000.0)
+    progi = {}
+    for nazwa in WARIANTY_KOLEJOWE:
+        p = {}
+        for klucz, pole in (("koszt", "koszt_pln"), ("co2", "co2_kg")):
+            f1, f2 = w1[nazwa][pole] - w1["Drogowy"][pole], w2[nazwa][pole] - w2["Drogowy"][pole]
+            b = (f2 - f1) / 1000.0
+            a = f1 - b * 1000.0
+            if b >= 0:   # nie zyskuje z odległością: lepszy tylko, gdy już w punkcie zerowym (stała przewaga)
+                p[klucz] = 0.0 if a <= 0 and b == 0 else None
+            else:
+                miejsce = -a / b
+                p[klucz] = 0.0 if miejsce <= 1 else (None if miejsce > MAKS_KM_PROGU else miejsce)
+        p["czas"] = None
+        progi[nazwa] = p
+    if czas:
+        szukane = set(WARIANTY_KOLEJOWE)
+        for k in range(1, int(MAKS_KM_PROGU) + 1, 10):
+            w = wyn(float(k))
+            for nazwa in sorted(szukane):
+                if w[nazwa]["czas_dni"] <= w["Drogowy"]["czas_dni"]:
+                    progi[nazwa]["czas"] = float(k)
+                    szukane.discard(nazwa)
+            if not szukane:
+                break
+    return progi
+
+
+def ostrzezenia(zlecenie, P, trakcja="elektryczna"):
+    """Ostrzeżenia o wariantach, które na tak krótkiej trasie nie mają sensu (lista napisów, pusta = brak uwag).
+    Próg opłacalności kolei jest liczony z modelu (`progi_oplacalnosci`), a nie stałą wartością."""
     km = float(zlecenie["km_drogowe"])
     dsum = sum(dowozy(zlecenie, P))
     if km <= dsum:
         return [f"Trasa ({km:.0f} km) nie jest dłuższa niż dwa dowozy do terminali (łącznie {dsum:.0f} km): "
                 "wariant Intermodalny nie ma sensu, a „Kolej z dowozem” jest wątpliwy."]
-    if km < P["min_km_kolej"]:
-        return [f"Trasa ({km:.0f} km) jest krótsza niż {P['min_km_kolej']:.0f} km: kolej i transport intermodalny "
-                "zwykle nie opłacają się na tak krótkich dystansach (wartość progowa jest orientacyjna)."]
-    return []
+    nadawca, odbiorca = bocznice(zlecenie)
+    dostepne = ["Intermodalny"] + (["Kolej z dowozem"] if nadawca != odbiorca else []) + (["Kolejowy"] if nadawca and odbiorca else [])
+    progi = progi_oplacalnosci(zlecenie, P, trakcja, czas=False)
+    kosztowe = {n: progi[n]["koszt"] for n in dostepne if progi[n]["koszt"] is not None}
+    if not kosztowe:
+        return [f"Przy obecnych parametrach żaden dostępny wariant kolejowy nie jest tańszy niż drogowy na trasach do {MAKS_KM_PROGU:.0f} km "
+                "(sprawdź stawki kolei, przeładunku i dowozu)."]
+    najlepszy_wariant = min(kosztowe, key=kosztowe.get)
+    prog = kosztowe[najlepszy_wariant]
+    if km >= prog:
+        return []
+    co2 = progi[najlepszy_wariant]["co2"]
+    emisje = f"niższe emisje CO₂ od ok. {co2:.0f} km" if co2 is not None else "emisje CO₂ nie są niższe na tych trasach"
+    return [f"Trasa ({km:.0f} km) jest krótsza niż próg opłacalności kolei: najtańszy dostępny wariant kolejowy („{najlepszy_wariant}”) "
+            f"jest droższy niż drogowy poniżej ok. {prog:.0f} km ({emisje}). Próg wynika z parametrów modelu (stawki PRZYKŁAD)."]
 
 
 def ranking(warianty, wagi):
@@ -688,7 +742,7 @@ def przetworz_csv(df, P, wagi, trakcja="elektryczna"):
             w = oblicz_warianty(z, P, trakcja)
         except (ValueError, TypeError) as e:
             raise ValueError(f"Wiersz {nr}: {e}") from e
-        wynik = dict(z, rekomendacja=najlepszy(w, wagi), ostrzezenie=" ".join(ostrzezenia(z, P)))
+        wynik = dict(z, rekomendacja=najlepszy(w, wagi), ostrzezenie=" ".join(ostrzezenia(z, P, trakcja)))
         for n, v in w.items():
             wynik.update({f"{n}_co2_kg": v["co2_kg"], f"{n}_koszt_pln": v["koszt_pln"],
                           f"{n}_czas_dni": v["czas_dni"], f"{n}_na_czas": v["na_czas"],
