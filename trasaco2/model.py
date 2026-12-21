@@ -45,7 +45,6 @@ ZUZYCIE_ELEKTRYCZNE = {"Zestaw 34–40 t": "kwh_road_el_26_40", "Zestaw do 34 t"
                        "Sztywna 7,5–12 t": "kwh_road_el_7_12", "Sztywna 3,5–7,5 t": "kwh_road_el_3_7"}
 
 
-# Mnożnik kosztu przewozu drogowego względem zestawu 34–40 t (koszt_road) per klasa; zestaw 34–40 t = 1.
 MNOZNIK_KOSZTU = {"Zestaw do 34 t": "mnoznik_koszt_artic_do34", "Sztywna 26–32 t": "mnoznik_koszt_rigid_26_32",
                   "Sztywna 20–26 t": "mnoznik_koszt_rigid_20_26", "Sztywna 12–20 t": "mnoznik_koszt_rigid_12_20",
                   "Sztywna 7,5–12 t": "mnoznik_koszt_rigid_7_12", "Sztywna 3,5–7,5 t": "mnoznik_koszt_rigid_3_7"}
@@ -81,6 +80,18 @@ def czas_drogowy_h(km, kierowcy, P):
     return jazda + przerwy * P["przerwa_kierowcy_h"] + odpoczynki * P["odpoczynek_dzienny_h"]
 
 
+# Opłata e-TOLL (pojazdy powyżej 3,5 t): stawki 2026 z data/etoll_2026.csv zależą od klasy masy (do 12 t / od 12 t), normy Euro
+# i kategorii drogi (A i S / GP i G). Opłata jest od pojazdu i kilometra, więc liczba pojazdów wynika z masy i ładowności klasy.
+EURO_DOMYSLNE = "EURO 5 lub nowsza (w tym VI)"
+EURO = {"max EURO 2": "e2", "EURO 3": "e3", "EURO 4": "e4", EURO_DOMYSLNE: "e5"}
+DANE_ETOLL = DANE.with_name("etoll_2026.csv")
+ETOLL = pd.read_csv(DANE_ETOLL, dtype={"masa": str, "euro": str})
+KLASY_DO_12_T = {"Sztywna 3,5–7,5 t", "Sztywna 7,5–12 t"}   # pozostałe klasy to pojazdy od 12 t DMC (granica 12 t jest przybliżeniem)
+LADOWNOSC_POJAZDU_T = {"Sztywna 3,5–7,5 t": 3.0, "Sztywna 7,5–12 t": 6.0, "Sztywna 12–20 t": 11.0, "Sztywna 20–26 t": 15.0,
+                       "Sztywna 26–32 t": 20.0, "Zestaw do 34 t": 24.0, "Zestaw 34–40 t": 24.0}
+# Mnożnik kosztu przewozu drogowego względem zestawu 34–40 t (koszt_road) per klasa; zestaw 34–40 t = 1.
+
+
 def klasa_z_masy(masa_t):
     """Klasa pojazdu dobrana z masy zlecenia (ponad 24 t: zestaw 34–40 t; masy większe niż jeden pojazd nie zmieniają klasy)."""
     return next((k for ladownosc, k in LADOWNOSC_KLASY_T if masa_t <= ladownosc), KLASA_DOMYSLNA)
@@ -112,6 +123,23 @@ def wspolczynnik_drogi(zlecenie, P):
     if paliwo_drogowe(zlecenie) == "Elektryczny":
         return P[ZUZYCIE_ELEKTRYCZNE[klasa]] * P["wsp_siec_pl"]
     return P[KLASY_POJAZDU[klasa]]
+
+
+def norma_euro(zlecenie):
+    """Norma Euro pojazdu drogowego (puste = EURO 5 lub nowsza). ValueError dla nieznanej. Wpływa tylko na opłatę e-TOLL."""
+    return _wybor(zlecenie, "norma_euro", EURO, EURO_DOMYSLNE, "rodzaj normy Euro")
+
+
+def oplata_za_km(zlecenie, P):
+    """Opłata e-TOLL za 1 km jednego pojazdu [zł], uśredniona po udziałach dróg płatnych (`udzial_drog_as`, `udzial_drog_gpg`)."""
+    m = "do12" if klasa_efektywna(zlecenie) in KLASY_DO_12_T else "od12"
+    e = EURO[norma_euro(zlecenie)]
+    return (P["udzial_drog_as"] * P[f"etoll_{m}_{e}_as"] + P["udzial_drog_gpg"] * P[f"etoll_{m}_{e}_gpg"])
+
+
+def liczba_pojazdow(zlecenie, rozl_t):
+    """Liczba pojazdów potrzebnych do przewozu masy rozliczeniowej (z orientacyjnej ładowności klasy)."""
+    return max(1, math.ceil(rozl_t / LADOWNOSC_POJAZDU_T[klasa_efektywna(zlecenie)]))
 
 
 def ladunek_kolej(zlecenie):
@@ -216,12 +244,30 @@ def _parametry_ladunkow():
     return pd.DataFrame(wiersze)
 
 
+def _parametry_etoll():
+    """Wiersze parametrów (jak w parametry.csv) ze stawkami e-TOLL z data/etoll_2026.csv."""
+    nazwa = {"do12": "pojazdy powyzej 3,5 t i ponizej 12 t", "od12": "pojazdy od 12 t"}
+    euro = {"e2": "max EURO 2", "e3": "EURO 3", "e4": "EURO 4", "e5": "min EURO 5 (EURO 5, EEV i VI)"}
+    droga = {"as": "autostrady i drogi ekspresowe (A i S)", "gpg": "drogi krajowe (GP i G)"}
+    wiersze = []
+    for r in ETOLL.itertuples():
+        for k, kol in (("as", r.as_zl_km), ("gpg", r.gpg_zl_km)):
+            wiersze.append(dict(
+                klucz=f"etoll_{r.masa}_{r.euro}_{k}", wartosc=float(kol), jednostka="PLN/km",
+                opis=f"Oplata e-TOLL za 1 km - {nazwa[r.masa]} - {euro[r.euro]} - {droga[k]}",
+                zrodlo=("Obwieszczenie Ministra Infrastruktury z 3 grudnia 2025 r. (Monitor Polski 2025 poz. 1244), stawki oplaty elektronicznej od 1 stycznia 2026 r.; "
+                        "odczyt: gov.pl/web/kss/zmiana-wysokosci-stawek-oplaty-e-toll; etoll.gov.pl/en/news/change-in-e-toll-rates"),
+                rok=2026, zalozenia="Stawka za przejazd 1 km drogi krajowej pojazdu o danej klasie masy i normie Euro; od 1 stycznia 2027 r. obowiazuje nowa tabela (wyzsze stawki)",
+                status="DO WERYFIKACJI - liczby z oficjalnej strony gov.pl, ale przypisanie kolumn do klas Euro i kategorii drog wynika z kolejnosci naglowkow w tabeli"))
+    return pd.DataFrame(wiersze)
+
+
 def wczytaj_parametry(sciezka=DANE):
     """Zwraca (słownik klucz->wartość liczbowa, DataFrame ze źródłami do raportu).
     Dla domyślnego pliku doliczane są parametry dodatkowych rodzajów ładunku kolejowego (data/kolej_ladunki.csv)."""
     df = pd.read_csv(sciezka, dtype={"wartosc": float})
     if Path(sciezka) == DANE:
-        df = pd.concat([df, _parametry_ladunkow()[list(df.columns)]], ignore_index=True)
+        df = pd.concat([df, _parametry_ladunkow()[list(df.columns)], _parametry_etoll()[list(df.columns)]], ignore_index=True)
     return dict(zip(df["klucz"], df["wartosc"])), df
 
 
@@ -267,11 +313,13 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     co2_road = wspolczynnik_drogi(zlecenie, P) * uplift
     d = P["dowoz_km"]
     koszt_road = P["koszt_road"] * P.get(MNOZNIK_KOSZTU.get(klasa_efektywna(zlecenie)), 1.0)
+    # e-TOLL: od pojazdu i kilometra jazdy po drogach płatnych (na każdym odcinku drogowym), osobno od stawki przewoźnika
+    toll_km = oplata_za_km(zlecenie, P) * liczba_pojazdow(zlecenie, rozl)
     nadawca, odbiorca = bocznice(zlecenie)
     wynik = {
         "Drogowy": dict(
             co2_kg=masa * km * co2_road,
-            koszt_pln=rozl * km * koszt_road,
+            koszt_pln=rozl * km * koszt_road + km * toll_km,
             czas_h=czas_drogowy_h(km, liczba_kierowcow(zlecenie), P),
         ),
         # kolej "od bocznicy do bocznicy": bez dowozu i bez przeładunku, więc dostępna tylko, gdy nadawca i odbiorca
@@ -284,12 +332,12 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
         # kolej z jedną bocznicą: dowóz i przeładunek tylko po stronie bez bocznicy
         "Kolej z dowozem": dict(
             co2_kg=masa * (d * co2_road + km_rail * co2_rail) + masa * P["co2_transship"],
-            koszt_pln=rozl * (d * koszt_road + km_rail * P["koszt_rail"]) + rozl * P["koszt_transship"],
+            koszt_pln=rozl * (d * koszt_road + km_rail * P["koszt_rail"]) + rozl * P["koszt_transship"] + d * toll_km,
             czas_h=d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + P["czas_transship"],
         ),
         "Intermodalny": dict(
             co2_kg=masa * (2 * d * co2_road + km_rail * co2_rail_kont) + 2 * masa * P["co2_transship"],
-            koszt_pln=rozl * (2 * d * koszt_road + km_rail * P["koszt_rail"]) + 2 * rozl * P["koszt_transship"],
+            koszt_pln=rozl * (2 * d * koszt_road + km_rail * P["koszt_rail"]) + 2 * rozl * P["koszt_transship"] + 2 * d * toll_km,
             czas_h=2 * d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + 2 * P["czas_transship"],
         ),
     }
@@ -302,7 +350,7 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     km_woda = _liczba(zlecenie.get("km_wodne")) or km * P["wsp_woda"]
     wynik["Lotniczy"] = dict(
         co2_kg=masa * (2 * d * co2_road + km_lot_ef * co2_air) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * koszt_road + km_lot_ef * P["koszt_air"]) + 2 * rozl * P["koszt_transship"],
+        koszt_pln=rozl * (2 * d * koszt_road + km_lot_ef * P["koszt_air"]) + 2 * rozl * P["koszt_transship"] + 2 * d * toll_km,
         czas_h=2 * d / P["predkosc_road"] + km_lot_ef / P["predkosc_air"] + 2 * P["czas_air_obsluga"],
     )
     klucz_morze = STATKI_MORSKIE[statek_morski(zlecenie)]
@@ -310,12 +358,12 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     km_morze = _liczba(zlecenie.get("km_morskie")) or km * P["wsp_morze"]
     wynik["Morski"] = dict(
         co2_kg=masa * (2 * d * co2_road + km_morze * co2_sea) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * koszt_road + km_morze * P["koszt_sea"]) + 2 * rozl * P["koszt_transship"],
+        koszt_pln=rozl * (2 * d * koszt_road + km_morze * P["koszt_sea"]) + 2 * rozl * P["koszt_transship"] + 2 * d * toll_km,
         czas_h=2 * d / P["predkosc_road"] + km_morze / P["predkosc_sea"] + 2 * P["czas_port_morski"],
     )
     wynik["Wodny śródlądowy"] = dict(
         co2_kg=masa * (2 * d * co2_road + km_woda * co2_water) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * koszt_road + km_woda * P["koszt_water"]) + 2 * rozl * P["koszt_transship"],
+        koszt_pln=rozl * (2 * d * koszt_road + km_woda * P["koszt_water"]) + 2 * rozl * P["koszt_transship"] + 2 * d * toll_km,
         czas_h=2 * d / P["predkosc_road"] + km_woda / P["predkosc_water"] + 2 * P["czas_transship"],
     )
     wynik = {n: wynik[n] for n in WARIANTY}   # stała kolejność wariantów

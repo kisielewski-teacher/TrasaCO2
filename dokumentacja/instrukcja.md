@@ -31,6 +31,7 @@ Kolumny opcjonalne:
 - `obecny_wariant`: Drogowy, Kolejowy, Kolej z dowozem lub Intermodalny (puste = Drogowy),
 - `bocznica_nadawca` i `bocznica_odbiorca`: tak lub nie; albo samo `bocznica` dla obu stron,
 - `klasa_pojazdu`: jedna z klas z formularza, np. „Zestaw 34–40 t”, albo „Automatycznie z masy” (puste = zestaw 34–40 t),
+- `norma_euro`: max EURO 2, EURO 3, EURO 4 albo „EURO 5 lub nowsza (w tym VI)” (puste = EURO 5 lub nowsza; wpływa tylko na opłatę e-TOLL),
 - `kierowcy`: 1 lub 2 (puste = 1; wpływa na czas przewozu drogowego),
 - `paliwo_drogowe`: Diesel lub Elektryczny (puste = Diesel),
 - `ladunek_kolej`: „Średni (drobnicowy)”, „Kontener” albo nazwa towaru z listy w formularzu, np. „Samochody” lub „Zboża” (puste = średni).

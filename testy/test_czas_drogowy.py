@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from trasaco2 import model as M
 
 P, DF = M.wczytaj_parametry()
+OPL = P["udzial_drog_as"] * P["etoll_od12_e5_as"] + P["udzial_drog_gpg"] * P["etoll_od12_e5_gpg"]   # e-TOLL za km, 1 pojazd, zestaw, EURO 5+
 APP = str(Path(__file__).parent.parent / "app.py")
 V = P["predkosc_jazdy_road"]
 ZL = dict(km_drogowe=700, masa_t=20, objetosc_m3=0, termin_dni=None)
@@ -68,8 +69,8 @@ def test_zla_liczba_kierowcow(zle):
 
 def test_koszt_zalezy_od_klasy_i_zestaw_ma_mnoznik_1():
     base = M.oblicz_warianty(ZL, P)["Drogowy"]["koszt_pln"]
-    assert base == pytest.approx(20 * 700 * P["koszt_road"])
-    koszty = [M.oblicz_warianty(dict(ZL, klasa_pojazdu=k), P)["Drogowy"]["koszt_pln"] for k in M.KLASY_POJAZDU]
+    assert base == pytest.approx(20 * 700 * P["koszt_road"] + 700 * OPL)
+    koszty = [M.oblicz_warianty(dict(ZL, klasa_pojazdu=k, norma_euro="EURO 5 lub nowsza (w tym VI)"), P)["Drogowy"]["koszt_pln"] - 0 for k in M.KLASY_POJAZDU]
     assert koszty == sorted(koszty) and len(set(koszty)) == len(koszty)   # mniejsza klasa = drożej
     assert set(M.MNOZNIK_KOSZTU) | {M.KLASA_DOMYSLNA} == set(M.KLASY_POJAZDU)
     for k, klucz in M.MNOZNIK_KOSZTU.items():
@@ -81,7 +82,9 @@ def test_koszt_klasy_obejmuje_dowoz():
     zl = dict(ZL, klasa_pojazdu="Sztywna 3,5–7,5 t")
     w = M.oblicz_warianty(zl, P)["Intermodalny"]["koszt_pln"]
     m = P["mnoznik_koszt_rigid_3_7"]
-    assert w == pytest.approx(20 * (2 * d * P["koszt_road"] * m + 700 * P["koszt_rail"]) + 2 * 20 * P["koszt_transship"])
+    toll = P["udzial_drog_as"] * P["etoll_do12_e5_as"] + P["udzial_drog_gpg"] * P["etoll_do12_e5_gpg"]
+    pojazdy = M.liczba_pojazdow(zl, 20)
+    assert w == pytest.approx(20 * (2 * d * P["koszt_road"] * m + 700 * P["koszt_rail"]) + 2 * 20 * P["koszt_transship"] + 2 * d * toll * pojazdy)
 
 
 def test_przepisy_zweryfikowane():

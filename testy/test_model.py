@@ -9,6 +9,7 @@ from trasaco2 import model as M
 from trasaco2.report import raport_pdf
 
 P, DF = M.wczytaj_parametry()
+OPL = P["udzial_drog_as"] * P["etoll_od12_e5_as"] + P["udzial_drog_gpg"] * P["etoll_od12_e5_gpg"]   # e-TOLL za km, 1 pojazd, zestaw, EURO 5+
 Z = dict(skad="A", dokad="B", km_drogowe=700.0, masa_t=20.0, objetosc_m3=40.0, termin_dni=3.0, bocznica=True)
 
 
@@ -25,7 +26,7 @@ def test_kolej_elektryczna_mniej_niz_spalinowa():
 
 def test_masa_rozliczeniowa_z_objetosci():
     z = dict(Z, masa_t=1.0, objetosc_m3=40.0)  # 40 m3 * 0.25 = 10 t
-    assert M.oblicz_warianty(z, P)["Drogowy"]["koszt_pln"] == pytest.approx(10 * 700 * P["koszt_road"])
+    assert M.oblicz_warianty(z, P)["Drogowy"]["koszt_pln"] == pytest.approx(10 * 700 * P["koszt_road"] + 700 * OPL)
 
 
 def test_termin_odrzuca_wolne_warianty():
@@ -122,7 +123,7 @@ def test_kolej_z_dowozem_to_jeden_dowoz_i_jeden_przeladunek():
     w = _w(True, False)["Kolej z dowozem"]
     masa, rozl, km, d = 20.0, 20.0, 700.0, P["dowoz_km"]
     assert w["co2_kg"] == pytest.approx(masa * (d * P["co2_road"] + km * P["co2_rail_electric"]) + masa * P["co2_transship"])
-    assert w["koszt_pln"] == pytest.approx(rozl * (d * P["koszt_road"] + km * P["koszt_rail"]) + rozl * P["koszt_transship"])
+    assert w["koszt_pln"] == pytest.approx(rozl * (d * P["koszt_road"] + km * P["koszt_rail"]) + rozl * P["koszt_transship"] + d * OPL)
     assert w["czas_dni"] * 24 == pytest.approx(d / P["predkosc_road"] + km / P["predkosc_rail"] + P["czas_transship"])
 
 

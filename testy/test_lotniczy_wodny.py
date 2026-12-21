@@ -11,6 +11,7 @@ from trasaco2 import model as M
 from trasaco2.report import raport_pdf
 
 P, DF = M.wczytaj_parametry()
+OPL = P["udzial_drog_as"] * P["etoll_od12_e5_as"] + P["udzial_drog_gpg"] * P["etoll_od12_e5_gpg"]   # e-TOLL za km, 1 pojazd, zestaw, EURO 5+
 D = DF.set_index("klucz")
 APP = str(Path(__file__).parent.parent / "app.py")
 WAGI = {"co2": 1, "koszt": 1, "czas": 1}
@@ -47,7 +48,7 @@ def test_wzor_lotniczy(km_lot):
     wsp = P["co2_air_krotki"] if kl < 1500 else P["co2_air_daleki"]
     d = P["dowoz_km"]
     assert w["co2_kg"] == pytest.approx(20 * (2 * d * P["co2_road"] + (kl + 95) * wsp) + 2 * 20 * P["co2_transship"])
-    assert w["koszt_pln"] == pytest.approx(20 * (2 * d * P["koszt_road"] + (kl + 95) * P["koszt_air"]) + 2 * 20 * P["koszt_transship"])
+    assert w["koszt_pln"] == pytest.approx(20 * (2 * d * P["koszt_road"] + (kl + 95) * P["koszt_air"]) + 2 * 20 * P["koszt_transship"] + 2 * d * OPL)
     assert w["czas_dni"] == pytest.approx((2 * d / P["predkosc_road"] + (kl + 95) / P["predkosc_air"] + 2 * P["czas_air_obsluga"]) / 24)
 
 
