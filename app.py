@@ -94,7 +94,7 @@ with t1:
     st.session_state.setdefault("km", 700.0)
     st.session_state.setdefault("km_rail", 0.0)
     st.session_state.setdefault("km_lot", 0.0)
-    for k, v in (("masa", 20.0), ("obj", 40.0), ("termin", 3.0), ("klasa", M.KLASY_DOSTEPNE[0]), ("paliwo", M.PALIWO_DOMYSLNE), ("kierowcy", 1), ("euro", M.EURO_DOMYSLNE), ("rok_etoll", M.ETOLL_ROK_DOMYSLNY), ("ladunek", M.LADUNKI_KOLEJ[0]),
+    for k, v in (("masa", 20.0), ("obj", 40.0), ("termin", 3.0), ("klasa", M.KLASY_DOSTEPNE[0]), ("paliwo", M.PALIWO_DOMYSLNE), ("kierowcy", 1), ("euro", M.EURO_DOMYSLNE), ("rok_etoll", M.ETOLL_ROK_DOMYSLNY), ("powrot", M.POWROT_WLICZONY), ("ladunek", M.LADUNKI_KOLEJ[0]),
                  ("b_nadawca", False), ("b_odbiorca", False), ("lotnisko", False), ("droga_wodna", False), ("port_morski", False),
                  ("chlodnia", False), ("km_wod", 0.0), ("km_mor", 0.0), ("typ_statku", M.STATEK_DOMYSLNY)):
         st.session_state.setdefault(k, v)
@@ -147,6 +147,10 @@ with t1:
                                "Emisje CO₂ z GLEC nie zależą od normy Euro. Udziały dróg płatnych to parametry udzial_drog_as i udzial_drog_gpg (PRZYKŁAD).")
     rok_etoll = c[2].selectbox("Rok stawek e-TOLL", M.ETOLL_LATA, key="rok_etoll",
                                help="Stawki opłaty elektronicznej z obwieszczeń Ministra Infrastruktury: 2026 (M.P. 2025 poz. 1244) i 2027 (M.P. 2026 poz. 1185).")
+    c = st.columns(3)
+    powrot = c[0].selectbox("Powrót pojazdu", M.POWROTY, key="powrot",
+                            help="Domyślnie puste przebiegi są w stawce przewoźnika. „Pusty powrót doliczony” dolicza kilometry powrotu bez ładunku "
+                                 "(parametr koszt_pusty_km, PRZYKŁAD, oraz opłata e-TOLL) na każdym odcinku drogowym. Emisje CO₂ bez zmian: współczynniki GLEC zawierają średni udział pustych przebiegów.")
     wynik_samochodu = st.container()  # wypełniany po obliczeniach (zależy też od chłodni z opcji zaawansowanych)
 
     st.subheader("Inne sposoby transportu")
@@ -185,7 +189,7 @@ with t1:
                                help="Doliczenie rocznego wycieku czynnika z agregatu naczepy (GLEC v3.1 Module 3: 5,5 kg i 32,5% rocznie) rozłożonego na godziny jazdy "
                                     "drogowej (parametr godz_chlodni_rok, PRZYKŁAD). Dotyczy tylko części drogowej.")
     zl = dict(skad=skad, dokad=dokad, km_drogowe=km, km_kolejowe=km_rail or None, masa_t=masa,
-              objetosc_m3=obj, termin_dni=termin or None, klasa_pojazdu=klasa, paliwo_drogowe=paliwo, kierowcy=kierowcy, norma_euro=euro, rok_etoll=rok_etoll, ladunek_kolej=ladunek, chlodnia=chlodnia, czynnik_chlodniczy=czynnik,
+              objetosc_m3=obj, termin_dni=termin or None, klasa_pojazdu=klasa, paliwo_drogowe=paliwo, kierowcy=kierowcy, norma_euro=euro, rok_etoll=rok_etoll, powrot_pojazdu=powrot, ladunek_kolej=ladunek, chlodnia=chlodnia, czynnik_chlodniczy=czynnik,
               bocznica_nadawca=b_nadawca, bocznica_odbiorca=b_odbiorca,
               lotnisko=lotnisko, droga_wodna=droga_wodna, rodzaj_lotu=rodzaj_lotu, statek=typ_statku,
               port_morski=port_morski, km_morskie=km_mor or None, statek_morski=typ_morski, km_lotnicze=km_lot or None, km_wodne=km_wod or None)
@@ -246,7 +250,7 @@ with t2:
     st.write("Kolumny CSV: " + ", ".join(M.KOLUMNY_CSV) + ". Opcjonalnie: km_kolejowe, km_lotnicze, km_wodne, lotnisko i droga_wodna (tak/nie; bez nich wariant lotniczy i wodny śródlądowy są niedostępne), rodzaj_lotu (" + ", ".join(M.LOTY) + "), statek (" + ", ".join(M.STATKI) + "), chlodnia (tak/nie), czynnik_chlodniczy (" + ", ".join(M.CZYNNIKI) + "), port_morski (tak/nie; odblokowuje wariant morski), km_morskie, statek_morski (" + ", ".join(M.STATKI_MORSKIE) + "), obecny_wariant (np. Drogowy/Kolejowy/Intermodalny), "
              "bocznica_nadawca i bocznica_odbiorca (tak/nie; bez bocznic kolej jest niedostępna) albo samo bocznica (dla obu stron), "
              "klasa_pojazdu (" + ", ".join(M.KLASY_DOSTEPNE) + "; puste = " + M.KLASA_DOMYSLNA + "), "
-             "norma_euro (" + ", ".join(M.EURO) + "; puste = " + M.EURO_DOMYSLNE + "), rok_etoll (" + ", ".join(map(str, M.ETOLL_LATA)) + "; puste = " + str(M.ETOLL_ROK_DOMYSLNY) + "), kierowcy (" + ", ".join(map(str, M.KIEROWCY)) + "; puste = 1), paliwo_drogowe (" + ", ".join(M.PALIWA) + "; puste = " + M.PALIWO_DOMYSLNE + "), "
+             "powrot_pojazdu (" + ", ".join(M.POWROTY) + "; puste = " + M.POWROT_WLICZONY + "), norma_euro (" + ", ".join(M.EURO) + "; puste = " + M.EURO_DOMYSLNE + "), rok_etoll (" + ", ".join(map(str, M.ETOLL_LATA)) + "; puste = " + str(M.ETOLL_ROK_DOMYSLNY) + "), kierowcy (" + ", ".join(map(str, M.KIEROWCY)) + "; puste = 1), paliwo_drogowe (" + ", ".join(M.PALIWA) + "; puste = " + M.PALIWO_DOMYSLNE + "), "
              "ladunek_kolej (" + ", ".join(M.LADUNKI_KOLEJ) + "; puste = " + M.LADUNEK_SREDNI + "), "
              "chlodnia (tak/nie: transport w kontrolowanej temperaturze, +12% CO₂ drogi i kolei).")
     st.download_button("Pobierz przykładowy plik CSV", (Path(__file__).parent / "przyklad_zlecen.csv").read_bytes(),

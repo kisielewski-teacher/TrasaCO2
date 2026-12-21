@@ -131,6 +131,18 @@ def wspolczynnik_drogi(zlecenie, P):
     return P[KLASY_POJAZDU[klasa]]
 
 
+# Powrót pojazdu: domyślnie koszt pustych przebiegów jest już w stawce przewoźnika (koszt_road). Opcja „Pusty powrót doliczony”
+# dolicza kilometry powrotu bez ładunku (koszt_pusty_km + opłata e-TOLL, od pojazdu) na każdym odcinku drogowym. CO2 się nie zmienia,
+# bo współczynniki GLEC zawierają już średni udział pustych przebiegów.
+POWROT_WLICZONY, POWROT_PUSTY = "Wliczony w stawkę przewoźnika", "Pusty powrót doliczony"
+POWROTY = [POWROT_WLICZONY, POWROT_PUSTY]
+
+
+def powrot_pojazdu(zlecenie):
+    """Sposób rozliczenia powrotu pojazdu (puste = wliczony w stawkę). ValueError dla nieznanego."""
+    return _wybor(zlecenie, "powrot_pojazdu", {p: None for p in POWROTY}, POWROT_WLICZONY, "sposób rozliczenia powrotu pojazdu")
+
+
 def norma_euro(zlecenie):
     """Norma Euro pojazdu drogowego (puste = EURO 5 lub nowsza). ValueError dla nieznanej. Wpływa tylko na opłatę e-TOLL."""
     return _wybor(zlecenie, "norma_euro", EURO, EURO_DOMYSLNE, "rodzaj normy Euro")
@@ -334,13 +346,16 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     co2_road = wspolczynnik_drogi(zlecenie, P) * uplift
     d = P["dowoz_km"]
     koszt_road = P["koszt_road"] * P.get(MNOZNIK_KOSZTU.get(klasa_efektywna(zlecenie)), 1.0)
-    # e-TOLL: od pojazdu i kilometra jazdy po drogach płatnych (na każdym odcinku drogowym), osobno od stawki przewoźnika
-    toll_km = oplata_za_km(zlecenie, P) * liczba_pojazdow(zlecenie, rozl)
+    # e-TOLL i ewentualny pusty powrót: od pojazdu i kilometra jazdy po drogach płatnych (na każdym odcinku drogowym), osobno od stawki przewoźnika
+    pojazdy = liczba_pojazdow(zlecenie, rozl)
+    dodatki_km = oplata_za_km(zlecenie, P) * pojazdy
+    if powrot_pojazdu(zlecenie) == POWROT_PUSTY:   # każdy kilometr jazdy z ładunkiem to też kilometr pustego powrotu
+        dodatki_km += (P["koszt_pusty_km"] + oplata_za_km(zlecenie, P)) * pojazdy
     nadawca, odbiorca = bocznice(zlecenie)
     wynik = {
         "Drogowy": dict(
             co2_kg=masa * km * co2_road,
-            koszt_pln=rozl * km * koszt_road + km * toll_km,
+            koszt_pln=rozl * km * koszt_road + km * dodatki_km,
             czas_h=czas_drogowy_h(km, liczba_kierowcow(zlecenie), P),
         ),
         # kolej "od bocznicy do bocznicy": bez dowozu i bez przeładunku, więc dostępna tylko, gdy nadawca i odbiorca
@@ -353,12 +368,12 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
         # kolej z jedną bocznicą: dowóz i przeładunek tylko po stronie bez bocznicy
         "Kolej z dowozem": dict(
             co2_kg=masa * (d * co2_road + km_rail * co2_rail) + masa * P["co2_transship"],
-            koszt_pln=rozl * (d * koszt_road + km_rail * P["koszt_rail"]) + rozl * P["koszt_transship"] + d * toll_km,
+            koszt_pln=rozl * (d * koszt_road + km_rail * P["koszt_rail"]) + rozl * P["koszt_transship"] + d * dodatki_km,
             czas_h=d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + P["czas_transship"],
         ),
         "Intermodalny": dict(
             co2_kg=masa * (2 * d * co2_road + km_rail * co2_rail_kont) + 2 * masa * P["co2_transship"],
-            koszt_pln=rozl * (2 * d * koszt_road + km_rail * P["koszt_rail"]) + 2 * rozl * P["koszt_transship"] + 2 * d * toll_km,
+            koszt_pln=rozl * (2 * d * koszt_road + km_rail * P["koszt_rail"]) + 2 * rozl * P["koszt_transship"] + 2 * d * dodatki_km,
             czas_h=2 * d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + 2 * P["czas_transship"],
         ),
     }
@@ -371,7 +386,7 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     km_woda = _liczba(zlecenie.get("km_wodne")) or km * P["wsp_woda"]
     wynik["Lotniczy"] = dict(
         co2_kg=masa * (2 * d * co2_road + km_lot_ef * co2_air) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * koszt_road + km_lot_ef * P["koszt_air"]) + 2 * rozl * P["koszt_transship"] + 2 * d * toll_km,
+        koszt_pln=rozl * (2 * d * koszt_road + km_lot_ef * P["koszt_air"]) + 2 * rozl * P["koszt_transship"] + 2 * d * dodatki_km,
         czas_h=2 * d / P["predkosc_road"] + km_lot_ef / P["predkosc_air"] + 2 * P["czas_air_obsluga"],
     )
     klucz_morze = STATKI_MORSKIE[statek_morski(zlecenie)]
@@ -379,12 +394,12 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     km_morze = _liczba(zlecenie.get("km_morskie")) or km * P["wsp_morze"]
     wynik["Morski"] = dict(
         co2_kg=masa * (2 * d * co2_road + km_morze * co2_sea) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * koszt_road + km_morze * P["koszt_sea"]) + 2 * rozl * P["koszt_transship"] + 2 * d * toll_km,
+        koszt_pln=rozl * (2 * d * koszt_road + km_morze * P["koszt_sea"]) + 2 * rozl * P["koszt_transship"] + 2 * d * dodatki_km,
         czas_h=2 * d / P["predkosc_road"] + km_morze / P["predkosc_sea"] + 2 * P["czas_port_morski"],
     )
     wynik["Wodny śródlądowy"] = dict(
         co2_kg=masa * (2 * d * co2_road + km_woda * co2_water) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * koszt_road + km_woda * P["koszt_water"]) + 2 * rozl * P["koszt_transship"] + 2 * d * toll_km,
+        koszt_pln=rozl * (2 * d * koszt_road + km_woda * P["koszt_water"]) + 2 * rozl * P["koszt_transship"] + 2 * d * dodatki_km,
         czas_h=2 * d / P["predkosc_road"] + km_woda / P["predkosc_water"] + 2 * P["czas_transship"],
     )
     wynik = {n: wynik[n] for n in WARIANTY}   # stała kolejność wariantów

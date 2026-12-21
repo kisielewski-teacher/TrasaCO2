@@ -3,7 +3,7 @@ import io
 from datetime import date
 from xml.sax.saxutils import escape
 
-from .model import CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, paliwo_drogowe, rok_etoll, ostrzezenia
+from .model import CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, powrot_pojazdu, paliwo_drogowe, rok_etoll, ostrzezenia
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -93,6 +93,7 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
                ["Klasa pojazdu drogowego", klasa_efektywna(zlecenie) + (" (dobrana z masy)" if zlecenie.get("klasa_pojazdu") == KLASA_AUTO else "")],
                ["Paliwo pojazdu drogowego", paliwo_drogowe(zlecenie) + (" (CO₂ z polskiej sieci, tylko spalanie: dolne oszacowanie)" if paliwo_drogowe(zlecenie) == "Elektryczny" else "")],
                ["Norma Euro i stawki e-TOLL", f"{norma_euro(zlecenie)}, stawki {rok_etoll(zlecenie)}"],
+               ["Powrót pojazdu", powrot_pojazdu(zlecenie)],
                ["Kierowcy", f"{liczba_kierowcow(zlecenie)} (czas drogowy z przerwami i odpoczynkiem wg rozp. 561/2006)"],
                ["Ładunek na kolei", ladunek_kolej(zlecenie)],
                ["Kontrolowana temperatura", ("tak (+12% CO₂ drogi i kolei wg GLEC; " + ("bez emisji czynnika chłodniczego" if czynnik_chlodniczy(zlecenie) == CZYNNIK_POMIN else "z wyciekiem czynnika " + czynnik_chlodniczy(zlecenie)) + ")") if czy_tak(zlecenie.get("chlodnia")) else "nie"],
