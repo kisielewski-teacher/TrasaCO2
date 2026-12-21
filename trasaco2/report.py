@@ -3,7 +3,7 @@ import io
 from datetime import date
 from xml.sax.saxutils import escape
 
-from .model import CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, powrot_pojazdu, paliwo_drogowe, rok_etoll, ostrzezenia
+from .model import dowozy, CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, powrot_pojazdu, paliwo_drogowe, rok_etoll, ostrzezenia
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -98,6 +98,7 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
                ["Ładunek na kolei", ladunek_kolej(zlecenie)],
                ["Kontrolowana temperatura", ("tak (+12% CO₂ drogi i kolei wg GLEC; " + ("bez emisji czynnika chłodniczego" if czynnik_chlodniczy(zlecenie) == CZYNNIK_POMIN else "z wyciekiem czynnika " + czynnik_chlodniczy(zlecenie)) + ")") if czy_tak(zlecenie.get("chlodnia")) else "nie"],
                ["Lotnisko / droga wodna / port", "lotnisko: {}, droga wodna: {}, port morski: {}".format(*("tak" if czy_tak(zlecenie.get(k)) else "nie" for k in ("lotnisko", "droga_wodna", "port_morski")))],
+               ["Dowóz do terminala", "nadawca: {:.0f} km, odbiorca: {:.0f} km".format(*dowozy(zlecenie, parametry))] if parametry else ["Dowóz do terminala", "domyślny"],
                ["Bocznice kolejowe", "nadawca: {}, odbiorca: {}".format(*("tak" if b else "nie" for b in bocznice(zlecenie)))]],
               [50 * mm, 120 * mm], 9),
           Paragraph("Porównanie wariantów", h)]

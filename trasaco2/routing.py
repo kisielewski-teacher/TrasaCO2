@@ -162,3 +162,16 @@ def odleglosci(skad, dokad, pobierz=_pobierz):
         return drogowe, None, (f"Trasa kolejowa wyszła nieprawdopodobna ({kolejowe:.0f} km wobec {drogowe:.0f} km drogą), "
                                "więc jej nie użyto. Wpisz odległość kolejową ręcznie.")
     return drogowe, kolejowe, None
+
+
+def odleglosci_terminali(skad, dokad, terminal_nadawcy="", terminal_odbiorcy="", pobierz=_pobierz):
+    """Odległości przy podanych terminalach intermodalnych (miejscowości): (dowóz nadawcy km lub None, dowóz odbiorcy km lub None,
+    km kolejowe między terminalami lub None). Terminal pusty oznacza, że dana strona nie ma terminala (zostaje wartość domyślna).
+    Dowóz to trasa drogowa od nadawcy do jego terminala i od terminala odbiorcy do odbiorcy; kolej liczy się między stacjami
+    miejscowości terminali (a gdy terminal jest tylko po jednej stronie, do miejscowości drugiej strony)."""
+    tn, to = (terminal_nadawcy or "").strip(), (terminal_odbiorcy or "").strip()
+    if not tn and not to:
+        return None, None, None
+    dowoz_n = odleglosc_km(skad, tn, pobierz) if tn else None
+    dowoz_o = odleglosc_km(to, dokad, pobierz) if to else None
+    return dowoz_n, dowoz_o, odleglosc_kolej_km(tn or skad, to or dokad, pobierz)

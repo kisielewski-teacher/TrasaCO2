@@ -95,7 +95,7 @@ with t1:
     st.session_state.setdefault("km_rail", 0.0)
     st.session_state.setdefault("km_lot", 0.0)
     for k, v in (("masa", 20.0), ("obj", 40.0), ("termin", 3.0), ("klasa", M.KLASY_DOSTEPNE[0]), ("paliwo", M.PALIWO_DOMYSLNE), ("kierowcy", 1), ("euro", M.EURO_DOMYSLNE), ("rok_etoll", M.ETOLL_ROK_DOMYSLNY), ("powrot", M.POWROT_WLICZONY), ("ladunek", M.LADUNKI_KOLEJ[0]),
-                 ("b_nadawca", False), ("b_odbiorca", False), ("lotnisko", False), ("droga_wodna", False), ("port_morski", False),
+                 ("b_nadawca", False), ("b_odbiorca", False), ("terminal_n", ""), ("terminal_o", ""), ("dowoz_n", 0.0), ("dowoz_o", 0.0), ("lotnisko", False), ("droga_wodna", False), ("port_morski", False),
                  ("chlodnia", False), ("km_wod", 0.0), ("km_mor", 0.0), ("typ_statku", M.STATEK_DOMYSLNY)):
         st.session_state.setdefault(k, v)
 
@@ -110,6 +110,16 @@ with t1:
             st.session_state["km_rail"] = min(20000.0, kolejowe)
         st.session_state["km_info"] = ostrzezenie
         try:
+            dn, do, km_term = routing.odleglosci_terminali(st.session_state["skad"], st.session_state["dokad"],
+                                                           st.session_state["terminal_n"], st.session_state["terminal_o"])
+        except routing.BladTrasy as e:
+            st.session_state["km_info"] = f"Terminal intermodalny: {e}"
+        else:
+            if km_term is not None:
+                st.session_state["km_rail"] = min(20000.0, km_term)
+                st.session_state["dowoz_n"] = min(20000.0, dn) if dn is not None else 0.0
+                st.session_state["dowoz_o"] = min(20000.0, do) if do is not None else 0.0
+        try:
             st.session_state["km_lot"] = min(20000.0, routing.odleglosc_prosta_km(st.session_state["skad"], st.session_state["dokad"]))
         except routing.BladTrasy:
             pass  # brak odległości lotniczej: zostaje szacunek z odległości drogowej
@@ -122,7 +132,7 @@ with t1:
     st.button("Pokaż przykład", on_click=_pokaz_przyklad, key="pokaz_przyklad",
               help="Wypełnia formularz przykładowym zleceniem Gdańsk – Wrocław (24 t, termin 5 dni, bocznice po obu stronach), żeby od razu zobaczyć porównanie wariantów. Lotnisko, drogę wodną i port możesz zaznaczyć sam.")
     st.caption("Nazwy miejscowości są wysyłane do serwerów OpenStreetMap (Nominatim), OSRM (trasa drogowa) i OpenRailRouting (trasa po torach). "
-               "Odległość kolejowa to szacunek między głównymi stacjami obu miejscowości, bez dojazdu do terminala. Wartości można poprawić ręcznie.")
+               "Odległość kolejowa to szacunek między głównymi stacjami obu miejscowości (albo miejscowości terminali, jeśli je podasz), a dowóz do terminala to trasa drogowa. Wartości można poprawić ręcznie.")
     if st.session_state.get("km_info"):
         st.warning(st.session_state["km_info"])
     st.subheader("Transport samochodowy")
@@ -162,6 +172,16 @@ with t1:
     c = st.columns(3)
     b_nadawca = c[0].checkbox("Nadawca ma bocznicę kolejową", key="b_nadawca")
     b_odbiorca = c[1].checkbox("Odbiorca ma bocznicę kolejową", key="b_odbiorca")
+    c = st.columns(2)
+    terminal_n = c[0].text_input("Terminal intermodalny nadawcy (miejscowość, opcjonalnie)", key="terminal_n",
+                                 help="Gdy podasz, przycisk „Oblicz odległości z mapy” policzy dowóz od nadawcy do tej miejscowości i kolej od jej stacji.")
+    terminal_o = c[1].text_input("Terminal intermodalny odbiorcy (miejscowość, opcjonalnie)", key="terminal_o",
+                                 help="Gdy podasz, przycisk „Oblicz odległości z mapy” policzy dowóz od tej miejscowości do odbiorcy i kolej do jej stacji.")
+    c = st.columns(2)
+    dowoz_n = c[0].number_input("Dowóz do terminala nadawcy [km] (0 = domyślny)", 0.0, 20000.0, key="dowoz_n",
+                                help="Odległość drogowa od nadawcy do terminala. 0 oznacza wartość domyślną z parametru dowoz_km (PRZYKŁAD).")
+    dowoz_o = c[1].number_input("Dowóz od terminala odbiorcy [km] (0 = domyślny)", 0.0, 20000.0, key="dowoz_o",
+                                help="Odległość drogowa od terminala do odbiorcy. 0 oznacza wartość domyślną z parametru dowoz_km (PRZYKŁAD).")
     with st.expander("Opcje zaawansowane: lotnisko, droga wodna, port morski, chłodnia",
                      expanded=any(st.session_state.get(k) for k in ("lotnisko", "droga_wodna", "port_morski", "chlodnia"))):
         c = st.columns(4)
@@ -188,7 +208,7 @@ with t1:
         czynnik = st.selectbox("Czynnik chłodniczy agregatu (tylko dla chłodni)", list(M.CZYNNIKI), disabled=not chlodnia,
                                help="Doliczenie rocznego wycieku czynnika z agregatu naczepy (GLEC v3.1 Module 3: 5,5 kg i 32,5% rocznie) rozłożonego na godziny jazdy "
                                     "drogowej (parametr godz_chlodni_rok, PRZYKŁAD). Dotyczy tylko części drogowej.")
-    zl = dict(skad=skad, dokad=dokad, km_drogowe=km, km_kolejowe=km_rail or None, masa_t=masa,
+    zl = dict(skad=skad, dokad=dokad, km_drogowe=km, km_kolejowe=km_rail or None, dowoz_nadawca_km=dowoz_n or None, dowoz_odbiorca_km=dowoz_o or None, masa_t=masa,
               objetosc_m3=obj, termin_dni=termin or None, klasa_pojazdu=klasa, paliwo_drogowe=paliwo, kierowcy=kierowcy, norma_euro=euro, rok_etoll=rok_etoll, powrot_pojazdu=powrot, ladunek_kolej=ladunek, chlodnia=chlodnia, czynnik_chlodniczy=czynnik,
               bocznica_nadawca=b_nadawca, bocznica_odbiorca=b_odbiorca,
               lotnisko=lotnisko, droga_wodna=droga_wodna, rodzaj_lotu=rodzaj_lotu, statek=typ_statku,
@@ -250,7 +270,7 @@ with t2:
     st.write("Kolumny CSV: " + ", ".join(M.KOLUMNY_CSV) + ". Opcjonalnie: km_kolejowe, km_lotnicze, km_wodne, lotnisko i droga_wodna (tak/nie; bez nich wariant lotniczy i wodny śródlądowy są niedostępne), rodzaj_lotu (" + ", ".join(M.LOTY) + "), statek (" + ", ".join(M.STATKI) + "), chlodnia (tak/nie), czynnik_chlodniczy (" + ", ".join(M.CZYNNIKI) + "), port_morski (tak/nie; odblokowuje wariant morski), km_morskie, statek_morski (" + ", ".join(M.STATKI_MORSKIE) + "), obecny_wariant (np. Drogowy/Kolejowy/Intermodalny), "
              "bocznica_nadawca i bocznica_odbiorca (tak/nie; bez bocznic kolej jest niedostępna) albo samo bocznica (dla obu stron), "
              "klasa_pojazdu (" + ", ".join(M.KLASY_DOSTEPNE) + "; puste = " + M.KLASA_DOMYSLNA + "), "
-             "powrot_pojazdu (" + ", ".join(M.POWROTY) + "; puste = " + M.POWROT_WLICZONY + "), norma_euro (" + ", ".join(M.EURO) + "; puste = " + M.EURO_DOMYSLNE + "), rok_etoll (" + ", ".join(map(str, M.ETOLL_LATA)) + "; puste = " + str(M.ETOLL_ROK_DOMYSLNY) + "), kierowcy (" + ", ".join(map(str, M.KIEROWCY)) + "; puste = 1), paliwo_drogowe (" + ", ".join(M.PALIWA) + "; puste = " + M.PALIWO_DOMYSLNE + "), "
+             "dowoz_nadawca_km i dowoz_odbiorca_km (dowóz do terminala w km; puste = domyślny " + f"{P['dowoz_km']:g}" + " km, 0 = terminal na miejscu), powrot_pojazdu (" + ", ".join(M.POWROTY) + "; puste = " + M.POWROT_WLICZONY + "), norma_euro (" + ", ".join(M.EURO) + "; puste = " + M.EURO_DOMYSLNE + "), rok_etoll (" + ", ".join(map(str, M.ETOLL_LATA)) + "; puste = " + str(M.ETOLL_ROK_DOMYSLNY) + "), kierowcy (" + ", ".join(map(str, M.KIEROWCY)) + "; puste = 1), paliwo_drogowe (" + ", ".join(M.PALIWA) + "; puste = " + M.PALIWO_DOMYSLNE + "), "
              "ladunek_kolej (" + ", ".join(M.LADUNKI_KOLEJ) + "; puste = " + M.LADUNEK_SREDNI + "), "
              "chlodnia (tak/nie: transport w kontrolowanej temperaturze, +12% CO₂ drogi i kolei).")
     st.download_button("Pobierz przykładowy plik CSV", (Path(__file__).parent / "przyklad_zlecen.csv").read_bytes(),

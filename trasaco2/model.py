@@ -143,6 +143,23 @@ def powrot_pojazdu(zlecenie):
     return _wybor(zlecenie, "powrot_pojazdu", {p: None for p in POWROTY}, POWROT_WLICZONY, "sposób rozliczenia powrotu pojazdu")
 
 
+def dowozy(zlecenie, P):
+    """(dowóz po stronie nadawcy, po stronie odbiorcy) do terminala w km. Puste pole = domyślny `dowoz_km`; 0 oznacza terminal na miejscu.
+    ValueError dla wartości ujemnej, nieskończonej lub nie będącej liczbą."""
+    def strona(klucz):
+        v = zlecenie.get(klucz)
+        if v is None or v == "" or (not isinstance(v, str) and pd.isna(v)):
+            return float(P["dowoz_km"])
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            x = float("nan")
+        if not math.isfinite(x) or x < 0:
+            raise ValueError(f"Nieprawidłowy dowóz do terminala ({klucz}): {v!r} (liczba km, nie mniejsza od zera)")
+        return x
+    return strona("dowoz_nadawca_km"), strona("dowoz_odbiorca_km")
+
+
 def norma_euro(zlecenie):
     """Norma Euro pojazdu drogowego (puste = EURO 5 lub nowsza). ValueError dla nieznanej. Wpływa tylko na opłatę e-TOLL."""
     return _wybor(zlecenie, "norma_euro", EURO, EURO_DOMYSLNE, "rodzaj normy Euro")
@@ -245,7 +262,7 @@ def klucz_kolej(ladunek, trakcja):
 KOLUMNY_CSV = ["id", "skad", "dokad", "km_drogowe", "masa_t", "objetosc_m3", "termin_dni"]
 MAKS_BAJTOW = 5_000_000
 MAKS_WIERSZY = 5000
-LIMITY = {"km_drogowe": 20000.0, "km_kolejowe": 20000.0, "km_lotnicze": 20000.0, "km_wodne": 20000.0, "km_morskie": 20000.0, "masa_t": 10000.0, "objetosc_m3": 100000.0, "termin_dni": 365.0}  # jak w formularzu
+LIMITY = {"km_drogowe": 20000.0, "km_kolejowe": 20000.0, "km_lotnicze": 20000.0, "km_wodne": 20000.0, "km_morskie": 20000.0, "dowoz_nadawca_km": 20000.0, "dowoz_odbiorca_km": 20000.0, "masa_t": 10000.0, "objetosc_m3": 100000.0, "termin_dni": 365.0}  # jak w formularzu
 MAKS_BLEDOW = 10
 
 
@@ -344,7 +361,8 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     co2_rail_kont = P[TRAKCJE_KONTENER[trakcja]] * uplift
     co2_rail = P[klucz_kolej(ladunek_kolej(zlecenie), trakcja)] * uplift
     co2_road = wspolczynnik_drogi(zlecenie, P) * uplift
-    d = P["dowoz_km"]
+    d1, d2 = dowozy(zlecenie, P)
+    dsum = d1 + d2   # dowóz do terminala/lotniska/portu po obu stronach
     koszt_road = P["koszt_road"] * P.get(MNOZNIK_KOSZTU.get(klasa_efektywna(zlecenie)), 1.0)
     # e-TOLL i ewentualny pusty powrót: od pojazdu i kilometra jazdy po drogach płatnych (na każdym odcinku drogowym), osobno od stawki przewoźnika
     pojazdy = liczba_pojazdow(zlecenie, rozl)
@@ -352,6 +370,7 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     if powrot_pojazdu(zlecenie) == POWROT_PUSTY:   # każdy kilometr jazdy z ładunkiem to też kilometr pustego powrotu
         dodatki_km += (P["koszt_pusty_km"] + oplata_za_km(zlecenie, P)) * pojazdy
     nadawca, odbiorca = bocznice(zlecenie)
+    d = d2 if nadawca and not odbiorca else d1   # kolej z jedną bocznicą: dowóz tylko po stronie bez bocznicy
     wynik = {
         "Drogowy": dict(
             co2_kg=masa * km * co2_road,
@@ -372,9 +391,9 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
             czas_h=d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + P["czas_transship"],
         ),
         "Intermodalny": dict(
-            co2_kg=masa * (2 * d * co2_road + km_rail * co2_rail_kont) + 2 * masa * P["co2_transship"],
-            koszt_pln=rozl * (2 * d * koszt_road + km_rail * P["koszt_rail"]) + 2 * rozl * P["koszt_transship"] + 2 * d * dodatki_km,
-            czas_h=2 * d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + 2 * P["czas_transship"],
+            co2_kg=masa * (dsum * co2_road + km_rail * co2_rail_kont) + 2 * masa * P["co2_transship"],
+            koszt_pln=rozl * (dsum * koszt_road + km_rail * P["koszt_rail"]) + 2 * rozl * P["koszt_transship"] + dsum * dodatki_km,
+            czas_h=dsum / P["predkosc_road"] + km_rail / P["predkosc_rail"] + 2 * P["czas_transship"],
         ),
     }
     # Lotniczy i wodny śródlądowy: dowóz po obu stronach, przeładunek na lotnisku/w porcie, brak uplift chłodni (GLEC dotyczy drogi i kolei).
@@ -385,22 +404,22 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     co2_water = P[STATKI[statek(zlecenie)]]
     km_woda = _liczba(zlecenie.get("km_wodne")) or km * P["wsp_woda"]
     wynik["Lotniczy"] = dict(
-        co2_kg=masa * (2 * d * co2_road + km_lot_ef * co2_air) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * koszt_road + km_lot_ef * P["koszt_air"]) + 2 * rozl * P["koszt_transship"] + 2 * d * dodatki_km,
-        czas_h=2 * d / P["predkosc_road"] + km_lot_ef / P["predkosc_air"] + 2 * P["czas_air_obsluga"],
+        co2_kg=masa * (dsum * co2_road + km_lot_ef * co2_air) + 2 * masa * P["co2_transship"],
+        koszt_pln=rozl * (dsum * koszt_road + km_lot_ef * P["koszt_air"]) + 2 * rozl * P["koszt_transship"] + dsum * dodatki_km,
+        czas_h=dsum / P["predkosc_road"] + km_lot_ef / P["predkosc_air"] + 2 * P["czas_air_obsluga"],
     )
     klucz_morze = STATKI_MORSKIE[statek_morski(zlecenie)]
     co2_sea = P["co2_sea_teu"] / P["t_na_teu"] if klucz_morze is None else P[klucz_morze]   # kontenerowiec: g/TEU-km -> g/t-km
     km_morze = _liczba(zlecenie.get("km_morskie")) or km * P["wsp_morze"]
     wynik["Morski"] = dict(
-        co2_kg=masa * (2 * d * co2_road + km_morze * co2_sea) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * koszt_road + km_morze * P["koszt_sea"]) + 2 * rozl * P["koszt_transship"] + 2 * d * dodatki_km,
-        czas_h=2 * d / P["predkosc_road"] + km_morze / P["predkosc_sea"] + 2 * P["czas_port_morski"],
+        co2_kg=masa * (dsum * co2_road + km_morze * co2_sea) + 2 * masa * P["co2_transship"],
+        koszt_pln=rozl * (dsum * koszt_road + km_morze * P["koszt_sea"]) + 2 * rozl * P["koszt_transship"] + dsum * dodatki_km,
+        czas_h=dsum / P["predkosc_road"] + km_morze / P["predkosc_sea"] + 2 * P["czas_port_morski"],
     )
     wynik["Wodny śródlądowy"] = dict(
-        co2_kg=masa * (2 * d * co2_road + km_woda * co2_water) + 2 * masa * P["co2_transship"],
-        koszt_pln=rozl * (2 * d * koszt_road + km_woda * P["koszt_water"]) + 2 * rozl * P["koszt_transship"] + 2 * d * dodatki_km,
-        czas_h=2 * d / P["predkosc_road"] + km_woda / P["predkosc_water"] + 2 * P["czas_transship"],
+        co2_kg=masa * (dsum * co2_road + km_woda * co2_water) + 2 * masa * P["co2_transship"],
+        koszt_pln=rozl * (dsum * koszt_road + km_woda * P["koszt_water"]) + 2 * rozl * P["koszt_transship"] + dsum * dodatki_km,
+        czas_h=dsum / P["predkosc_road"] + km_woda / P["predkosc_water"] + 2 * P["czas_transship"],
     )
     wynik = {n: wynik[n] for n in WARIANTY}   # stała kolejność wariantów
     # Wyciek czynnika chłodniczego z agregatu naczepy (GLEC Module 3): roczny wyciek rozłożony na godziny jazdy drogowej.
@@ -408,7 +427,7 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     klucz_gwp = CZYNNIKI[czynnik_chlodniczy(zlecenie)]
     if klucz_gwp and uplift > 1:
         kg_rok = P["ch_naczepa_kg"] * P["ch_wyciek_rok"] * P[klucz_gwp]
-        km_drogi = {"Drogowy": km, "Kolej z dowozem": d, "Intermodalny": 2 * d, "Lotniczy": 2 * d, "Wodny śródlądowy": 2 * d, "Morski": 2 * d}
+        km_drogi = {"Drogowy": km, "Kolej z dowozem": d, "Intermodalny": dsum, "Lotniczy": dsum, "Wodny śródlądowy": dsum, "Morski": dsum}
         for n, km_d in km_drogi.items():
             wynik[n]["co2_kg"] += kg_rok * (km_d / P["predkosc_road"]) / P["godz_chlodni_rok"]
     termin = zlecenie.get("termin_dni")
@@ -424,9 +443,10 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
 
 def ostrzezenia(zlecenie, P):
     """Ostrzeżenia o wariantach, które na tak krótkiej trasie nie mają sensu (lista napisów, pusta = brak uwag)."""
-    km, d = float(zlecenie["km_drogowe"]), P["dowoz_km"]
-    if km <= 2 * d:
-        return [f"Trasa ({km:.0f} km) nie jest dłuższa niż dwa dowozy do terminali (2 × {d:.0f} km): "
+    km = float(zlecenie["km_drogowe"])
+    dsum = sum(dowozy(zlecenie, P))
+    if km <= dsum:
+        return [f"Trasa ({km:.0f} km) nie jest dłuższa niż dwa dowozy do terminali (łącznie {dsum:.0f} km): "
                 "wariant Intermodalny nie ma sensu, a „Kolej z dowozem” jest wątpliwy."]
     if km < P["min_km_kolej"]:
         return [f"Trasa ({km:.0f} km) jest krótsza niż {P['min_km_kolej']:.0f} km: kolej i transport intermodalny "
@@ -596,7 +616,8 @@ def przetworz_csv(df, P, wagi, trakcja="elektryczna"):
                 widziane[z["id"]] = nr
         for kol, wym, dod in (("km_drogowe", True, True), ("masa_t", True, True), ("objetosc_m3", False, True),
                               ("termin_dni", False, False), ("km_kolejowe", False, True),
-                              ("km_lotnicze", False, True), ("km_wodne", False, True), ("km_morskie", False, True)):
+                              ("km_lotnicze", False, True), ("km_wodne", False, True), ("km_morskie", False, True),
+                              ("dowoz_nadawca_km", False, False), ("dowoz_odbiorca_km", False, False)):
             if kol not in z:
                 continue
             v, blad = _sprawdz_wiersz(z, kol, wym, dod)

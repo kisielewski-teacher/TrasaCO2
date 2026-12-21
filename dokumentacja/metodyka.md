@@ -24,7 +24,7 @@ Przykład: 20 t na 700 km zestawem 34–40 t: 20 × 700 × 0,101 = 1414 kg CO₂
 | Kolej z dowozem | jeden dowóz drogowy, jeden przeładunek, kolej (wymaga bocznicy po jednej stronie) | średni ładunek lub kontener (wybór) |
 | Intermodalny | dowóz po obu stronach, dwa przeładunki, kolej | kontenery |
 
-- Dowóz do terminalu to `dowoz_km` (domyślnie 50 km) po każdej stronie, liczony współczynnikiem wybranej klasy pojazdu.
+- Dowóz do terminalu to domyślnie `dowoz_km` (50 km) po każdej stronie, liczony współczynnikiem wybranej klasy pojazdu. Można go podać osobno dla nadawcy i odbiorcy (`dowoz_nadawca_km`, `dowoz_odbiorca_km`). W formularzu wystarczy wpisać miejscowość terminala nadawcy i odbiorcy: aplikacja policzy dowóz po drogach (OSRM) i kolej między stacjami miejscowości terminali (to nadal stacje pasażerskie w tych miejscowościach, nie sam terminal). W wariancie „Kolej z dowozem” liczony jest dowóz tylko po stronie bez bocznicy.
 - Przeładunek: 1,3 kg CO₂e na tonę za jedną operację (GLEC Table 3).
 - Odległość kolejowa: jeśli nie podano, przyjmowana jest równa drogowej.
 
