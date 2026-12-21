@@ -7,6 +7,7 @@ Równolegle uruchamia:
 playwright-core jest pobierany do katalogu tymczasowego (nic nie jest instalowane w systemie).
 Serwer jest zawsze zatrzymywany na końcu. Kod wyjścia: 0 = wszystko zielone.
 """
+import json
 import os
 import shutil
 import socket
@@ -56,7 +57,9 @@ def przygotuj_firefoksa(modul):
     if katalog.exists() and any(katalog.glob("firefox-*")):
         return
     env = dict(os.environ, PLAYWRIGHT_BROWSERS_PATH=str(katalog))
-    subprocess.run([shutil.which("node"), str(modul / "playwright-core" / "cli.js"), "install", "firefox"],
+    # Nowsze playwright-core nie mają cli.js, więc pobieranie idzie przez npx w tej samej wersji co zainstalowany playwright-core.
+    wersja = json.loads((modul / "playwright-core" / "package.json").read_text(encoding="utf-8"))["version"]
+    subprocess.run([shutil.which("npx"), "--yes", f"playwright@{wersja}", "install", "firefox"],
                    env=env, capture_output=True, check=True, timeout=600)
 
 

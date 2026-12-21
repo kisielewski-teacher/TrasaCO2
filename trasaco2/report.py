@@ -3,7 +3,7 @@ import io
 from datetime import date
 from xml.sax.saxutils import escape
 
-from .model import CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, ostrzezenia
+from .model import CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, paliwo_drogowe, ostrzezenia
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -91,6 +91,7 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
                ["Termin dostawy", f"{zlecenie['termin_dni']} dni" if zlecenie.get("termin_dni") else "brak"],
                ["Trakcja kolejowa", trakcja],
                ["Klasa pojazdu drogowego", klasa_efektywna(zlecenie) + (" (dobrana z masy)" if zlecenie.get("klasa_pojazdu") == KLASA_AUTO else "")],
+               ["Paliwo pojazdu drogowego", paliwo_drogowe(zlecenie) + (" (CO₂ z polskiej sieci, tylko spalanie: dolne oszacowanie)" if paliwo_drogowe(zlecenie) == "Elektryczny" else "")],
                ["Ładunek na kolei", ladunek_kolej(zlecenie)],
                ["Kontrolowana temperatura", ("tak (+12% CO₂ drogi i kolei wg GLEC; " + ("bez emisji czynnika chłodniczego" if czynnik_chlodniczy(zlecenie) == CZYNNIK_POMIN else "z wyciekiem czynnika " + czynnik_chlodniczy(zlecenie)) + ")") if czy_tak(zlecenie.get("chlodnia")) else "nie"],
                ["Lotnisko / droga wodna / port", "lotnisko: {}, droga wodna: {}, port morski: {}".format(*("tak" if czy_tak(zlecenie.get(k)) else "nie" for k in ("lotnisko", "droga_wodna", "port_morski")))],

@@ -71,7 +71,7 @@ Aplikacja i raport PDF przeliczają emisję rekomendowanego wariantu na codzienn
 ## Ograniczenia
 
 - Wartości domyślne, nie dane przewoźnika. Rzeczywista emisja zależy od taboru, załadowania i trasy.
-- Dla jednego rodzaju paliwa (diesel). Pojazdy CNG, LNG i elektryczne nie są obsługiwane.
+- Paliwo drogowe: diesel (GLEC Table 8) albo elektryczny (GLEC Table 11, zużycie kWh/tkm razy polski wskaźnik sieci KOBiZE 0,553 kg/kWh: tylko CO₂ ze spalania, więc dolne oszacowanie; dla klasy 20–26 t brak wartości w tabeli, przyjęto wartość klasy 12–20 t; dla zestawów przyjęto wartość 26–40 t sztywnych). CNG, LNG, HVO i norma Euro nie są obsługiwane.
 - Dla kolei nie ma rozróżnienia ładunków poza tymi z GLEC Table 4 i 5. Wartości GLEC dla towarów są średnimi europejskimi dla danej kategorii, nie danymi konkretnego przewoźnika.
 - Klasa pojazdu zmienia emisje, ale nie koszt ani prędkość.
 - Odległość drogowa z mapy (OpenStreetMap, OSRM) to trasa najkrótsza między środkami miejscowości.

@@ -36,6 +36,15 @@ LADOWNOSC_KLASY_T = [(3.0, "Sztywna 3,5–7,5 t"), (6.0, "Sztywna 7,5–12 t"), 
                      (15.0, "Sztywna 20–26 t"), (20.0, "Sztywna 26–32 t"), (24.0, "Zestaw do 34 t")]
 
 
+# Paliwo/napęd pojazdu drogowego. Diesel: współczynniki WTW z Table 8. Elektryczny: zużycie energii z Table 11 (kWh/tkm) razy polski
+# wskaźnik sieci (`wsp_siec_pl`), czyli tylko CO2 ze spalania w elektrowniach (dolne oszacowanie). Koszt i prędkość bez zmian.
+PALIWO_DOMYSLNE = "Diesel"
+PALIWA = [PALIWO_DOMYSLNE, "Elektryczny"]
+ZUZYCIE_ELEKTRYCZNE = {"Zestaw 34–40 t": "kwh_road_el_26_40", "Zestaw do 34 t": "kwh_road_el_26_40", "Sztywna 26–32 t": "kwh_road_el_26_40",
+                       "Sztywna 20–26 t": "kwh_road_el_20_26", "Sztywna 12–20 t": "kwh_road_el_12_20",
+                       "Sztywna 7,5–12 t": "kwh_road_el_7_12", "Sztywna 3,5–7,5 t": "kwh_road_el_3_7"}
+
+
 def klasa_z_masy(masa_t):
     """Klasa pojazdu dobrana z masy zlecenia (ponad 24 t: zestaw 34–40 t; masy większe niż jeden pojazd nie zmieniają klasy)."""
     return next((k for ladownosc, k in LADOWNOSC_KLASY_T if masa_t <= ladownosc), KLASA_DOMYSLNA)
@@ -50,6 +59,23 @@ def klasa_efektywna(zlecenie):
     if klasa not in KLASY_POJAZDU:
         raise ValueError(f"Nieznana klasa pojazdu: {klasa!r} (dozwolone: {', '.join(KLASY_DOSTEPNE)})")
     return klasa
+
+
+def paliwo_drogowe(zlecenie):
+    """Paliwo/napęd pojazdu drogowego (puste = diesel). ValueError dla nieznanego."""
+    v = zlecenie.get("paliwo_drogowe")
+    v = PALIWO_DOMYSLNE if v is None or v == "" or (not isinstance(v, str) and pd.isna(v)) else str(v).strip()
+    if v not in PALIWA:
+        raise ValueError(f"Nieznane paliwo drogowe: {v!r} (dozwolone: {', '.join(PALIWA)})")
+    return v
+
+
+def wspolczynnik_drogi(zlecenie, P):
+    """Współczynnik CO2 transportu drogowego [kgCO2e/tkm] dla klasy pojazdu i paliwa zlecenia (bez podwyżki za chłodnię)."""
+    klasa = klasa_efektywna(zlecenie)
+    if paliwo_drogowe(zlecenie) == "Elektryczny":
+        return P[ZUZYCIE_ELEKTRYCZNE[klasa]] * P["wsp_siec_pl"]
+    return P[KLASY_POJAZDU[klasa]]
 
 
 def ladunek_kolej(zlecenie):
@@ -202,7 +228,7 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
     uplift = P["mnoznik_chlodnia"] if czy_tak(zlecenie.get("chlodnia")) else 1.0
     co2_rail_kont = P[TRAKCJE_KONTENER[trakcja]] * uplift
     co2_rail = P[klucz_kolej(ladunek_kolej(zlecenie), trakcja)] * uplift
-    co2_road = P[KLASY_POJAZDU[klasa_efektywna(zlecenie)]] * uplift
+    co2_road = wspolczynnik_drogi(zlecenie, P) * uplift
     d = P["dowoz_km"]
     nadawca, odbiorca = bocznice(zlecenie)
     wynik = {
