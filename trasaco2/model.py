@@ -80,12 +80,18 @@ def czas_drogowy_h(km, kierowcy, P):
     return jazda + przerwy * P["przerwa_kierowcy_h"] + odpoczynki * P["odpoczynek_dzienny_h"]
 
 
-# Opłata e-TOLL (pojazdy powyżej 3,5 t): stawki 2026 z data/etoll_2026.csv zależą od klasy masy (do 12 t / od 12 t), normy Euro
+# Opłata e-TOLL (pojazdy powyżej 3,5 t): stawki z data/etoll_<rok>.csv zależą od klasy masy (do 12 t / od 12 t), normy Euro
 # i kategorii drogi (A i S / GP i G). Opłata jest od pojazdu i kilometra, więc liczba pojazdów wynika z masy i ładowności klasy.
 EURO_DOMYSLNE = "EURO 5 lub nowsza (w tym VI)"
 EURO = {"max EURO 2": "e2", "EURO 3": "e3", "EURO 4": "e4", EURO_DOMYSLNE: "e5"}
-DANE_ETOLL = DANE.with_name("etoll_2026.csv")
-ETOLL = pd.read_csv(DANE_ETOLL, dtype={"masa": str, "euro": str})
+# Tabele stawek z obwieszczeń Ministra Infrastruktury: 2026 (M.P. 2025 poz. 1244) i 2027 (M.P. 2026 poz. 1185). Domyślnie najnowszy rok.
+ETOLL_ZRODLA = {2026: ("Obwieszczenie Ministra Infrastruktury z 3 grudnia 2025 r., Monitor Polski 2025 poz. 1244 (zalaczniki 1 i 2), stawki na rok 2026",
+                       "http://monitorpolski.gov.pl/M2025000124401.pdf"),
+                2027: ("Obwieszczenie Ministra Infrastruktury z 24 listopada 2026 r., Monitor Polski 2026 poz. 1185 (zalaczniki 1 i 2), stawki na rok 2027",
+                       "http://monitorpolski.gov.pl/M2026000118501.pdf")}
+ETOLL_LATA = sorted(ETOLL_ZRODLA)
+ETOLL_ROK_DOMYSLNY = ETOLL_LATA[-1]
+ETOLL = pd.concat([pd.read_csv(DANE.with_name(f"etoll_{rok}.csv"), dtype={"masa": str, "euro": str}).assign(rok=rok) for rok in ETOLL_LATA], ignore_index=True)
 KLASY_DO_12_T = {"Sztywna 3,5–7,5 t", "Sztywna 7,5–12 t"}   # pozostałe klasy to pojazdy od 12 t DMC (granica 12 t jest przybliżeniem)
 LADOWNOSC_POJAZDU_T = {"Sztywna 3,5–7,5 t": 3.0, "Sztywna 7,5–12 t": 6.0, "Sztywna 12–20 t": 11.0, "Sztywna 20–26 t": 15.0,
                        "Sztywna 26–32 t": 20.0, "Zestaw do 34 t": 24.0, "Zestaw 34–40 t": 24.0}
@@ -130,11 +136,26 @@ def norma_euro(zlecenie):
     return _wybor(zlecenie, "norma_euro", EURO, EURO_DOMYSLNE, "rodzaj normy Euro")
 
 
+def rok_etoll(zlecenie):
+    """Rok stawek e-TOLL (puste = najnowszy). ValueError dla roku bez tabeli."""
+    v = zlecenie.get("rok_etoll")
+    if v is None or v == "" or (not isinstance(v, str) and pd.isna(v)):
+        return ETOLL_ROK_DOMYSLNY
+    try:
+        rok = int(float(str(v).strip()))
+    except ValueError:
+        rok = None
+    if rok not in ETOLL_ZRODLA:
+        raise ValueError(f"Nieznany rok stawek e-TOLL: {v!r} (dozwolone: {', '.join(map(str, ETOLL_LATA))})")
+    return rok
+
+
 def oplata_za_km(zlecenie, P):
     """Opłata e-TOLL za 1 km jednego pojazdu [zł], uśredniona po udziałach dróg płatnych (`udzial_drog_as`, `udzial_drog_gpg`)."""
     m = "do12" if klasa_efektywna(zlecenie) in KLASY_DO_12_T else "od12"
     e = EURO[norma_euro(zlecenie)]
-    return (P["udzial_drog_as"] * P[f"etoll_{m}_{e}_as"] + P["udzial_drog_gpg"] * P[f"etoll_{m}_{e}_gpg"])
+    r = rok_etoll(zlecenie)
+    return P["udzial_drog_as"] * P[f"etoll_{r}_{m}_{e}_as"] + P["udzial_drog_gpg"] * P[f"etoll_{r}_{m}_{e}_gpg"]
 
 
 def liczba_pojazdow(zlecenie, rozl_t):
@@ -245,20 +266,20 @@ def _parametry_ladunkow():
 
 
 def _parametry_etoll():
-    """Wiersze parametrów (jak w parametry.csv) ze stawkami e-TOLL z data/etoll_2026.csv."""
-    nazwa = {"do12": "pojazdy powyzej 3,5 t i ponizej 12 t", "od12": "pojazdy od 12 t"}
-    euro = {"e2": "max EURO 2", "e3": "EURO 3", "e4": "EURO 4", "e5": "min EURO 5 (EURO 5, EEV i VI)"}
-    droga = {"as": "autostrady i drogi ekspresowe (A i S)", "gpg": "drogi krajowe (GP i G)"}
+    """Wiersze parametrów (jak w parametry.csv) ze stawkami e-TOLL z data/etoll_<rok>.csv."""
+    nazwa = {"do12": "pojazdy powyzej 3,5 t i ponizej 12 t DMC", "od12": "pojazdy od 12 t DMC"}
+    euro = {"e2": "max EURO 2", "e3": "EURO 3", "e4": "EURO 4", "e5": "min EURO 5 (w tym EURO VI)"}
+    droga = {"as": "autostrady i drogi ekspresowe (A i S)", "gpg": "drogi krajowe GP i G"}
     wiersze = []
     for r in ETOLL.itertuples():
+        akt, url = ETOLL_ZRODLA[r.rok]
         for k, kol in (("as", r.as_zl_km), ("gpg", r.gpg_zl_km)):
             wiersze.append(dict(
-                klucz=f"etoll_{r.masa}_{r.euro}_{k}", wartosc=float(kol), jednostka="PLN/km",
-                opis=f"Oplata e-TOLL za 1 km - {nazwa[r.masa]} - {euro[r.euro]} - {droga[k]}",
-                zrodlo=("Obwieszczenie Ministra Infrastruktury z 3 grudnia 2025 r. (Monitor Polski 2025 poz. 1244), stawki oplaty elektronicznej od 1 stycznia 2026 r.; "
-                        "odczyt: gov.pl/web/kss/zmiana-wysokosci-stawek-oplaty-e-toll; etoll.gov.pl/en/news/change-in-e-toll-rates"),
-                rok=2026, zalozenia="Stawka za przejazd 1 km drogi krajowej pojazdu o danej klasie masy i normie Euro; od 1 stycznia 2027 r. obowiazuje nowa tabela (wyzsze stawki)",
-                status="DO WERYFIKACJI - liczby z oficjalnej strony gov.pl, ale przypisanie kolumn do klas Euro i kategorii drog wynika z kolejnosci naglowkow w tabeli"))
+                klucz=f"etoll_{r.rok}_{r.masa}_{r.euro}_{k}", wartosc=float(kol), jednostka="PLN/km",
+                opis=f"Oplata e-TOLL {r.rok} za 1 km - {nazwa[r.masa]} - {euro[r.euro]} - {droga[k]}",
+                zrodlo=f"{akt}; oryginal: {url}", rok=int(r.rok),
+                zalozenia="Stawka za przejazd 1 km drogi krajowej; DMC lacznie z przyczepa (naczepa); model przybliza klasy mas pojazdow z GLEC do przedzialow do 12 t i od 12 t",
+                status=f"ZWERYFIKOWANO w oryginale Monitora Polskiego (2026-12-21); kolumny przypisane jawnie w zalacznikach"))
     return pd.DataFrame(wiersze)
 
 

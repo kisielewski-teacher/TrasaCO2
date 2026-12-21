@@ -9,7 +9,7 @@ from trasaco2 import model as M
 from trasaco2.report import raport_pdf
 
 P, DF = M.wczytaj_parametry()
-OPL = P["udzial_drog_as"] * P["etoll_od12_e5_as"] + P["udzial_drog_gpg"] * P["etoll_od12_e5_gpg"]   # e-TOLL za km, 1 pojazd, zestaw, EURO 5+
+OPL = P["udzial_drog_as"] * P["etoll_2027_od12_e5_as"] + P["udzial_drog_gpg"] * P["etoll_2027_od12_e5_gpg"]   # e-TOLL za km, 1 pojazd, zestaw, EURO 5+
 Z = dict(skad="A", dokad="B", km_drogowe=700.0, masa_t=20.0, objetosc_m3=40.0, termin_dni=3.0, bocznica=True)
 
 
