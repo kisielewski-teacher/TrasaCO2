@@ -124,7 +124,7 @@ def _przyklad(**dod):
 def test_lot_nie_zmienia_rekomendacji_ani_nie_ukrywa_roznicy_miedzy_koleja_a_droga():
     bez, z = M.ranking(_przyklad(), WAGI), M.ranking(_przyklad(lotnisko=True), WAGI)
     assert M.najlepszy(_przyklad(), WAGI) == M.najlepszy(_przyklad(lotnisko=True), WAGI) == "Kolejowy"
-    assert z["Drogowy"] - z["Kolejowy"] > 0.15          # wcześniej (liniowo) różnica wynosiła 0,01
+    assert z["Drogowy"] - z["Kolejowy"] > 0.1           # wcześniej (liniowo) różnica wynosiła 0,01
     assert z["Lotniczy"] == max(v for v in z.values() if v is not None)
 
 

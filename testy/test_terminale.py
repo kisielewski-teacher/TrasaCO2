@@ -29,7 +29,7 @@ def test_intermodalny_uzywa_obu_dowozow():
     d1, d2 = 12.0, 80.0
     w = M.oblicz_warianty(dict(ZL, dowoz_nadawca_km=d1, dowoz_odbiorca_km=d2), P)["Intermodalny"]
     assert w["co2_kg"] == pytest.approx(20 * ((d1 + d2) * ROAD + 700 * P["co2_rail_electric_kontener"]) + 2 * 20 * P["co2_transship"])
-    assert w["czas_dni"] * 24 == pytest.approx((d1 + d2) / P["predkosc_road"] + 700 / P["predkosc_rail"] + 2 * P["czas_transship"])
+    assert w["czas_dni"] * 24 == pytest.approx((d1 + d2) / P["predkosc_road"] + 700 / P["predkosc_rail"] + 2 * P["czas_transship"] + P["oczekiwanie_pociag_h"])
 
 
 def test_dowoz_zero_to_terminal_na_miejscu_a_nie_domyslny():

@@ -81,6 +81,10 @@ st.markdown(styl.BANER, unsafe_allow_html=True)
 st.warning("Wyniki to szacunki na podstawie domyślnych współczynników. Parametry oznaczone w zakładce "
            "„Źródła” jako PRZYKŁAD lub DO WERYFIKACJI trzeba sprawdzić, zanim raport trafi do klienta.")
 
+# Własne stawki z ofert: pola są na dole strony, a wartości z poprzedniego przebiegu (session_state) działają od razu, bo P jest potrzebne przed zakładkami.
+P0 = dict(P)   # wartości domyślne do podpowiedzi
+P, DF_P = M.z_nadpisaniami(P, DF_P, {k: st.session_state.get(f"nadp_{k}", P[k]) for k in M.NADPISYWALNE})
+
 t1, t2, t3, t4, t5 = st.tabs(["Pojedyncze zlecenie", "Import CSV i scenariusz", "Źródła i walidacja", "Pomoc", "Dla komisji"])
 
 with t1:
@@ -263,6 +267,7 @@ with t1:
     if not tab["Dostępny"].all():
         st.caption("Wykres pokazuje tylko dostępne warianty: „" + "”, „".join(tab.index[~tab["Dostępny"]]) + "” (niedostępne) są w tabeli.")
     walid = st.session_state.get("walidacja")
+    st.caption("Koszty, prędkości i czasy to przykłady (status PRZYKŁAD). Stawki z ofert przewoźników wpiszesz w sekcji „Własne stawki i czasy” na dole strony.")
     st.download_button("Pobierz raport PDF", raport_pdf(zl, w, oc, wagi, trakcja, DF_P, klient, walid, P),
                        file_name="raport_co2.pdf", mime="application/pdf")
 
@@ -340,3 +345,14 @@ with t5:
     c[0].download_button("Pobierz podsumowanie (PDF)", markdown_do_pdf(kom), file_name="TrasaCO2_podsumowanie.pdf", mime="application/pdf")
     c[1].download_button("Pobierz podsumowanie (Word)", markdown_do_docx(kom), file_name="TrasaCO2_podsumowanie.docx",
                          mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+
+st.divider()
+with st.expander("Własne stawki i czasy z ofert przewoźników (zastępują wartości PRZYKŁAD)",
+                 expanded=any(P[k] != P0[k] for k in M.NADPISYWALNE)):
+    st.caption("Domyślne wartości kosztów, prędkości i czasów to przykłady. Wpisz stawki z ofert, a obliczenia, raporty i import CSV użyją Twoich liczb "
+               "(w tabeli źródeł i w raporcie dostaną status UŻYTKOWNIK). Zmiana działa od razu po wpisaniu.")
+    kol = st.columns(3)
+    for i, (klucz, (nazwa, jedn, minimum)) in enumerate(M.NADPISYWALNE.items()):
+        kol[i % 3].number_input(f"{nazwa} [{jedn}]", min_value=minimum, value=float(P0[klucz]), step=0.01 if P0[klucz] < 5 else 1.0,
+                                format="%.3f" if P0[klucz] < 5 else "%.1f", key=f"nadp_{klucz}",
+                                help=f"Wartość domyślna: {P0[klucz]:g} {jedn} (parametr {klucz}).")

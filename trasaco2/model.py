@@ -312,6 +312,43 @@ def _parametry_etoll():
     return pd.DataFrame(wiersze)
 
 
+# Parametry kosztu i czasu, które użytkownik może zastąpić własnymi stawkami z ofert przewoźników: klucz -> (nazwa, jednostka, wartość minimalna).
+NADPISYWALNE = {"koszt_road": ("Koszt przewozu drogowego (bez opłat drogowych)", "PLN/tkm", 0.0),
+                "koszt_pusty_km": ("Koszt kilometra pustego powrotu", "PLN/km", 0.0),
+                "predkosc_jazdy_road": ("Średnia prędkość jazdy ciężarówki", "km/h", 1.0),
+                "koszt_rail": ("Koszt przewozu kolejowego", "PLN/tkm", 0.0),
+                "predkosc_rail": ("Średnia prędkość handlowa kolei", "km/h", 1.0),
+                "oczekiwanie_pociag_h": ("Oczekiwanie na odjazd pociągu", "h", 0.0),
+                "koszt_transship": ("Koszt jednego przeładunku", "PLN/t", 0.0),
+                "czas_transship": ("Czas jednego przeładunku z oczekiwaniem", "h", 0.0),
+                "dowoz_km": ("Domyślny dowóz do terminala", "km", 0.0)}
+
+
+def z_nadpisaniami(P, df, nadpisania):
+    """Kopia parametrów z wartościami wpisanymi przez użytkownika (słownik klucz -> liczba; tylko klucze z NADPISYWALNE) oraz
+    tabela źródeł z zaznaczonymi zmianami (status „UZYTKOWNIK”). Wartość równa domyślnej nie jest zmianą. ValueError dla nieznanego
+    klucza, wartości nieskończonej/NaN albo poniżej minimum."""
+    P2, df2 = dict(P), df.copy()
+    for klucz, v in (nadpisania or {}).items():
+        if klucz not in NADPISYWALNE:
+            raise ValueError(f"Nie można zmienić parametru {klucz!r} (dozwolone: {', '.join(NADPISYWALNE)})")
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            raise ValueError(f"Parametr {klucz}: {v!r} nie jest liczbą") from None
+        nazwa, _, minimum = NADPISYWALNE[klucz]
+        if not math.isfinite(x) or x < minimum:
+            raise ValueError(f"Parametr {klucz} ({nazwa}): wartość {x:g} jest nieprawidłowa (minimum {minimum:g})")
+        if x == P[klucz]:
+            continue
+        P2[klucz] = x
+        i = df2.index[df2["klucz"] == klucz][0]
+        df2.loc[i, "wartosc"] = x
+        df2.loc[i, "status"] = f"UZYTKOWNIK - wartosc wpisana przez uzytkownika (domyslna {P[klucz]:g}); zrodlo: oferta przewoznika lub wlasna kalkulacja"
+        df2.loc[i, "zrodlo"] = "wartosc wpisana przez uzytkownika"
+    return P2, df2
+
+
 def wczytaj_parametry(sciezka=DANE):
     """Zwraca (słownik klucz->wartość liczbowa, DataFrame ze źródłami do raportu).
     Dla domyślnego pliku doliczane są parametry dodatkowych rodzajów ładunku kolejowego (data/kolej_ladunki.csv)."""
@@ -382,18 +419,18 @@ def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
         "Kolejowy": dict(
             co2_kg=masa * km_rail * co2_rail,
             koszt_pln=rozl * km_rail * P["koszt_rail"],
-            czas_h=km_rail / P["predkosc_rail"],
+            czas_h=km_rail / P["predkosc_rail"] + P["oczekiwanie_pociag_h"],
         ),
         # kolej z jedną bocznicą: dowóz i przeładunek tylko po stronie bez bocznicy
         "Kolej z dowozem": dict(
             co2_kg=masa * (d * co2_road + km_rail * co2_rail) + masa * P["co2_transship"],
             koszt_pln=rozl * (d * koszt_road + km_rail * P["koszt_rail"]) + rozl * P["koszt_transship"] + d * dodatki_km,
-            czas_h=d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + P["czas_transship"],
+            czas_h=d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + P["czas_transship"] + P["oczekiwanie_pociag_h"],
         ),
         "Intermodalny": dict(
             co2_kg=masa * (dsum * co2_road + km_rail * co2_rail_kont) + 2 * masa * P["co2_transship"],
             koszt_pln=rozl * (dsum * koszt_road + km_rail * P["koszt_rail"]) + 2 * rozl * P["koszt_transship"] + dsum * dodatki_km,
-            czas_h=dsum / P["predkosc_road"] + km_rail / P["predkosc_rail"] + 2 * P["czas_transship"],
+            czas_h=dsum / P["predkosc_road"] + km_rail / P["predkosc_rail"] + 2 * P["czas_transship"] + P["oczekiwanie_pociag_h"],
         ),
     }
     # Lotniczy i wodny śródlądowy: dowóz po obu stronach, przeładunek na lotnisku/w porcie, brak uplift chłodni (GLEC dotyczy drogi i kolei).

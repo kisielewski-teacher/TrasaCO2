@@ -77,7 +77,7 @@ def test_puste_pola_csv_nie_daja_nan():
 
 
 def test_kolej_wymaga_bocznicy():
-    w = M.oblicz_warianty(dict(Z, bocznica=False), P)
+    w = M.oblicz_warianty(dict(Z, bocznica=False, termin_dni=None), P)   # bez terminu: intermodalny z oczekiwaniem na pociąg trwa dłużej niż 3 dni
     assert not w["Kolejowy"]["dostepny"]
     assert w["Drogowy"]["dostepny"] and w["Intermodalny"]["dostepny"]
     assert M.ranking(w, dict(co2=1, koszt=1, czas=1))["Kolejowy"] is None
@@ -124,7 +124,7 @@ def test_kolej_z_dowozem_to_jeden_dowoz_i_jeden_przeladunek():
     masa, rozl, km, d = 20.0, 20.0, 700.0, P["dowoz_km"]
     assert w["co2_kg"] == pytest.approx(masa * (d * P["co2_road"] + km * P["co2_rail_electric"]) + masa * P["co2_transship"])
     assert w["koszt_pln"] == pytest.approx(rozl * (d * P["koszt_road"] + km * P["koszt_rail"]) + rozl * P["koszt_transship"] + d * OPL)
-    assert w["czas_dni"] * 24 == pytest.approx(d / P["predkosc_road"] + km / P["predkosc_rail"] + P["czas_transship"])
+    assert w["czas_dni"] * 24 == pytest.approx(d / P["predkosc_road"] + km / P["predkosc_rail"] + P["czas_transship"] + P["oczekiwanie_pociag_h"])
 
 
 def test_kolej_z_dowozem_jest_pomiedzy_koleja_a_intermodalnym():
