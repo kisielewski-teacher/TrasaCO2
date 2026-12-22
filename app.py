@@ -151,7 +151,7 @@ with t1:
     obj = c[0].number_input("Objętość [m³]", 0.0, 100000.0, key="obj")
     termin = c[1].number_input("Termin [dni] (0 = brak)", 0.0, 365.0, key="termin")
     paliwo = c[2].selectbox("Paliwo pojazdu drogowego", M.PALIWA, key="paliwo",
-                            help="Elektryczny: zużycie energii z GLEC Table 11 razy polski wskaźnik sieci (tylko CO₂ ze spalania w elektrowniach, dolne oszacowanie). Koszt i czas bez zmian.")
+                            help="CNG, LNG i HVO: emisje diesla razy stosunek WTW paliw z Defra 2026 (gaz z karą sprawności silnika 10%; HVO bez biogenicznego CO₂). Elektryczny: zużycie energii z GLEC Table 11 razy polski wskaźnik sieci (tylko CO₂ ze spalania w elektrowniach, dolne oszacowanie). Koszt i czas bez zmian.")
     c = st.columns(3)
     kierowcy = c[0].selectbox("Kierowcy", M.KIEROWCY, key="kierowcy",
                               help="Czas przewozu drogowego uwzględnia przerwy i odpoczynek kierowcy (rozp. (WE) 561/2006): jeden kierowca robi 45 min przerwy po 4,5 h jazdy "

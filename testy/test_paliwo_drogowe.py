@@ -78,3 +78,20 @@ def test_selektor_w_aplikacji_i_raport():
     sb.set_value("Elektryczny").run()
     assert not at.exception
     assert at.dataframe[0].value.loc["Drogowy", "CO₂ [kg]"] == pytest.approx(20 * 700 * 0.16 * 0.553)
+
+
+@pytest.mark.parametrize("paliwo,ratio,kara", [("CNG", "wsp_paliwo_cng", True), ("LNG", "wsp_paliwo_lng", True), ("HVO", "wsp_paliwo_hvo", False)])
+def test_paliwa_zastepcze_skaluja_diesla(paliwo, ratio, kara):
+    oczek = 0.101 * P[ratio] * (1 + (P["kara_energetyczna_gaz"] if kara else 0))
+    assert M.wspolczynnik_drogi(dict(ZL, paliwo_drogowe=paliwo), P) == pytest.approx(oczek)
+    w = M.oblicz_warianty(dict(ZL, paliwo_drogowe=paliwo), P)
+    assert w["Drogowy"]["co2_kg"] == pytest.approx(20 * 700 * oczek)
+    assert w["Drogowy"]["koszt_pln"] == pytest.approx(M.oblicz_warianty(ZL, P)["Drogowy"]["koszt_pln"])
+
+
+def test_stosunki_paliw_zgodne_z_defra():
+    P, _ = M.wczytaj_parametry()
+    assert P["wsp_paliwo_cng"] == pytest.approx(0.24397 / 0.33097, abs=1e-4)
+    assert P["wsp_paliwo_lng"] == pytest.approx(0.27648 / 0.33097, abs=1e-4)
+    assert P["wsp_paliwo_hvo"] == pytest.approx(0.06294 / 0.33097, abs=1e-4)
+    assert P["wsp_paliwo_hvo"] < P["wsp_paliwo_cng"] < P["wsp_paliwo_lng"] < 1

@@ -45,7 +45,10 @@ LADOWNOSC_KLASY_T = [(3.0, "Sztywna 3,5–7,5 t"), (6.0, "Sztywna 7,5–12 t"), 
 # Paliwo/napęd pojazdu drogowego. Diesel: współczynniki WTW z Table 8. Elektryczny: zużycie energii z Table 11 (kWh/tkm) razy polski
 # wskaźnik sieci (`wsp_siec_pl`), czyli tylko CO2 ze spalania w elektrowniach (dolne oszacowanie). Koszt i prędkość bez zmian.
 PALIWO_DOMYSLNE = "Diesel"
-PALIWA = [PALIWO_DOMYSLNE, "Elektryczny"]
+# CNG, LNG, HVO: emisje diesla dla klasy pojazdu razy stosunek WTW paliw z Defra 2026 (`wsp_paliwo_*`); gaz dodatkowo razy (1 + `kara_energetyczna_gaz`),
+# bo silnik iskrowy zużywa więcej energii. HVO to paliwo zamienne, bez kary. Koszt i czas bez zmian.
+PALIWA_ZASTEPCZE = {"CNG": "wsp_paliwo_cng", "LNG": "wsp_paliwo_lng", "HVO": "wsp_paliwo_hvo"}
+PALIWA = [PALIWO_DOMYSLNE, "Elektryczny", *PALIWA_ZASTEPCZE]
 ZUZYCIE_ELEKTRYCZNE = {"Zestaw 34–40 t": "kwh_road_el_26_40", "Zestaw do 34 t": "kwh_road_el_26_40", "Sztywna 26–32 t": "kwh_road_el_26_40",
                        "Sztywna 20–26 t": "kwh_road_el_20_26", "Sztywna 12–20 t": "kwh_road_el_12_20",
                        "Sztywna 7,5–12 t": "kwh_road_el_7_12", "Sztywna 3,5–7,5 t": "kwh_road_el_3_7"}
@@ -134,7 +137,11 @@ def wspolczynnik_drogi(zlecenie, P):
     klasa = klasa_efektywna(zlecenie)
     if paliwo_drogowe(zlecenie) == "Elektryczny":
         return P[ZUZYCIE_ELEKTRYCZNE[klasa]] * P["wsp_siec_pl"]
-    return P[KLASY_POJAZDU[klasa]]
+    wsp = P[KLASY_POJAZDU[klasa]]
+    paliwo = paliwo_drogowe(zlecenie)
+    if paliwo in PALIWA_ZASTEPCZE:
+        wsp *= P[PALIWA_ZASTEPCZE[paliwo]] * (1 + (P["kara_energetyczna_gaz"] if paliwo in ("CNG", "LNG") else 0))
+    return wsp
 
 
 # Powrót pojazdu: domyślnie koszt pustych przebiegów jest już w stawce przewoźnika (koszt_road). Opcja „Pusty powrót doliczony”

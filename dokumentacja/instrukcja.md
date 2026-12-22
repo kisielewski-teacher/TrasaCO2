@@ -36,7 +36,7 @@ Kolumny opcjonalne:
 - `norma_euro`: max EURO 2, EURO 3, EURO 4 albo „EURO 5 lub nowsza (w tym VI)” (puste = EURO 5 lub nowsza; wpływa tylko na opłatę e-TOLL),
 - `rok_etoll`: 2026 albo 2027, rok stawek e-TOLL (puste = 2027),
 - `kierowcy`: 1 lub 2 (puste = 1; wpływa na czas przewozu drogowego),
-- `paliwo_drogowe`: Diesel lub Elektryczny (puste = Diesel),
+- `paliwo_drogowe`: Diesel, Elektryczny, CNG, LNG lub HVO (puste = Diesel),
 - `ladunek_kolej`: „Średni (drobnicowy)”, „Kontener” albo nazwa towaru z listy w formularzu, np. „Samochody” lub „Zboża” (puste = średni).
 - `chlodnia`: tak lub nie, transport w kontrolowanej temperaturze (+12% CO₂ drogi i kolei; puste = nie).
 
