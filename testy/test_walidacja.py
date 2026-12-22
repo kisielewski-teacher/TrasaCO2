@@ -51,3 +51,27 @@ def test_dolaczony_arkusz_ma_co_najmniej_piec_tras_i_puste_wyniki():
     wiersze = list(csv.DictReader(open(Path(__file__).parent.parent / "walidacja" / "trasy_do_porownania.csv", encoding="utf-8")))
     assert len(wiersze) >= 5
     assert all(w["ecotransit_drogowy_kg"] == "" and w["ecotransit_kolejowy_kg"] == "" for w in wiersze)
+
+
+def test_tryb_wszystkie_trakcje_wypisuje_kazda_trakcje(tmp_path, capsys, monkeypatch):
+    p = plik(tmp_path, ["A-B,20,700,650,70000,10000"])
+    monkeypatch.setattr(sys, "argv", ["porownaj.py", "--plik", str(p), "--trakcja", "wszystkie"])
+    assert porownaj.main() == 0
+    out = capsys.readouterr().out
+    for t in M.TRAKCJE:
+        assert f"Trakcja kolejowa: {t}" in out
+
+
+def test_instrukcja_ecotransit_ma_aktualne_liczby_z_modelu():
+    """Tabela w INSTRUKCJA_ECOTRANSIT.md jest punktem odniesienia: musi zgadzać się z modelem dla podanych kilometrów (nie może się zestarzeć po zmianie współczynników)."""
+    import re
+    tekst = (Path(__file__).parent.parent / "walidacja" / "INSTRUKCJA_ECOTRANSIT.md").read_text(encoding="utf-8")
+    wiersze = re.findall(r"^\| ([^|]+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$", tekst, re.M)
+    assert len(wiersze) == 6
+    trasy = [l.split(",")[0] for l in (Path(__file__).parent.parent / "walidacja" / "trasy_do_porownania.csv").read_text(encoding="utf-8").splitlines()[1:]]
+    assert [w[0].replace(" – ", " - ") for w in wiersze] == trasy
+    for _, d, k, drog, ue, pl, co2e, diesel in wiersze:
+        zl = dict(km_drogowe=float(d), km_kolejowe=float(k), masa_t=20.0, objetosc_m3=0, termin_dni=None)
+        oczek = [M.oblicz_warianty(zl, P, t) for t in ("elektryczna", "elektryczna (Polska)", "elektryczna (Polska, CO₂e)", "spalinowa")]
+        assert int(drog) == pytest.approx(oczek[0]["Drogowy"]["co2_kg"], abs=1)
+        assert [int(ue), int(pl), int(co2e), int(diesel)] == [pytest.approx(o["Kolejowy"]["co2_kg"], abs=1) for o in oczek]

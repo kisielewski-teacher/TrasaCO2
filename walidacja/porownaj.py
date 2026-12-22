@@ -5,7 +5,8 @@ Jak używać:
 2. Wpisz do arkusza odległości, które podał EcoTransIT (km_drogowe, km_kolejowe), oraz jego wyniki CO2e (kg),
    najlepiej w ujęciu WTW (Well-to-Wheel). Użyj kilometrów z EcoTransIT, żeby różnica wynikała ze współczynników,
    a nie z odległości.
-3. Uruchom: python walidacja/porownaj.py [--trakcja "elektryczna"] [--plik inny.csv]
+3. Uruchom: python walidacja/porownaj.py [--trakcja "elektryczna" | wszystkie] [--plik inny.csv]
+   (szczegóły w INSTRUKCJA_ECOTRANSIT.md)
 Wynik: odchylenie każdej trasy i średnia bezwzględna. Wpisz je do dokumentacji (zakładka „Źródła i walidacja”).
 """
 import argparse
@@ -50,18 +51,9 @@ def podsumuj(wyniki):
     return s
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--plik", default=str(Path(__file__).with_name("trasy_do_porownania.csv")))
-    ap.add_argument("--trakcja", default="elektryczna", choices=list(M.TRAKCJE))
-    a = ap.parse_args()
-    P, _ = M.wczytaj_parametry()
-    try:
-        wyniki = porownaj(a.plik, P, a.trakcja)
-    except ValueError as e:
-        print(f"BŁĄD: {e}")
-        return 1
+def wypisz(wyniki, trakcja):
     fmt = lambda v: "brak" if v is None else f"{v:+.1f}%"  # noqa: E731
+    print(f"\n=== Trakcja kolejowa: {trakcja} ===")
     print(f"{'Trasa':24}{'Nasz drog.':>12}{'ET drog.':>12}{'Odch.':>9}{'Nasz kol.':>12}{'ET kol.':>12}{'Odch.':>9}")
     for r in wyniki:
         print(f"{r['trasa']:24}{r['nasz_drogowy_kg']:12.0f}{r['ecotransit_drogowy_kg'] or 0:12.0f}{fmt(r['odchylenie_drogowy_proc']):>9}"
@@ -71,6 +63,20 @@ def main():
             print(f"{klucz}: {s['liczba']} tras, średnia bezwzględna {s['srednia_bezwzgledna_proc']:.1f}%, największe {s['maksimum_proc']:+.1f}%")
         else:
             print(f"{klucz}: brak wyników z EcoTransIT do porównania")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--plik", default=str(Path(__file__).with_name("trasy_do_porownania.csv")))
+    ap.add_argument("--trakcja", default="elektryczna", choices=[*M.TRAKCJE, "wszystkie"])
+    a = ap.parse_args()
+    P, _ = M.wczytaj_parametry()
+    try:
+        for t in (M.TRAKCJE if a.trakcja == "wszystkie" else [a.trakcja]):
+            wypisz(porownaj(a.plik, P, t), t)
+    except ValueError as e:
+        print(f"BŁĄD: {e}")
+        return 1
     return 0
 
 
