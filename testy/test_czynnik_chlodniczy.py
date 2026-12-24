@@ -22,7 +22,7 @@ DROGA = {"Drogowy": 700, "Kolejowy": 0, "Kolej z dowozem": 50, "Intermodalny": 1
 def test_parametry_zgodne_z_glec():
     assert P["ch_naczepa_kg"] == 5.5 and P["ch_wyciek_rok"] == pytest.approx(0.325)
     assert P["ch_naczepa_kg"] * P["ch_wyciek_rok"] == pytest.approx(1.7875)
-    assert D.loc["godz_chlodni_rok", "status"].startswith("PRZYKLAD")
+    assert D.loc["godz_chlodni_rok", "status"].startswith("PRZYKŁAD")
     for nazwa, g in GWP.items():
         k = M.CZYNNIKI[nazwa]
         assert P[k] == pytest.approx(g) and "Table 2" in D.loc[k, "zrodlo"] and D.loc[k, "status"].startswith("ZWERYFIKOWANO")

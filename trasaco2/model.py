@@ -94,9 +94,9 @@ def czas_drogowy_h(km, kierowcy, P):
 EURO_DOMYSLNE = "EURO 5 lub nowsza (w tym VI)"
 EURO = {"max EURO 2": "e2", "EURO 3": "e3", "EURO 4": "e4", EURO_DOMYSLNE: "e5"}
 # Tabele stawek z obwieszczeń Ministra Infrastruktury: 2026 (M.P. 2025 poz. 1244) i 2027 (M.P. 2026 poz. 1185). Domyślnie najnowszy rok.
-ETOLL_ZRODLA = {2026: ("Obwieszczenie Ministra Infrastruktury z 3 grudnia 2025 r., Monitor Polski 2025 poz. 1244 (zalaczniki 1 i 2), stawki na rok 2026",
+ETOLL_ZRODLA = {2026: ("Obwieszczenie Ministra Infrastruktury z 3 grudnia 2025 r., Monitor Polski 2025 poz. 1244 (załączniki 1 i 2), stawki na rok 2026",
                        "http://monitorpolski.gov.pl/M2025000124401.pdf"),
-                2027: ("Obwieszczenie Ministra Infrastruktury z 24 listopada 2026 r., Monitor Polski 2026 poz. 1185 (zalaczniki 1 i 2), stawki na rok 2027",
+                2027: ("Obwieszczenie Ministra Infrastruktury z 24 listopada 2026 r., Monitor Polski 2026 poz. 1185 (załączniki 1 i 2), stawki na rok 2027",
                        "http://monitorpolski.gov.pl/M2026000118501.pdf")}
 ETOLL_LATA = sorted(ETOLL_ZRODLA)
 ETOLL_ROK_DOMYSLNY = ETOLL_LATA[-1]
@@ -282,40 +282,40 @@ MAKS_BLEDOW = 10
 def _parametry_ladunkow():
     """Wiersze parametrów (jak w parametry.csv) dla dodatkowych rodzajów ładunku kolejowego z data/kolej_ladunki.csv."""
     zrodlo = ("GLEC Framework v3.1 (Smart Freight Centre, 2024), Module 2, Table {t} (s. {s}): European rail {k} traction {en}, {opis}; "
-              "oryginal: knowledgeplatform.ecta.com GLEC_FRAMEWORK_v3_23_10_24_B.pdf")
+              "oryginał: knowledgeplatform.ecta.com GLEC_FRAMEWORK_v3_23_10_24_B.pdf")
     weryfikacja = "ZWERYFIKOWANO w oryginale GLEC v3.1 (2026-12-08)"
     wiersze = []
     for r in LADUNKI_DODATKOWE.itertuples():
-        zal = f"Europa; obciazenie {r.zaladowanie_proc}% i puste przebiegi {r.puste_proc}%; WTW; wartosc dla ladunku: {r.nazwa_en}"
+        zal = f"Europa; obciążenie {r.zaladowanie_proc}% i puste przebiegi {r.puste_proc}%; WTW; wartość dla ładunku: {r.nazwa_en}"
         wiersze += [
             dict(klucz=f"co2_rail_{r.slug}_diesel", wartosc=round(r.diesel_wtw_g / 1000, 5), jednostka="kgCO2e/tkm",
                  opis=f"Kolej - trakcja spalinowa - {r.nazwa} (UE)", rok=2024, zalozenia=zal, status=weryfikacja,
                  zrodlo=zrodlo.format(t=4, s=96, k="diesel", en=r.nazwa_en, opis=f"WTW {r.diesel_wtw_g} g CO2e/t-km")),
             dict(klucz=f"co2_rail_{r.slug}_electric", wartosc=round(r.el_total_g / 1000, 5), jednostka="kgCO2e/tkm",
                  opis=f"Kolej - trakcja elektryczna - {r.nazwa} (UE)", rok=2024,
-                 zalozenia=zal + "; sredni miks energii elektrycznej UE 2024", status=weryfikacja,
+                 zalozenia=zal + "; średni miks energii elektrycznej UE 2024", status=weryfikacja,
                  zrodlo=zrodlo.format(t=5, s=97, k="electric", en=r.nazwa_en,
                                       opis=f"total {r.el_total_g} g CO2e/t-km (straty sieciowe {r.el_straty_g} + wytwarzanie {r.el_wytwarzanie_g})")),
             dict(klucz=f"co2_rail_{r.slug}_electric_pl", wartosc=round((r.el_wytwarzanie_g * KOBIZE_PL_KG_MWH / GLEC_UE_G_KWH + r.el_straty_g) / 1000, 4),
                  jednostka="kgCO2e/tkm", opis=f"Kolej - trakcja elektryczna - {r.nazwa} - miks energii elektrycznej Polski (szacunek)", rok=2024,
-                 zalozenia=zal + "; wytwarzanie skalowane proporcja wskaznika KOBiZE do sredniej UE, wynik jest dolnym oszacowaniem (bez emisji upstream)",
-                 status="SZACUNEK - wskaznik KOBiZE zweryfikowany w oryginale (2026-12-08); DO WERYFIKACJI: brak emisji upstream (paliwa CH4 N2O) - wynik jest dolnym oszacowaniem",
-                 zrodlo=(f"Obliczenie wlasne: {r.el_wytwarzanie_g} x ({KOBIZE_PL_KG_MWH:.0f} / {GLEC_UE_G_KWH}) + {r.el_straty_g} g CO2e/t-km. "
-                         f"{r.el_wytwarzanie_g} i {r.el_straty_g} z GLEC v3.1 Table 5 ({r.nazwa_en}); 356.4 g/kWh to srednia UE z GLEC v3.1 Module 1; "
-                         "553 kg/MWh to wskaznik KOBiZE dla odbiorcow koncowych (CO2 - dane za 2024), Tabela 2 na s. 5 publikacji za 2024 rok")),
+                 zalozenia=zal + "; wytwarzanie skalowane proporcją wskaźnika KOBiZE do średniej UE, wynik jest dolnym oszacowaniem (bez emisji upstream)",
+                 status="SZACUNEK - wskaźnik KOBiZE zweryfikowany w oryginale (2026-12-08); DO WERYFIKACJI: brak emisji upstream (paliwa CH4 N2O) - wynik jest dolnym oszacowaniem",
+                 zrodlo=(f"Obliczenie własne: {r.el_wytwarzanie_g} x ({KOBIZE_PL_KG_MWH:.0f} / {GLEC_UE_G_KWH}) + {r.el_straty_g} g CO2e/t-km. "
+                         f"{r.el_wytwarzanie_g} i {r.el_straty_g} z GLEC v3.1 Table 5 ({r.nazwa_en}); 356.4 g/kWh to średnia UE z GLEC v3.1 Module 1; "
+                         "553 kg/MWh to wskaźnik KOBiZE dla odbiorców końcowych (CO2 - dane za 2024), Tabela 2 na s. 5 publikacji za 2024 rok")),
             dict(klucz=f"co2_rail_{r.slug}_electric_pl_co2e", wartosc=round((r.el_wytwarzanie_g * PL_CO2E_KG_MWH / GLEC_UE_G_KWH + r.el_straty_g) / 1000, 4),
-                 jednostka="kgCO2e/tkm", opis=f"Kolej - trakcja elektryczna - {r.nazwa} - miks energii elektrycznej Polski (CO2e wg rozporzadzenia, szacunek)", rok=2025,
-                 zalozenia=zal + "; wytwarzanie skalowane proporcja urzedowego wskaznika CO2eq (171,3 g/MJ, rozp. Dz.U. 2024 poz. 1439) do sredniej UE; zakres wskaznika nieokreslony",
-                 status="SZACUNEK - wskaznik z rozporzadzenia (Dz.U. 2024 poz. 1439) przeczytany w tekscie aktu (2026-12-21); DO WERYFIKACJI: zakres wskaznika (upstream, straty przesylu)",
-                 zrodlo=(f"Obliczenie wlasne: {r.el_wytwarzanie_g} x ({PL_CO2E_KG_MWH:.2f} / {GLEC_UE_G_KWH}) + {r.el_straty_g} g CO2e/t-km. "
-                         f"{r.el_wytwarzanie_g} i {r.el_straty_g} z GLEC v3.1 Table 5 ({r.nazwa_en}); 616.68 kg/MWh = 171,3 gCO2eq/MJ x 3,6 z rozporzadzenia MKiS z 24.09.2024 (Dz.U. 2024 poz. 1439)")),
+                 jednostka="kgCO2e/tkm", opis=f"Kolej - trakcja elektryczna - {r.nazwa} - miks energii elektrycznej Polski (CO2e wg rozporządzenia, szacunek)", rok=2025,
+                 zalozenia=zal + "; wytwarzanie skalowane proporcją urzędowego wskaźnika CO2eq (171,3 g/MJ, rozp. Dz.U. 2024 poz. 1439) do średniej UE; zakres wskaźnika nieokreślony",
+                 status="SZACUNEK - wskaźnik z rozporządzenia (Dz.U. 2024 poz. 1439) przeczytany w tekście aktu (2026-12-21); DO WERYFIKACJI: zakres wskaźnika (upstream, straty przesyłu)",
+                 zrodlo=(f"Obliczenie własne: {r.el_wytwarzanie_g} x ({PL_CO2E_KG_MWH:.2f} / {GLEC_UE_G_KWH}) + {r.el_straty_g} g CO2e/t-km. "
+                         f"{r.el_wytwarzanie_g} i {r.el_straty_g} z GLEC v3.1 Table 5 ({r.nazwa_en}); 616.68 kg/MWh = 171,3 gCO2eq/MJ x 3,6 z rozporządzenia MKiŚ z 24.09.2024 (Dz.U. 2024 poz. 1439)")),
         ]
     return pd.DataFrame(wiersze)
 
 
 def _parametry_etoll():
     """Wiersze parametrów (jak w parametry.csv) ze stawkami e-TOLL z data/etoll_<rok>.csv."""
-    nazwa = {"do12": "pojazdy powyzej 3,5 t i ponizej 12 t DMC", "od12": "pojazdy od 12 t DMC"}
+    nazwa = {"do12": "pojazdy powyżej 3,5 t i poniżej 12 t DMC", "od12": "pojazdy od 12 t DMC"}
     euro = {"e2": "max EURO 2", "e3": "EURO 3", "e4": "EURO 4", "e5": "min EURO 5 (w tym EURO VI)"}
     droga = {"as": "autostrady i drogi ekspresowe (A i S)", "gpg": "drogi krajowe GP i G"}
     wiersze = []
@@ -324,10 +324,10 @@ def _parametry_etoll():
         for k, kol in (("as", r.as_zl_km), ("gpg", r.gpg_zl_km)):
             wiersze.append(dict(
                 klucz=f"etoll_{r.rok}_{r.masa}_{r.euro}_{k}", wartosc=float(kol), jednostka="PLN/km",
-                opis=f"Oplata e-TOLL {r.rok} za 1 km - {nazwa[r.masa]} - {euro[r.euro]} - {droga[k]}",
-                zrodlo=f"{akt}; oryginal: {url}", rok=int(r.rok),
-                zalozenia="Stawka za przejazd 1 km drogi krajowej; DMC lacznie z przyczepa (naczepa); model przybliza klasy mas pojazdow z GLEC do przedzialow do 12 t i od 12 t",
-                status=f"ZWERYFIKOWANO w oryginale Monitora Polskiego (2026-12-21); kolumny przypisane jawnie w zalacznikach"))
+                opis=f"Opłata e-TOLL {r.rok} za 1 km - {nazwa[r.masa]} - {euro[r.euro]} - {droga[k]}",
+                zrodlo=f"{akt}; oryginał: {url}", rok=int(r.rok),
+                zalozenia="Stawka za przejazd 1 km drogi krajowej; DMC łącznie z przyczepą (naczepą); model przybliża klasy mas pojazdów z GLEC do przedziałów do 12 t i od 12 t",
+                status=f"ZWERYFIKOWANO w oryginale Monitora Polskiego (2026-12-21); kolumny przypisane jawnie w załącznikach"))
     return pd.DataFrame(wiersze)
 
 
@@ -345,7 +345,7 @@ NADPISYWALNE = {"koszt_road": ("Koszt przewozu drogowego (bez opłat drogowych)"
 
 def z_nadpisaniami(P, df, nadpisania):
     """Kopia parametrów z wartościami wpisanymi przez użytkownika (słownik klucz -> liczba; tylko klucze z NADPISYWALNE) oraz
-    tabela źródeł z zaznaczonymi zmianami (status „UZYTKOWNIK”). Wartość równa domyślnej nie jest zmianą. ValueError dla nieznanego
+    tabela źródeł z zaznaczonymi zmianami (status „UŻYTKOWNIK”). Wartość równa domyślnej nie jest zmianą. ValueError dla nieznanego
     klucza, wartości nieskończonej/NaN albo poniżej minimum."""
     P2, df2 = dict(P), df.copy()
     for klucz, v in (nadpisania or {}).items():
@@ -363,8 +363,8 @@ def z_nadpisaniami(P, df, nadpisania):
         P2[klucz] = x
         i = df2.index[df2["klucz"] == klucz][0]
         df2.loc[i, "wartosc"] = x
-        df2.loc[i, "status"] = f"UZYTKOWNIK - wartosc wpisana przez uzytkownika (domyslna {P[klucz]:g}); zrodlo: oferta przewoznika lub wlasna kalkulacja"
-        df2.loc[i, "zrodlo"] = "wartosc wpisana przez uzytkownika"
+        df2.loc[i, "status"] = f"UŻYTKOWNIK - wartość wpisana przez użytkownika (domyślna {P[klucz]:g}); źródło: oferta przewoźnika lub własna kalkulacja"
+        df2.loc[i, "zrodlo"] = "wartość wpisana przez użytkownika"
     return P2, df2
 
 
@@ -603,7 +603,7 @@ def podsumowanie_dla_komisji(sciezka, df_parametry):
     """Wczytuje dokumentacja/dla_komisji.md i podstawia liczby policzone z modelu i parametrów (nie wpisane ręcznie, więc się nie zestarzeją)."""
     st = df_parametry["status"].astype(str)
     liczby = {"WARIANTY": len(WARIANTY), "PARAMETRY": len(df_parametry), "ZWERYFIKOWANE": int(st.str.startswith("ZWERYFIKOWANO").sum()),
-              "PRZYKLADOWE": int(st.str.startswith("PRZYKLAD").sum()), "KLASY": len(KLASY_POJAZDU), "LADUNKI": len(LADUNKI_KOLEJ)}
+              "PRZYKLADOWE": int(st.str.startswith("PRZYKŁAD").sum()), "KLASY": len(KLASY_POJAZDU), "LADUNKI": len(LADUNKI_KOLEJ)}
     tekst = Path(sciezka).read_text(encoding="utf-8")
     for k, v in liczby.items():
         tekst = tekst.replace("{{" + k + "}}", str(v))

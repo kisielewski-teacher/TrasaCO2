@@ -10,7 +10,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import CondPageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 _FONTY = [("DejaVu", "DejaVuSans.ttf"), ("DejaVu-B", "DejaVuSans-Bold.ttf")]
 _KATALOGI = [str(__import__("pathlib").Path(__file__).parent / "fonts") + "/", "/usr/share/fonts/truetype/dejavu/", "C:/Windows/Fonts/", "/Library/Fonts/"]
@@ -39,15 +39,30 @@ def _narzedzia():
     t = ParagraphStyle("t", parent=n, fontName="DejaVu-B", fontSize=16, leading=21, spaceAfter=6)
     m = ParagraphStyle("m", parent=n, fontSize=7, leading=9)
 
-    def tab(dane, szer=None, rozmiar=8):
-        w = Table(dane, colWidths=szer, repeatRows=1)
-        w.setStyle(TableStyle([("FONT", (0, 0), (-1, -1), "DejaVu", rozmiar),
-                               ("FONT", (0, 0), (-1, 0), "DejaVu-B", rozmiar),
-                               ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e6efe6")),
-                               ("GRID", (0, 0), (-1, -1), 0.3, colors.grey),
-                               ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+    def tab(dane, szer=None, rozmiar=8, naglowek=True):
+        """Tabela z zawijaniem tekstu w komórkach (przy podanych szerokościach); napisy są eskejpowane."""
+        if szer:
+            zwykly = ParagraphStyle("k", parent=n, fontSize=rozmiar, leading=rozmiar * 1.25)
+            gruby = ParagraphStyle("kb", parent=zwykly, fontName="DejaVu-B")
+            dane = [[Paragraph(escape(k), gruby if naglowek and i == 0 else zwykly)
+                     if isinstance(k, str) and pdfmetrics.stringWidth(k, "DejaVu-B", rozmiar) > s - 12 else k
+                     for k, s in zip(wiersz, szer)] for i, wiersz in enumerate(dane)]
+        w = Table(dane, colWidths=szer, repeatRows=1 if naglowek else 0)
+        styl = [("FONT", (0, 0), (-1, -1), "DejaVu", rozmiar),
+                ("GRID", (0, 0), (-1, -1), 0.3, colors.grey),
+                ("VALIGN", (0, 0), (-1, -1), "TOP")]
+        if naglowek:
+            styl += [("FONT", (0, 0), (-1, 0), "DejaVu-B", rozmiar),
+                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e6efe6"))]
+        w.setStyle(TableStyle(styl))
         return w
     return n, h, t, m, tab
+
+
+def _dluga_tabela(tytul, h):
+    """Nagłówek tabeli dłuższej niż strona. keepWithNext przenosiłby całość na nową kartkę i zostawiał pustą połowę poprzedniej,
+    więc nową stronę wymuszamy tylko wtedy, gdy zostało mało miejsca."""
+    return [CondPageBreak(60 * mm), Paragraph(tytul, ParagraphStyle("hd", parent=h, keepWithNext=0))]
 
 
 def _tabela_zrodel(df_parametry, h, m, tab):
@@ -57,7 +72,7 @@ def _tabela_zrodel(df_parametry, h, m, tab):
         wp.append([Paragraph(escape(f"{r['opis']}"), m), Paragraph(escape(f"{r['wartosc']} {r['jednostka']}"), m),
                    Paragraph(escape(f"{r['zrodlo']}, {r['rok']}"), m), Paragraph(escape(str(r["zalozenia"])), m),
                    Paragraph(escape(str(r["status"])), m)])
-    return [Paragraph("Współczynniki, źródła i założenia", h), tab(wp, [42 * mm, 24 * mm, 50 * mm, 32 * mm, 26 * mm], 7)]
+    return [*_dluga_tabela("Współczynniki, źródła i założenia", h), tab(wp, [42 * mm, 22 * mm, 50 * mm, 35 * mm, 29 * mm], 7)]
 
 
 def _zastrzezenie(df_parametry, styl):
@@ -100,7 +115,7 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
                ["Lotnisko / droga wodna / port", "lotnisko: {}, droga wodna: {}, port morski: {}".format(*("tak" if czy_tak(zlecenie.get(k)) else "nie" for k in ("lotnisko", "droga_wodna", "port_morski")))],
                ["Dowóz do terminala", "nadawca: {:.0f} km, odbiorca: {:.0f} km".format(*dowozy(zlecenie, parametry))] if parametry else ["Dowóz do terminala", "domyślny"],
                ["Bocznice kolejowe", "nadawca: {}, odbiorca: {}".format(*("tak" if b else "nie" for b in bocznice(zlecenie)))]],
-              [50 * mm, 120 * mm], 9),
+              [50 * mm, 120 * mm], 9, naglowek=False),
           Paragraph("Porównanie wariantów", h)]
     wiersze = [["Wariant", "CO₂ [kg CO₂e]", "Koszt [PLN]", "Czas [dni]", "Dostępny", "W terminie", "Ocena"]]
     for nazwa, w in warianty.items():
@@ -123,7 +138,7 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
         odp = odpowiedniki(warianty[najl]["co2_kg"])
         if odp:
             el.append(Paragraph(f"Co to znaczy w praktyce? Emisja wariantu {najl} to tyle co:", h))
-            el.append(tab([[f"{format_ilosci(o['ilosc'])} {o['jednostka']}", o["nazwa"]] for o in odp], [45 * mm, 125 * mm], 9))
+            el.append(tab([[f"{format_ilosci(o['ilosc'])} {o['jednostka']}", o["nazwa"]] for o in odp], [45 * mm, 125 * mm], 9, naglowek=False))
             el.append(Paragraph("Przeliczenia orientacyjne (UK Defra 2026, KOBiZE 2024; drzewa: wartość do weryfikacji, zakres 10-40 kg CO₂ rocznie).", m))
     if walidacja:
         el.append(Paragraph("Walidacja względem kalkulatora referencyjnego", h))
@@ -156,7 +171,7 @@ def raport_zbiorczy_pdf(sc, zmieniono, cel, min_km, trasy, trakcja, wagi, df_par
                ["Tylko wybrane trasy", ", ".join(trasy) if trasy else "wszystkie"],
                ["Trakcja kolejowa", trakcja],
                ["Wagi kryteriów", f"CO₂ {wagi['co2']}, koszt {wagi['koszt']}, czas {wagi['czas']}"]],
-              [55 * mm, 115 * mm], 9),
+              [55 * mm, 115 * mm], 9, naglowek=False),
           Paragraph(f"Zmieniono {zmieniono} z {len(sc)} zleceń; pozostałe nie spełniały filtrów, terminu lub warunku "
                     "dostępności wariantu (np. bocznica dla kolei).", n),
           Paragraph("Podsumowanie", h)]
@@ -167,20 +182,20 @@ def raport_zbiorczy_pdf(sc, zmieniono, cel, min_km, trasy, trakcja, wagi, df_par
                    _suma_wiersz("Koszt [PLN]", s.koszt_baza, s.koszt_scen, fmt(0)),
                    _suma_wiersz("Łączny czas [dni]", s.czas_baza, s.czas_scen, fmt(1))],
                   [45 * mm, 30 * mm, 30 * mm, 30 * mm, 30 * mm], 9))
-    el.append(Paragraph("Zlecenia", h))
+    el += _dluga_tabela("Zlecenia", h)
     wiersze = [["ID", "Trasa", "Obecnie", "Scenariusz", "CO₂ [kg]", "Koszt [PLN]", "Czas [dni]"]]
     for _, r in sc.iterrows():
         zmiana = r["baza"] != r["scenariusz"]
         wiersze.append([par(r["id"]), par(r["trasa"]), par(r["baza"]), par(r["scenariusz"] + ("" if zmiana else " (bez zmian)")),
                         par(f"{r['co2_baza']:.0f} → {r['co2_scen']:.0f}"), par(f"{r['koszt_baza']:.0f} → {r['koszt_scen']:.0f}"),
                         par(f"{r['czas_baza']:.1f} → {r['czas_scen']:.1f}")])
-    el.append(tab(wiersze, [10 * mm, 38 * mm, 24 * mm, 30 * mm, 26 * mm, 26 * mm, 22 * mm], 7))
+    el.append(tab(wiersze, [18 * mm, 36 * mm, 24 * mm, 28 * mm, 26 * mm, 26 * mm, 20 * mm], 7))
     if wyniki is not None and "ostrzezenie" in wyniki.columns:
         uwagi = wyniki[wyniki["ostrzezenie"].astype(str).str.len() > 0]
         if len(uwagi):
-            el.append(Paragraph("Ostrzeżenia", h))
-            for _, r in uwagi.iterrows():
-                el.append(Paragraph(escape(f"Zlecenie {r['id']} ({r['skad']} - {r['dokad']}): {r['ostrzezenie']}"), n))
+            el += _dluga_tabela("Ostrzeżenia", h)
+            el.append(tab([["ID", "Trasa", "Uwaga"]] + [[par(r["id"]), par(f"{r['skad']} - {r['dokad']}"), par(r["ostrzezenie"])]
+                                                       for _, r in uwagi.iterrows()], [18 * mm, 40 * mm, 120 * mm], 7))
     el += _tabela_zrodel(df_parametry, h, m, tab)
     buf = io.BytesIO()
     SimpleDocTemplate(buf, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm,

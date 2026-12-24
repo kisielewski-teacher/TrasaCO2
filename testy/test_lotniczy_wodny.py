@@ -29,7 +29,7 @@ def test_wartosci_zgodne_z_glec(klucz, wartosc, tabela):
 
 def test_parametry_przykladowe_maja_status_przyklad():
     for k in ("wsp_lot", "wsp_woda", "koszt_air", "koszt_water", "predkosc_air", "predkosc_water", "czas_air_obsluga"):
-        assert D.loc[k, "status"].startswith("PRZYKLAD"), k
+        assert D.loc[k, "status"].startswith("PRZYKŁAD"), k
 
 
 def test_dostepnosc_domyslnie_niedostepne_i_odblokowanie_flagami():
@@ -192,13 +192,13 @@ MASOWCE_GLEC = {"Masowiec do 10 tys. dwt": 36.9, "Masowiec 10–35 tys. dwt": 10
 
 def test_morski_wartosci_i_zrodla():
     assert P["co2_sea_teu"] == pytest.approx(0.0727) and "Table 14" in D.loc["co2_sea_teu", "zrodlo"]
-    assert D.loc["t_na_teu", "status"].startswith("PRZYKLAD")
+    assert D.loc["t_na_teu", "status"].startswith("PRZYKŁAD")
     assert set(M.STATKI_MORSKIE) == {M.STATEK_MORSKI_DOMYSLNY, *MASOWCE_GLEC}
     for nazwa, g in MASOWCE_GLEC.items():
         k = M.STATKI_MORSKIE[nazwa]
         assert P[k] == pytest.approx(g / 1000) and "Table 13" in D.loc[k, "zrodlo"] and D.loc[k, "status"].startswith("ZWERYFIKOWANO")
     for k in ("wsp_morze", "koszt_sea", "predkosc_sea", "czas_port_morski"):
-        assert D.loc[k, "status"].startswith("PRZYKLAD")
+        assert D.loc[k, "status"].startswith("PRZYKŁAD")
 
 
 @pytest.mark.parametrize("nazwa", list(M.STATKI_MORSKIE))

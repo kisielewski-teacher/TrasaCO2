@@ -74,7 +74,7 @@ def test_koszt_zalezy_od_klasy_i_zestaw_ma_mnoznik_1():
     assert koszty == sorted(koszty) and len(set(koszty)) == len(koszty)   # mniejsza klasa = drożej
     assert set(M.MNOZNIK_KOSZTU) | {M.KLASA_DOMYSLNA} == set(M.KLASY_POJAZDU)
     for k, klucz in M.MNOZNIK_KOSZTU.items():
-        assert P[klucz] >= 1 and DF.set_index("klucz").loc[klucz, "status"].startswith("PRZYKLAD")
+        assert P[klucz] >= 1 and DF.set_index("klucz").loc[klucz, "status"].startswith("PRZYKŁAD")
 
 
 def test_koszt_klasy_obejmuje_dowoz():

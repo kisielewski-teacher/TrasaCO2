@@ -322,7 +322,8 @@ with t2:
                            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 with t3:
-    st.dataframe(DF_P[["klucz", "wartosc", "jednostka", "zrodlo", "rok", "zalozenia", "status"]], width="stretch")
+    st.dataframe(DF_P[["klucz", "wartosc", "jednostka", "zrodlo", "rok", "zalozenia", "status"]], width="stretch",
+                 column_config={"klucz": "Klucz", "wartosc": "Wartość", "jednostka": "Jednostka", "zrodlo": "Źródło", "rok": "Rok", "zalozenia": "Założenia", "status": "Status"})
     st.subheader("Walidacja względem kalkulatora referencyjnego")
     st.write("Wpisz wynik tego samego zlecenia z uznanego kalkulatora (np. EcoTransIT) dla wariantów, które porównałeś.")
     wal = {}

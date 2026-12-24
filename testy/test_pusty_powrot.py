@@ -64,7 +64,7 @@ def test_nieznany_sposob_powrotu(zle):
 
 
 def test_parametr_ma_status_przyklad():
-    assert DF.set_index("klucz").loc["koszt_pusty_km", "status"].startswith("PRZYKLAD")
+    assert DF.set_index("klucz").loc["koszt_pusty_km", "status"].startswith("PRZYKŁAD")
 
 
 def test_csv_powrot_pojazdu():

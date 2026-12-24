@@ -36,9 +36,9 @@ def test_nadpisanie_zmienia_wynik_status_i_nie_psuje_oryginalu():
     assert w2["Kolejowy"]["koszt_pln"] == pytest.approx(20 * 700 * 0.5)
     assert w2["Kolejowy"]["czas_dni"] < w["Kolejowy"]["czas_dni"]
     D2 = DF2.set_index("klucz")
-    assert D2.loc["koszt_rail", "status"].startswith("UZYTKOWNIK") and D2.loc["koszt_rail", "wartosc"] == 0.5
+    assert D2.loc["koszt_rail", "status"].startswith("UŻYTKOWNIK") and D2.loc["koszt_rail", "wartosc"] == 0.5
     assert D2.loc["koszt_road", "status"] == DF.set_index("klucz").loc["koszt_road", "status"]   # wartość równa domyślnej: bez zmiany
-    assert DF.set_index("klucz").loc["koszt_rail", "status"].startswith("PRZYKLAD")             # tabela źródeł nie zmutowana
+    assert DF.set_index("klucz").loc["koszt_rail", "status"].startswith("PRZYKŁAD")             # tabela źródeł nie zmutowana
 
 
 def test_puste_nadpisania_to_te_same_parametry():
@@ -57,7 +57,7 @@ def test_wszystkie_nadpisywalne_istnieja_i_maja_status_przyklad_lub_podobny():
     D = DF.set_index("klucz")
     for k in M.NADPISYWALNE:
         assert k in D.index and P[k] >= M.NADPISYWALNE[k][2]
-        assert D.loc[k, "status"].startswith(("PRZYKLAD", "SZACUNEK"))
+        assert D.loc[k, "status"].startswith(("PRZYKŁAD", "SZACUNEK"))
 
 
 def test_wlasnosci_wynik_skonczony_dla_skrajnych_stawek():
@@ -74,7 +74,7 @@ def test_raport_pdf_pokazuje_status_uzytkownika():
     P2, DF2 = M.z_nadpisaniami(P, DF, {"koszt_rail": 0.5})
     w = M.oblicz_warianty(dict(ZL, skad="A", dokad="B"), P2)
     pdf = raport_pdf(dict(ZL, skad="A", dokad="B"), w, M.ranking(w, WAGI), WAGI, "elektryczna", DF2, parametry=P2)
-    assert "UZYTKOWNIK" in "".join(p.extract_text() for p in PdfReader(BytesIO(pdf)).pages)
+    assert "UŻYTKOWNIK" in "".join(p.extract_text() for p in PdfReader(BytesIO(pdf)).pages)
 
 
 def test_aplikacja_wlasna_stawka_zmienia_wynik_i_tabele_zrodel():
@@ -87,4 +87,4 @@ def test_aplikacja_wlasna_stawka_zmienia_wynik_i_tabele_zrodel():
     assert not at.exception
     assert at.dataframe[0].value.loc["Intermodalny", "Koszt [PLN]"] > k0
     zrodla = next(d.value for d in at.dataframe if "status" in d.value.columns)
-    assert zrodla.set_index("klucz").loc["koszt_rail", "status"].startswith("UZYTKOWNIK")
+    assert zrodla.set_index("klucz").loc["koszt_rail", "status"].startswith("UŻYTKOWNIK")

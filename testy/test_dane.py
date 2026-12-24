@@ -39,7 +39,7 @@ def test_kazdy_parametr_ma_pelny_opis():
 
 
 def test_status_ma_znany_prefiks():
-    znane = ("ZWERYFIKOWANO", "SZACUNEK", "PRZYKLAD", "DO WERYFIKACJI")
+    znane = ("ZWERYFIKOWANO", "SZACUNEK", "PRZYKŁAD", "DO WERYFIKACJI")
     zle = DF[~DF["status"].str.startswith(znane)]
     assert zle.empty, list(zle["klucz"])
 
