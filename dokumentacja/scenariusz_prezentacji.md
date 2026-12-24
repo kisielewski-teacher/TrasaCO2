@@ -28,14 +28,14 @@ Zostaw 1–2 minuty zapasu: dotrzymanie czasu jest oceniane.
 
 ## Liczby, które zobaczy komisja
 
-Przykład z domyślnymi ustawieniami (kolej elektryczna, średnia UE). Jeśli zmienicie wartości w formularzu, liczby będą inne.
+Przykład z domyślnymi ustawieniami (kolej elektryczna, polski miks energii, CO₂e). Jeśli zmienicie wartości w formularzu, liczby będą inne.
 
 | Wariant | CO₂ [kg CO₂e] | Koszt [PLN] | Czas [dni] |
 | --- | --- | --- | --- |
 | Drogowy | 1 637 | 3 649 | 0,4 |
-| Kolejowy | 163 | 2 124 | 2,0 |
+| Kolejowy | 275 | 2 124 | 2,0 |
 
-- Kolej z polskim miksem energii (trakcja „elektryczna (Polska, CO₂e)”): 275 kg zamiast średniej UE; kolej spalinowa: 435 kg.
+- Dla porównania: kolej przy średniej UE (trakcja „elektryczna”): 163 kg; kolej spalinowa: 435 kg.
 - Ten sam przewóz drogowy na innym paliwie: Elektryczny 1 168 kg, CNG 1 327 kg, LNG 1 504 kg, HVO 311 kg (to szacunki; elektryczny bez emisji związanych z wydobyciem i przesyłem, HVO zależy od surowca).
 - Samolot na tej trasie: 15 898 kg.
 
@@ -45,13 +45,13 @@ Plan B przy braku internetu: przykład działa bez sieci; przycisk „Oblicz odl
 
 - **Skąd są współczynniki?** Z GLEC Framework v3.1 (międzynarodowa metodyka dla logistyki), odczytane z oryginału; energia elektryczna dla kolei z KOBiZE. W zakładce „Źródła i walidacja” każdy parametr ma źródło i status.
 - **Czy wynik jest dokładny?** To szacunek na wartościach domyślnych, nie certyfikat. Odległości z map są przybliżeniem trasy.
-- **Czy liczycie polski prąd?** Tak, po wybraniu trakcji „elektryczna (Polska)” lub „elektryczna (Polska, CO₂e)”. Domyślnie jest średnia UE, bo taką wartość podaje GLEC.
+- **Czy liczycie polski prąd?** Tak, domyślnie: urzędowy wskaźnik CO₂e z rozporządzenia na 2025 r. przeliczony na współczynniki GLEC (to szacunek). Średnią UE można wybrać przełącznikiem.
 - **Co z kierowcą i opłatami?** Czas drogowy ma przerwy i odpoczynek z rozp. (WE) 561/2006, a koszt opłatę e-TOLL wg obwieszczeń.
 - **Od kiedy kolej się opłaca?** To zależy od zlecenia: próg opłacalności liczy model i pokazuje go pod tabelą. Wynik zależy od przykładowych stawek.
 - **Czy HVO naprawdę daje taki spadek?** To szacunek z danych brytyjskich (Defra 2026), a wynik mocno zależy od surowca.
 - **Co jest przykładowe?** Koszty, prędkości i czasy obsługi (status PRZYKŁAD). Planujemy zastąpić je stawkami przewoźników.
 - **Czy porównaliście z innym kalkulatorem?** [Uzupełnić po porównaniu z EcoTransIT; jeśli nie wykonano, powiedzieć wprost, że to następny krok i że narzędzie do tego jest w aplikacji.]
-- **Dlaczego kolej bywa lepsza, a lot gorszy?** Lot emituje wielokrotnie więcej CO₂ na tonokilometr (wartości GLEC); kolej elektryczna ma najniższy współczynnik, a polski miks energii podnosi go względem średniej UE.
+- **Dlaczego kolej bywa lepsza, a lot gorszy?** Lot emituje wielokrotnie więcej CO₂ na tonokilometr (wartości GLEC); kolej elektryczna ma najniższy współczynnik nawet z polskim miksem energii, choć jest on wyższy niż średnia UE.
 - **Kto korzysta?** Spedytorzy, planiści transportu, firmy raportujące emisje zakresu 3, uczniowie jako narzędzie edukacyjne.
 - **Co dalej?** Własne stawki przewoźników, lista lotnisk i portów, więcej szlaków morskich.
 - **Co w projekcie zrobił każdy z was?** [Każdy przygotowuje własną odpowiedź.]

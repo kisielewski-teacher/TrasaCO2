@@ -11,7 +11,7 @@ Podajesz tylko, skąd i dokąd jedzie towar oraz ile waży. Aplikacja pobiera od
 ## Co wyróżnia projekt
 
 - **Wygoda:** odległości drogowe i kolejowe z map (OpenStreetMap, OSRM, OpenRailRouting); przycisk „Pokaż przykład”.
-- **Wiarygodne dane:** współczynniki emisji pochodzą z międzynarodowej metodyki GLEC Framework v3.1 (wartości sprawdzone w oryginale). Dla kolei elektrycznej można wybrać średnią UE albo polski miks energii (KOBiZE, rozporządzenie MKiŚ); domyślnie (także w przykładzie) liczona jest średnia UE.
+- **Wiarygodne dane:** współczynniki emisji pochodzą z międzynarodowej metodyki GLEC Framework v3.1 (sprawdzone w oryginale). Dla kolei domyślnie (także w przykładzie) liczony jest polski miks energii, CO₂e (szacunek).
 - **Przejrzystość:** {{PARAMETRY}} parametrów modelu ma wskazane źródło i status; {{ZWERYFIKOWANE}} z nich jest zweryfikowanych w oryginale, a {{PRZYKLADOWE}} to wartości przykładowe oznaczone jako PRZYKŁAD, widoczne w aplikacji i w raporcie.
 - **Uczciwość:** ostrzeżenia o zbyt krótkiej trasie, braku bocznicy i przekroczonym terminie.
 - **Realia przewozu drogowego:** paliwo (diesel, elektryczny, CNG, LNG, HVO), opłata e-TOLL wg stawek z obwieszczeń na 2026 i 2027 r., przerwy i odpoczynek kierowcy wg rozp. (WE) 561/2006 oraz opcjonalny pusty powrót.

@@ -18,19 +18,19 @@ KWH = {"Sztywna 3,5–7,5 t": 0.44, "Sztywna 7,5–12 t": 0.34, "Sztywna 12–20
 
 
 def test_domyslnie_diesel_bez_zmian():
-    w = M.oblicz_warianty(ZL, P)
+    w = M.oblicz_warianty(ZL, P, trakcja="elektryczna")
     assert w["Drogowy"]["co2_kg"] == pytest.approx(20 * 700 * 0.101)
     for puste in ("", None, float("nan"), "Diesel"):
-        assert M.oblicz_warianty(dict(ZL, paliwo_drogowe=puste), P) == w
+        assert M.oblicz_warianty(dict(ZL, paliwo_drogowe=puste), P, trakcja="elektryczna") == w
 
 
 @pytest.mark.parametrize("klasa,kwh", KWH.items())
 def test_elektryczny_to_kwh_razy_siec(klasa, kwh):
-    w = M.oblicz_warianty(dict(ZL, klasa_pojazdu=klasa, paliwo_drogowe="Elektryczny"), P)
+    w = M.oblicz_warianty(dict(ZL, klasa_pojazdu=klasa, paliwo_drogowe="Elektryczny"), P, trakcja="elektryczna")
     assert w["Drogowy"]["co2_kg"] == pytest.approx(20 * 700 * kwh * 0.553)
     d = P["dowoz_km"]   # dowóz też jedzie wybranym pojazdem
     assert w["Intermodalny"]["co2_kg"] == pytest.approx(20 * (2 * d * kwh * 0.553 + 700 * P["co2_rail_electric_kontener"]) + 2 * 20 * P["co2_transship"])
-    diesel = M.oblicz_warianty(dict(ZL, klasa_pojazdu=klasa), P)["Drogowy"]
+    diesel = M.oblicz_warianty(dict(ZL, klasa_pojazdu=klasa), P, trakcja="elektryczna")["Drogowy"]
     assert w["Drogowy"]["koszt_pln"] == diesel["koszt_pln"] and w["Drogowy"]["czas_dni"] == diesel["czas_dni"]
 
 
@@ -38,21 +38,21 @@ def test_elektryczny_zawsze_mniej_co2_niz_diesel_i_wartosci_skonczone():
     for k in M.KLASY_DOSTEPNE:
         for masa in (0.5, 3, 8, 13, 18, 22, 30):
             zl = dict(ZL, masa_t=masa, klasa_pojazdu=k)
-            e = M.oblicz_warianty(dict(zl, paliwo_drogowe="Elektryczny"), P)["Drogowy"]["co2_kg"]
-            d = M.oblicz_warianty(zl, P)["Drogowy"]["co2_kg"]
+            e = M.oblicz_warianty(dict(zl, paliwo_drogowe="Elektryczny"), P, trakcja="elektryczna")["Drogowy"]["co2_kg"]
+            d = M.oblicz_warianty(zl, P, trakcja="elektryczna")["Drogowy"]["co2_kg"]
             assert math.isfinite(e) and 0 < e < d
 
 
 def test_elektryczny_z_chlodnia_ma_podwyzke():
-    a = M.oblicz_warianty(dict(ZL, paliwo_drogowe="Elektryczny"), P)["Drogowy"]["co2_kg"]
-    b = M.oblicz_warianty(dict(ZL, paliwo_drogowe="Elektryczny", chlodnia="tak"), P)["Drogowy"]["co2_kg"]
+    a = M.oblicz_warianty(dict(ZL, paliwo_drogowe="Elektryczny"), P, trakcja="elektryczna")["Drogowy"]["co2_kg"]
+    b = M.oblicz_warianty(dict(ZL, paliwo_drogowe="Elektryczny", chlodnia="tak"), P, trakcja="elektryczna")["Drogowy"]["co2_kg"]
     assert b == pytest.approx(a * P["mnoznik_chlodnia"])
 
 
 @pytest.mark.parametrize("zle", ["Parowy", "diesel", 5])
 def test_nieznane_paliwo_to_blad(zle):
     with pytest.raises(ValueError, match="Nieznane paliwo"):
-        M.oblicz_warianty(dict(ZL, paliwo_drogowe=zle), P)
+        M.oblicz_warianty(dict(ZL, paliwo_drogowe=zle), P, trakcja="elektryczna")
 
 
 def test_dane_i_kazda_klasa_ma_zuzycie():
@@ -64,11 +64,11 @@ def test_dane_i_kazda_klasa_ma_zuzycie():
 
 def test_csv_kolumna_paliwo_drogowe_i_blad():
     csv = "id,skad,dokad,km_drogowe,masa_t,objetosc_m3,termin_dni,paliwo_drogowe\n1,A,B,700,20,40,,Elektryczny\n2,A,B,700,20,40,,\n"
-    wyn = M.przetworz_csv(M.wczytaj_csv(csv.encode("utf-8")), P, {"co2": 1, "koszt": 1, "czas": 1})
+    wyn = M.przetworz_csv(M.wczytaj_csv(csv.encode("utf-8")), P, {"co2": 1, "koszt": 1, "czas": 1}, trakcja="elektryczna")
     assert wyn["Drogowy_co2_kg"].tolist() == pytest.approx([20 * 700 * 0.16 * 0.553, 20 * 700 * 0.101])
     zly = csv.replace("Elektryczny", "Parowy")
     with pytest.raises(ValueError, match="Wiersz 2: Nieznane paliwo"):
-        M.przetworz_csv(M.wczytaj_csv(zly.encode("utf-8")), P, {"co2": 1, "koszt": 1, "czas": 1})
+        M.przetworz_csv(M.wczytaj_csv(zly.encode("utf-8")), P, {"co2": 1, "koszt": 1, "czas": 1}, trakcja="elektryczna")
 
 
 def test_selektor_w_aplikacji_i_raport():
@@ -84,9 +84,9 @@ def test_selektor_w_aplikacji_i_raport():
 def test_paliwa_zastepcze_skaluja_diesla(paliwo, ratio, kara):
     oczek = 0.101 * P[ratio] * (1 + (P["kara_energetyczna_gaz"] if kara else 0))
     assert M.wspolczynnik_drogi(dict(ZL, paliwo_drogowe=paliwo), P) == pytest.approx(oczek)
-    w = M.oblicz_warianty(dict(ZL, paliwo_drogowe=paliwo), P)
+    w = M.oblicz_warianty(dict(ZL, paliwo_drogowe=paliwo), P, trakcja="elektryczna")
     assert w["Drogowy"]["co2_kg"] == pytest.approx(20 * 700 * oczek)
-    assert w["Drogowy"]["koszt_pln"] == pytest.approx(M.oblicz_warianty(ZL, P)["Drogowy"]["koszt_pln"])
+    assert w["Drogowy"]["koszt_pln"] == pytest.approx(M.oblicz_warianty(ZL, P, trakcja="elektryczna")["Drogowy"]["koszt_pln"])
 
 
 def test_stosunki_paliw_zgodne_z_defra():

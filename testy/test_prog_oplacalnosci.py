@@ -22,7 +22,7 @@ def wyn(z, km, trakcja="elektryczna", ratio=1.0, p=P):
 @pytest.mark.parametrize("wariant", M.WARIANTY_KOLEJOWE)
 @pytest.mark.parametrize("pole,klucz", [("koszt_pln", "koszt"), ("co2_kg", "co2")])
 def test_prog_zgodny_z_bezposrednim_przeliczeniem(wariant, pole, klucz):
-    pr = M.progi_oplacalnosci(ZL, P)[wariant][klucz]
+    pr = M.progi_oplacalnosci(ZL, P, trakcja="elektryczna")[wariant][klucz]
     assert pr is not None
     if pr == 0.0:
         assert wyn(ZL, 1.0)[wariant][pole] <= wyn(ZL, 1.0)["Drogowy"][pole] + 1e-9
@@ -33,7 +33,7 @@ def test_prog_zgodny_z_bezposrednim_przeliczeniem(wariant, pole, klucz):
 
 
 def test_domyslne_progi_sensowne_i_ulozone():
-    pr = M.progi_oplacalnosci(ZL, P)
+    pr = M.progi_oplacalnosci(ZL, P, trakcja="elektryczna")
     assert pr["Kolejowy"]["koszt"] == 0.0 and pr["Kolejowy"]["co2"] == 0.0            # bez dowozu kolej wygrywa od razu
     assert 0 < pr["Kolej z dowozem"]["koszt"] < pr["Intermodalny"]["koszt"]             # jeden dowóz < dwa dowozy
     assert pr["Intermodalny"]["co2"] < pr["Intermodalny"]["koszt"]                      # emisyjnie kolej wygrywa wcześniej niż kosztowo
@@ -42,22 +42,22 @@ def test_domyslne_progi_sensowne_i_ulozone():
 
 def test_wyzsza_stawka_kolei_przesuwa_prog_i_moze_go_usunac():
     P2 = dict(P, koszt_rail=0.2)
-    assert M.progi_oplacalnosci(ZL, P2)["Intermodalny"]["koszt"] > M.progi_oplacalnosci(ZL, P)["Intermodalny"]["koszt"]
+    assert M.progi_oplacalnosci(ZL, P2, trakcja="elektryczna")["Intermodalny"]["koszt"] > M.progi_oplacalnosci(ZL, P, trakcja="elektryczna")["Intermodalny"]["koszt"]
     P3 = dict(P, koszt_rail=0.5)   # droższa niż droga: nigdy nie wygra kosztowo
-    assert M.progi_oplacalnosci(ZL, P3)["Intermodalny"]["koszt"] is None
+    assert M.progi_oplacalnosci(ZL, P3, trakcja="elektryczna")["Intermodalny"]["koszt"] is None
 
 
 def test_prog_czasu_gdy_kolej_szybsza():
     P2 = dict(P, predkosc_rail=200.0, oczekiwanie_pociag_h=0.0, czas_transship=0.0)   # nierealnie szybka kolej
-    c = M.progi_oplacalnosci(ZL, P2)["Intermodalny"]["czas"]
+    c = M.progi_oplacalnosci(ZL, P2, trakcja="elektryczna")["Intermodalny"]["czas"]
     assert c is not None and 0 < c <= M.MAKS_KM_PROGU
     w = wyn(ZL, c, p=P2)
     assert w["Intermodalny"]["czas_dni"] <= w["Drogowy"]["czas_dni"]
 
 
 def test_proporcja_km_kolejowych_jest_zachowana():
-    gesta = M.progi_oplacalnosci(dict(ZL, km_kolejowe=1000), P)["Intermodalny"]["koszt"]    # tor 1,43 x droga
-    prosta = M.progi_oplacalnosci(ZL, P)["Intermodalny"]["koszt"]
+    gesta = M.progi_oplacalnosci(dict(ZL, km_kolejowe=1000), P, trakcja="elektryczna")["Intermodalny"]["koszt"]    # tor 1,43 x droga
+    prosta = M.progi_oplacalnosci(ZL, P, trakcja="elektryczna")["Intermodalny"]["koszt"]
     assert gesta > prosta
 
 
@@ -74,24 +74,24 @@ def test_wlasnosci_prog_w_zakresie_i_skonczony(trakcja, klasa, masa):
 def test_ostrzezenie_liczone_szybko_dla_wielu_wierszy():
     t = time.time()
     for km in range(50, 1500, 7):
-        M.ostrzezenia(dict(ZL, km_drogowe=km), P)
+        M.ostrzezenia(dict(ZL, km_drogowe=km), P, trakcja="elektryczna")
     assert time.time() - t < 3.0   # ok. 200 wierszy, bez skanu czasu
 
 
 def test_ostrzezenie_nigdy_tansza_kolej():
-    o = M.ostrzezenia(ZL, dict(P, koszt_rail=0.5))
+    o = M.ostrzezenia(ZL, dict(P, koszt_rail=0.5), trakcja="elektryczna")
     assert len(o) == 1 and "żaden dostępny wariant kolejowy nie jest tańszy" in o[0]
 
 
 def test_dostepny_najtanszy_wariant_w_ostrzezeniu_zalezy_od_bocznic():
     z = dict(ZL, km_drogowe=200)
-    assert "„Intermodalny”" in M.ostrzezenia(z, P)[0]
-    assert M.ostrzezenia(dict(z, bocznica_nadawca=True, bocznica_odbiorca=True), P) == []     # kolej bez dowozu opłaca się od 1 km
+    assert "„Intermodalny”" in M.ostrzezenia(z, P, trakcja="elektryczna")[0]
+    assert M.ostrzezenia(dict(z, bocznica_nadawca=True, bocznica_odbiorca=True), P, trakcja="elektryczna") == []     # kolej bez dowozu opłaca się od 1 km
 
 
 def test_csv_ostrzezenie_z_progiem():
     csv = "id,skad,dokad,km_drogowe,masa_t,objetosc_m3,termin_dni\n1,A,B,300,20,40,\n2,A,B,2000,20,40,\n"
-    wyn_ = M.przetworz_csv(M.wczytaj_csv(csv.encode("utf-8")), P, {"co2": 1, "koszt": 1, "czas": 1})
+    wyn_ = M.przetworz_csv(M.wczytaj_csv(csv.encode("utf-8")), P, {"co2": 1, "koszt": 1, "czas": 1}, trakcja="elektryczna")
     assert "próg opłacalności" in wyn_.loc[0, "ostrzezenie"] and not wyn_.loc[1, "ostrzezenie"]
 
 

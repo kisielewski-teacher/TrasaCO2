@@ -27,7 +27,7 @@ def test_przyklad_pokazowy_jest_poprawnym_zleceniem_ze_wszystkimi_kluczami_widge
     assert X["klasa"] in M.KLASY_DOSTEPNE and X["ladunek"] in M.LADUNKI_KOLEJ and X["typ_statku"] in M.STATKI
     w = M.oblicz_warianty(dict(km_drogowe=X["km"], km_kolejowe=X["km_rail"], km_lotnicze=X["km_lot"], masa_t=X["masa"], objetosc_m3=X["obj"],
                                termin_dni=X["termin"], klasa_pojazdu=X["klasa"], bocznica_nadawca=X["b_nadawca"], bocznica_odbiorca=X["b_odbiorca"],
-                               lotnisko=X["lotnisko"]), P)
+                               lotnisko=X["lotnisko"]), P, trakcja="elektryczna")
     assert M.najlepszy(w, WAGI) == "Kolejowy"   # przykład pokazuje wygraną kolei przy domyślnych wagach
     o = M.ranking(w, WAGI)
     # przykład ma pokazywać różnice: kilka dostępnych wariantów, część niedostępna, rekomendacja istnieje
@@ -118,7 +118,7 @@ def test_wykres_pokazuje_tylko_dostepne_warianty_a_podpis_wymienia_pozostale():
 def _przyklad(**dod):
     X = M.PRZYKLAD_POKAZOWY
     return M.oblicz_warianty(dict(km_drogowe=X["km"], km_kolejowe=X["km_rail"], km_lotnicze=X["km_lot"], masa_t=X["masa"], objetosc_m3=X["obj"],
-                                  termin_dni=X["termin"], bocznica_nadawca=True, bocznica_odbiorca=True, **dod), P)
+                                  termin_dni=X["termin"], bocznica_nadawca=True, bocznica_odbiorca=True, **dod), P, trakcja="elektryczna")
 
 
 def test_lot_nie_zmienia_rekomendacji_ani_nie_ukrywa_roznicy_miedzy_koleja_a_droga():

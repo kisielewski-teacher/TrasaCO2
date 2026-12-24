@@ -177,7 +177,8 @@ with t1:
     km_rail = c[0].number_input("Odległość kolejowa [km] (0 = jak drogowa)", 0.0, 20000.0, key="km_rail")
     ladunek = c[1].selectbox("Ładunek na kolei", M.LADUNKI_KOLEJ, key="ladunek",
                              help="Współczynniki z GLEC v3.1 (Table 4 i 5) zależą od rodzaju ładunku, np. kontener jest niższy od średniej, a samochody wyższe. Wariant intermodalny zawsze liczy kontener.")
-    trakcja = c[2].radio("Trakcja kolejowa", list(M.TRAKCJE))
+    trakcja = c[2].radio("Trakcja kolejowa", list(M.TRAKCJE), index=list(M.TRAKCJE).index(M.TRAKCJA_DOMYSLNA),
+                         help="Domyślnie polski miks energii z urzędowym wskaźnikiem CO₂e (szacunek). „elektryczna” to średnia UE z GLEC, „elektryczna (Polska)” to sam CO₂ ze spalania wg KOBiZE.")
     c = st.columns(3)
     b_nadawca = c[0].checkbox("Nadawca ma bocznicę kolejową", key="b_nadawca")
     b_odbiorca = c[1].checkbox("Odbiorca ma bocznicę kolejową", key="b_odbiorca")

@@ -8,6 +8,7 @@ import pandas as pd
 DANE = Path(__file__).parent / "data" / "parametry.csv"
 WARIANTY = ["Drogowy", "Kolejowy", "Kolej z dowozem", "Intermodalny", "Lotniczy", "Wodny śródlądowy", "Morski"]
 # Rodzaje trakcji kolejowej i odpowiadające im parametry (nieznana nazwa to błąd, a nie cichy diesel)
+TRAKCJA_DOMYSLNA = "elektryczna (Polska, CO₂e)"   # polski miks: łatwiej go obronić w Polsce niż średnią UE
 TRAKCJE = {"elektryczna": "co2_rail_electric", "elektryczna (Polska)": "co2_rail_electric_pl",
            "elektryczna (Polska, CO₂e)": "co2_rail_electric_pl_co2e", "spalinowa": "co2_rail_diesel"}
 # W wariancie intermodalnym kolej wozi kontenery: GLEC v3.1 podaje dla nich osobne, niższe wartości niż średnia.
@@ -401,7 +402,7 @@ def bocznice(zlecenie):
     return strona("bocznica_nadawca"), strona("bocznica_odbiorca")
 
 
-def oblicz_warianty(zlecenie, P, trakcja="elektryczna"):
+def oblicz_warianty(zlecenie, P, trakcja=TRAKCJA_DOMYSLNA):
     """Zwraca słownik wariant -> {co2_kg, koszt_pln, czas_dni, na_czas}.
     zlecenie: km_drogowe, masa_t, objetosc_m3, termin_dni, opcjonalnie km_kolejowe."""
     km = float(zlecenie["km_drogowe"])
@@ -501,7 +502,7 @@ WARIANTY_KOLEJOWE = ["Kolejowy", "Kolej z dowozem", "Intermodalny"]
 MAKS_KM_PROGU = 20000.0
 
 
-def progi_oplacalnosci(zlecenie, P, trakcja="elektryczna", czas=True):
+def progi_oplacalnosci(zlecenie, P, trakcja=TRAKCJA_DOMYSLNA, czas=True):
     """Odległość drogowa [km], od której wariant kolejowy jest tańszy, ma mniejsze CO2 albo jest szybszy niż drogowy:
     {wariant: {"koszt": km, "co2": km, "czas": km}}. Wartość 0.0 = zawsze (od 1 km), None = nigdy do MAKS_KM_PROGU.
     Liczone z modelu dla parametrów tego zlecenia (masa, klasa, ładunek, dowozy, stawki), przy zachowaniu proporcji km kolejowych do drogowych.
@@ -539,7 +540,7 @@ def progi_oplacalnosci(zlecenie, P, trakcja="elektryczna", czas=True):
     return progi
 
 
-def ostrzezenia(zlecenie, P, trakcja="elektryczna"):
+def ostrzezenia(zlecenie, P, trakcja=TRAKCJA_DOMYSLNA):
     """Ostrzeżenia o wariantach, które na tak krótkiej trasie nie mają sensu (lista napisów, pusta = brak uwag).
     Próg opłacalności kolei jest liczony z modelu (`progi_oplacalnosci`), a nie stałą wartością."""
     km = float(zlecenie["km_drogowe"])
@@ -644,7 +645,7 @@ class _Slad(dict):
         return self[klucz] if klucz in self else domyslna
 
 
-def uzyte_parametry(zlecenia, P, trakcja="elektryczna"):
+def uzyte_parametry(zlecenia, P, trakcja=TRAKCJA_DOMYSLNA):
     """Klucze parametrów, z których policzono warianty podanych zleceń (słowniki jak dla oblicz_warianty; None i NaN = brak pola)."""
     slad = _Slad(P)
     for z in zlecenia:
@@ -732,7 +733,7 @@ def bezpieczny_csv(df) -> bytes:
     return out.to_csv(index=False).encode("utf-8-sig")
 
 
-def przetworz_csv(df, P, wagi, trakcja="elektryczna"):
+def przetworz_csv(df, P, wagi, trakcja=TRAKCJA_DOMYSLNA):
     """Lista zleceń z CSV -> tabela z wariantem rekomendowanym i wartościami dla każdego wariantu.
     Waliduje wszystkie wiersze i zgłasza jednym ValueError wszystkie problemy (do MAKS_BLEDOW) po polsku."""
     df = df.copy()

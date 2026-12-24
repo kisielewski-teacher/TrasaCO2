@@ -37,14 +37,14 @@ def test_klasa_z_masy_nie_maleje_ze_wzrostem_masy_i_jest_znana():
 
 def test_auto_liczy_jak_wybrana_klasa():
     for masa in (2, 8, 12, 18, 22, 30):
-        auto = M.oblicz_warianty(dict(ZL, masa_t=masa, klasa_pojazdu=M.KLASA_AUTO), P)
-        reczna = M.oblicz_warianty(dict(ZL, masa_t=masa, klasa_pojazdu=M.klasa_z_masy(masa)), P)
+        auto = M.oblicz_warianty(dict(ZL, masa_t=masa, klasa_pojazdu=M.KLASA_AUTO), P, trakcja="elektryczna")
+        reczna = M.oblicz_warianty(dict(ZL, masa_t=masa, klasa_pojazdu=M.klasa_z_masy(masa)), P, trakcja="elektryczna")
         assert auto == reczna
 
 
 def test_mala_przesylka_auto_emituje_wiecej_na_tkm_niz_zestaw():
-    auto = M.oblicz_warianty(dict(ZL, masa_t=2, klasa_pojazdu=M.KLASA_AUTO), P)["Drogowy"]["co2_kg"]
-    zestaw = M.oblicz_warianty(dict(ZL, masa_t=2), P)["Drogowy"]["co2_kg"]
+    auto = M.oblicz_warianty(dict(ZL, masa_t=2, klasa_pojazdu=M.KLASA_AUTO), P, trakcja="elektryczna")["Drogowy"]["co2_kg"]
+    zestaw = M.oblicz_warianty(dict(ZL, masa_t=2), P, trakcja="elektryczna")["Drogowy"]["co2_kg"]
     assert auto == pytest.approx(2 * 700 * 0.335) and auto > zestaw
 
 
@@ -74,25 +74,25 @@ def test_ladunek_domyslnie_sredni_i_bledne_wartosci():
     assert M.ladunek_kolej(dict(ladunek_kolej="")) == M.LADUNEK_SREDNI
     assert M.ladunek_kolej(dict(ladunek_kolej=float("nan"))) == M.LADUNEK_SREDNI
     with pytest.raises(ValueError, match="Nieznany rodzaj ładunku"):
-        M.oblicz_warianty(dict(ZL, ladunek_kolej="Węgiel"), P)
+        M.oblicz_warianty(dict(ZL, ladunek_kolej="Węgiel"), P, trakcja="elektryczna")
 
 
 def test_csv_z_nowymi_kolumnami_i_bledem_z_numerem_wiersza():
     naglowek = "id,skad,dokad,km_drogowe,masa_t,objetosc_m3,termin_dni,bocznica,klasa_pojazdu,ladunek_kolej\n"
     ok = naglowek + "1,A,B,700,2,10,,tak,Automatycznie z masy,Kontener\n2,A,B,700,2,10,,tak,,\n"
-    wyn = M.przetworz_csv(M.wczytaj_csv(ok.encode("utf-8")), P, WAGI)
+    wyn = M.przetworz_csv(M.wczytaj_csv(ok.encode("utf-8")), P, WAGI, trakcja="elektryczna")
     assert wyn.loc[0, "Drogowy_co2_kg"] == pytest.approx(2 * 700 * 0.335)
     assert wyn.loc[0, "Kolejowy_co2_kg"] == pytest.approx(2 * 700 * P["co2_rail_electric_kontener"])
     assert wyn.loc[1, "Kolejowy_co2_kg"] == pytest.approx(2 * 700 * P["co2_rail_electric"])
     zle = naglowek + "1,A,B,700,2,10,,tak,,Węgiel\n"
     with pytest.raises(ValueError, match="Wiersz 2: Nieznany rodzaj ładunku"):
-        M.przetworz_csv(M.wczytaj_csv(zle.encode("utf-8")), P, WAGI)
+        M.przetworz_csv(M.wczytaj_csv(zle.encode("utf-8")), P, WAGI, trakcja="elektryczna")
 
 
 def test_raport_pokazuje_dobrana_klase_i_ladunek():
     from pypdf import PdfReader
     zl = dict(ZL, skad="A", dokad="B", masa_t=2, klasa_pojazdu=M.KLASA_AUTO, ladunek_kolej=M.LADUNEK_KONTENER)
-    w = M.oblicz_warianty(zl, P)
+    w = M.oblicz_warianty(zl, P, trakcja="elektryczna")
     pdf = raport_pdf(zl, w, M.ranking(w, WAGI), WAGI, "elektryczna", DF, parametry=P)
     tekst = " ".join(" ".join(p.extract_text().split()) for p in PdfReader(io.BytesIO(pdf)).pages)
     assert "dobrana z masy" in tekst and "Sztywna 3,5–7,5 t" in tekst and "Ładunek na kolei" in tekst and "Kontener" in tekst

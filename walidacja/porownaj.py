@@ -23,7 +23,7 @@ def _liczba(tekst):
     return float(tekst) if tekst else None
 
 
-def porownaj(sciezka, P, trakcja="elektryczna"):
+def porownaj(sciezka, P, trakcja=M.TRAKCJA_DOMYSLNA):
     """Zwraca listę słowników: nasze wyniki, wyniki EcoTransIT i odchylenia [%] (None, gdy brak wyniku referencyjnego)."""
     wynik = []
     for nr, w in enumerate(csv.DictReader(open(sciezka, encoding="utf-8")), start=2):
@@ -68,7 +68,7 @@ def wypisz(wyniki, trakcja):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plik", default=str(Path(__file__).with_name("trasy_do_porownania.csv")))
-    ap.add_argument("--trakcja", default="elektryczna", choices=[*M.TRAKCJE, "wszystkie"])
+    ap.add_argument("--trakcja", default=M.TRAKCJA_DOMYSLNA, choices=[*M.TRAKCJE, "wszystkie"])
     a = ap.parse_args()
     P, _ = M.wczytaj_parametry()
     try:

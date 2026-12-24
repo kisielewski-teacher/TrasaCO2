@@ -223,6 +223,14 @@ def _t(kg):
     return f"{kg / 1000:,.2f}".replace(",", " ").replace(".", ",")
 
 
+_ENERGIA_KOLEI = {
+    "elektryczna": "Dla kolei elektrycznej przyjęto średni miks energii elektrycznej UE wg GLEC.",
+    "elektryczna (Polska)": "Dla kolei elektrycznej przyjęto polski wskaźnik KOBiZE (CO₂ ze spalania, bez emisji upstream), więc emisje mogą być niedoszacowane.",
+    "elektryczna (Polska, CO₂e)": "Dla kolei elektrycznej przyjęto polski urzędowy wskaźnik emisji CO₂e (Dz.U. 2024 poz. 1439); jest to szacunek, bo akt nie określa zakresu wskaźnika.",
+    "spalinowa": "Dla kolei przyjęto trakcję spalinową (olej napędowy) wg GLEC.",
+}
+
+
 def szablon_esg_md(sc, wyniki, trakcja, df_parametry, klient=""):
     """Szkic fragmentu sprawozdania ESG: zakres 3, kategoria 4 (transport i dystrybucja w górę łańcucha, GHG Protocol).
     sc: wynik model.scenariusz; wyniki: tabela z model.przetworz_csv (masa i km do tonokilometrów drogowych).
@@ -249,8 +257,7 @@ def szablon_esg_md(sc, wyniki, trakcja, df_parametry, klient=""):
         "| --- | ---: | ---: | ---: | ---: |", *wiersze, "",
         "## Metodyka", "",
         "Emisje obliczono z pracy przewozowej (tonokilometry) i współczynników emisji dla ścieżki od źródła do koła (WTW) "
-        f"wg GLEC Framework v3.1 (Module 2). Trakcja kolejowa: {trakcja}. Dla energii elektrycznej użyto wskaźnika KOBiZE (CO₂ ze spalania, bez emisji upstream), "
-        "więc emisje kolei elektrycznej mogą być niedoszacowane. Kategoria 4 obejmuje transport opłacany przez organizację; transport opłacany przez dostawców należy do kategorii 9 lub do ich rozliczeń.", "",
+        f"wg GLEC Framework v3.1 (Module 2). Trakcja kolejowa: {trakcja}. {_ENERGIA_KOLEI.get(trakcja, '')} Kategoria 4 obejmuje transport opłacany przez organizację; transport opłacany przez dostawców należy do kategorii 9 lub do ich rozliczeń.", "",
         "## Jakość danych i ograniczenia", "",
         f"- Statusy parametrów modelu (liczba): {st_txt}. Parametry ze statusem PRZYKŁAD (koszty, prędkości) nie wpływają na emisje, ale wpływają na ocenę wariantów.",
         "- Odległości pochodzą z map (OpenStreetMap) albo z danych zlecenia; to nie są odległości faktycznie przejechane.",

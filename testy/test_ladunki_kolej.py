@@ -92,11 +92,11 @@ def test_samochody_i_naczepy_sa_najbardziej_emisyjne_a_zboza_najmniej():
 def test_csv_z_nowym_ladunkiem_i_nieznany_ladunek():
     naglowek = "id,skad,dokad,km_drogowe,masa_t,objetosc_m3,termin_dni,bocznica,ladunek_kolej\n"
     ok = naglowek + "1,A,B,700,20,40,,tak,Samochody\n2,A,B,700,20,40,,tak,Zboża\n"
-    wyn = M.przetworz_csv(M.wczytaj_csv(ok.encode("utf-8")), P, WAGI)
+    wyn = M.przetworz_csv(M.wczytaj_csv(ok.encode("utf-8")), P, WAGI, trakcja="elektryczna")
     assert wyn.loc[0, "Kolejowy_co2_kg"] == pytest.approx(20 * 700 * P["co2_rail_samochody_electric"])
     assert wyn.loc[1, "Kolejowy_co2_kg"] == pytest.approx(20 * 700 * P["co2_rail_zboza_electric"])
     with pytest.raises(ValueError, match="Wiersz 2: Nieznany rodzaj ładunku"):
-        M.przetworz_csv(M.wczytaj_csv((naglowek + "1,A,B,700,20,40,,tak,Węgiel brunatny\n").encode("utf-8")), P, WAGI)
+        M.przetworz_csv(M.wczytaj_csv((naglowek + "1,A,B,700,20,40,,tak,Węgiel brunatny\n").encode("utf-8")), P, WAGI, trakcja="elektryczna")
 
 
 def test_wybor_ladunku_w_aplikacji_zmienia_wynik_kolei():
@@ -109,4 +109,5 @@ def test_wybor_ladunku_w_aplikacji_zmienia_wynik_kolei():
     next(s for s in at.selectbox if s.label == "Ładunek na kolei").set_value("Samochody").run()
     assert not at.exception
     po = at.dataframe[0].value.loc["Kolejowy", "CO₂ [kg]"]
-    assert po == pytest.approx(przed * P["co2_rail_samochody_electric"] / P["co2_rail_electric"], rel=1e-6)
+    klucz = lambda l: P[M.klucz_kolej(l, M.TRAKCJA_DOMYSLNA)]  # noqa: E731
+    assert po == pytest.approx(przed * klucz("Samochody") / klucz(M.LADUNEK_SREDNI), rel=1e-6)

@@ -14,7 +14,7 @@ Z = dict(skad="A", dokad="B", km_drogowe=700.0, masa_t=20.0, objetosc_m3=40.0, t
 
 
 def test_drogowy_to_tkm_razy_wspolczynnik():
-    w = M.oblicz_warianty(Z, P)
+    w = M.oblicz_warianty(Z, P, trakcja="elektryczna")
     assert w["Drogowy"]["co2_kg"] == pytest.approx(20 * 700 * P["co2_road"])
 
 
@@ -26,35 +26,35 @@ def test_kolej_elektryczna_mniej_niz_spalinowa():
 
 def test_masa_rozliczeniowa_z_objetosci():
     z = dict(Z, masa_t=1.0, objetosc_m3=40.0)  # 40 m3 * 0.25 = 10 t
-    assert M.oblicz_warianty(z, P)["Drogowy"]["koszt_pln"] == pytest.approx(10 * 700 * P["koszt_road"] + 700 * OPL)
+    assert M.oblicz_warianty(z, P, trakcja="elektryczna")["Drogowy"]["koszt_pln"] == pytest.approx(10 * 700 * P["koszt_road"] + 700 * OPL)
 
 
 def test_termin_odrzuca_wolne_warianty():
-    w = M.oblicz_warianty(dict(Z, termin_dni=1.0), P)  # 700 km / 50 km/h = 14 h
+    w = M.oblicz_warianty(dict(Z, termin_dni=1.0), P, trakcja="elektryczna")  # 700 km / 50 km/h = 14 h
     assert w["Drogowy"]["na_czas"] and not w["Kolejowy"]["na_czas"]
     assert M.ranking(w, dict(co2=1, koszt=1, czas=1))["Kolejowy"] is None
 
 
 def test_wagi_zmieniaja_rekomendacje():
-    w = M.oblicz_warianty(dict(Z, termin_dni=None), P)
+    w = M.oblicz_warianty(dict(Z, termin_dni=None), P, trakcja="elektryczna")
     assert M.najlepszy(w, dict(co2=10, koszt=0, czas=0)) != M.najlepszy(w, dict(co2=0, koszt=0, czas=10))
 
 
 def test_bledne_dane():
     with pytest.raises(ValueError):
-        M.oblicz_warianty(dict(Z, masa_t=0), P)
+        M.oblicz_warianty(dict(Z, masa_t=0), P, trakcja="elektryczna")
     with pytest.raises(ValueError):
-        M.ranking(M.oblicz_warianty(Z, P), dict(co2=0, koszt=0, czas=0))
+        M.ranking(M.oblicz_warianty(Z, P, trakcja="elektryczna"), dict(co2=0, koszt=0, czas=0))
 
 
 def test_csv_i_scenariusz():
     df = pd.DataFrame([dict(id=1, skad="A", dokad="B", km_drogowe=700, masa_t=20, objetosc_m3=40, termin_dni=10, bocznica="tak"),
                        dict(id=2, skad="A", dokad="C", km_drogowe=100, masa_t=5, objetosc_m3=10, termin_dni=10, bocznica="tak")])
-    wyn = M.przetworz_csv(df, P, dict(co2=1, koszt=0, czas=0))
+    wyn = M.przetworz_csv(df, P, dict(co2=1, koszt=0, czas=0), trakcja="elektryczna")
     sc, ile = M.scenariusz(wyn, "Kolejowy", min_km=300)
     assert ile == 1 and sc.co2_scen.sum() < sc.co2_baza.sum()
     with pytest.raises(ValueError, match="Brak kolumn"):
-        M.przetworz_csv(df.drop(columns="masa_t"), P, dict(co2=1, koszt=1, czas=1))
+        M.przetworz_csv(df.drop(columns="masa_t"), P, dict(co2=1, koszt=1, czas=1), trakcja="elektryczna")
 
 
 def test_odchylenie():
@@ -62,7 +62,7 @@ def test_odchylenie():
 
 
 def test_pdf_sie_buduje():
-    w = M.oblicz_warianty(Z, P)
+    w = M.oblicz_warianty(Z, P, trakcja="elektryczna")
     pdf = raport_pdf(Z, w, M.ranking(w, dict(co2=1, koszt=1, czas=1)), dict(co2=1, koszt=1, czas=1), "elektryczna", DF)
     assert pdf.startswith(b"%PDF")
 
@@ -70,14 +70,14 @@ def test_pdf_sie_buduje():
 def test_puste_pola_csv_nie_daja_nan():
     df = pd.DataFrame([dict(id=1, skad="A", dokad="B", km_drogowe=700, masa_t=20, objetosc_m3=None,
                             termin_dni=None, km_kolejowe=None, bocznica="tak")])
-    wyn = M.przetworz_csv(df, P, dict(co2=1, koszt=1, czas=1))
+    wyn = M.przetworz_csv(df, P, dict(co2=1, koszt=1, czas=1), trakcja="elektryczna")
     liczby = wyn.select_dtypes("number")
     assert not liczby.isna().any().any()
     assert wyn.loc[0, "Kolejowy_co2_kg"] == pytest.approx(20 * 700 * P["co2_rail_electric"])
 
 
 def test_kolej_wymaga_bocznicy():
-    w = M.oblicz_warianty(dict(Z, bocznica=False, termin_dni=None), P)   # bez terminu: intermodalny z oczekiwaniem na pociąg trwa dłużej niż 3 dni
+    w = M.oblicz_warianty(dict(Z, bocznica=False, termin_dni=None), P, trakcja="elektryczna")   # bez terminu: intermodalny z oczekiwaniem na pociąg trwa dłużej niż 3 dni
     assert not w["Kolejowy"]["dostepny"]
     assert w["Drogowy"]["dostepny"] and w["Intermodalny"]["dostepny"]
     assert M.ranking(w, dict(co2=1, koszt=1, czas=1))["Kolejowy"] is None
@@ -86,7 +86,7 @@ def test_kolej_wymaga_bocznicy():
 
 def test_brak_pola_bocznica_to_brak_bocznicy():
     z = {k: v for k, v in Z.items() if k != "bocznica"}
-    assert not M.oblicz_warianty(z, P)["Kolejowy"]["dostepny"]
+    assert not M.oblicz_warianty(z, P, trakcja="elektryczna")["Kolejowy"]["dostepny"]
 
 
 @pytest.mark.parametrize("wartosc,oczekiwane", [("tak", True), ("TAK", True), ("1", True), (1, True), (True, True),
@@ -99,7 +99,7 @@ def test_parsowanie_bocznicy(wartosc, oczekiwane):
 def test_scenariusz_pomija_zlecenia_bez_bocznicy_przy_zmianie_na_kolej():
     df = pd.DataFrame([dict(id=1, skad="A", dokad="B", km_drogowe=700, masa_t=20, objetosc_m3=40, termin_dni=10, bocznica="nie"),
                        dict(id=2, skad="A", dokad="C", km_drogowe=700, masa_t=20, objetosc_m3=40, termin_dni=10, bocznica="tak")])
-    wyn = M.przetworz_csv(df, P, dict(co2=1, koszt=1, czas=1))
+    wyn = M.przetworz_csv(df, P, dict(co2=1, koszt=1, czas=1), trakcja="elektryczna")
     _, ile = M.scenariusz(wyn, "Kolejowy")
     assert ile == 1
 
@@ -107,7 +107,7 @@ def test_scenariusz_pomija_zlecenia_bez_bocznicy_przy_zmianie_na_kolej():
 # --- bocznica po jednej stronie: wariant „Kolej z dowozem” ---
 def _w(nadawca, odbiorca, **kw):
     z = {k: v for k, v in Z.items() if k != "bocznica"}
-    return M.oblicz_warianty(dict(z, bocznica_nadawca=nadawca, bocznica_odbiorca=odbiorca, **kw), P)
+    return M.oblicz_warianty(dict(z, bocznica_nadawca=nadawca, bocznica_odbiorca=odbiorca, **kw), P, trakcja="elektryczna")
 
 
 @pytest.mark.parametrize("nadawca,odbiorca,kolej,z_dowozem", [
@@ -152,7 +152,7 @@ def test_csv_z_osobnymi_bocznicami_i_scenariusz():
     df = pd.DataFrame([
         dict(id=1, skad="A", dokad="B", km_drogowe=700, masa_t=20, objetosc_m3=40, termin_dni=10, bocznica_nadawca="tak", bocznica_odbiorca="nie"),
         dict(id=2, skad="A", dokad="C", km_drogowe=700, masa_t=20, objetosc_m3=40, termin_dni=10, bocznica_nadawca="nie", bocznica_odbiorca="nie")])
-    wyn = M.przetworz_csv(df, P, dict(co2=1, koszt=0, czas=0))
+    wyn = M.przetworz_csv(df, P, dict(co2=1, koszt=0, czas=0), trakcja="elektryczna")
     assert list(wyn["Kolej z dowozem_dostepny"]) == [True, False]
     assert wyn.loc[0, "rekomendacja"] == "Kolej z dowozem"
     _, ile = M.scenariusz(wyn, "Kolej z dowozem")
@@ -162,39 +162,39 @@ def test_csv_z_osobnymi_bocznicami_i_scenariusz():
 def test_pdf_dla_zlecenia_z_jedna_bocznica_i_bez():
     for nadawca, odbiorca in [(True, False), (False, False)]:
         z = dict(Z, bocznica_nadawca=nadawca, bocznica_odbiorca=odbiorca)
-        w = M.oblicz_warianty(z, P)
+        w = M.oblicz_warianty(z, P, trakcja="elektryczna")
         pdf = raport_pdf(z, w, M.ranking(w, dict(co2=1, koszt=1, czas=1)), dict(co2=1, koszt=1, czas=1), "elektryczna", DF)
         assert pdf.startswith(b"%PDF")
 
 
 # --- ostrzeżenia o krótkich trasach ---
 def test_ostrzezenie_gdy_trasa_krotsza_niz_dwa_dowozy():
-    o = M.ostrzezenia(dict(Z, km_drogowe=80.0), P)  # 2 x dowoz_km (50) = 100 km > trasa
+    o = M.ostrzezenia(dict(Z, km_drogowe=80.0), P, trakcja="elektryczna")  # 2 x dowoz_km (50) = 100 km > trasa
     assert len(o) == 1 and "dowozy" in o[0].lower() and "Intermodalny" in o[0]
 
 
 def test_ostrzezenie_gdy_trasa_krotsza_niz_prog_kolei_liczony_z_modelu():
     z = dict(Z, bocznica=False)
-    prog = M.progi_oplacalnosci(z, P)["Intermodalny"]["koszt"]
-    o = M.ostrzezenia(dict(z, km_drogowe=prog - 5), P)
+    prog = M.progi_oplacalnosci(z, P, trakcja="elektryczna")["Intermodalny"]["koszt"]
+    o = M.ostrzezenia(dict(z, km_drogowe=prog - 5), P, trakcja="elektryczna")
     assert len(o) == 1 and "próg opłacalności" in o[0] and f"{prog:.0f}" in o[0]
 
 
 def test_brak_ostrzezenia_na_dlugiej_trasie():
     z = dict(Z, bocznica=False)
-    prog = M.progi_oplacalnosci(z, P)["Intermodalny"]["koszt"]
-    assert M.ostrzezenia(dict(z, km_drogowe=prog + 5), P) == []
+    prog = M.progi_oplacalnosci(z, P, trakcja="elektryczna")["Intermodalny"]["koszt"]
+    assert M.ostrzezenia(dict(z, km_drogowe=prog + 5), P, trakcja="elektryczna") == []
 
 
 def test_ostrzezenia_dla_granicy_dwoch_dowozow():
-    assert M.ostrzezenia(dict(Z, km_drogowe=2 * P["dowoz_km"]), P)  # równo 100 km: dowóz = cała trasa, nadal ostrzeżenie
-    assert len(M.ostrzezenia(dict(Z, km_drogowe=2 * P["dowoz_km"] - 0.1), P)) == 1
+    assert M.ostrzezenia(dict(Z, km_drogowe=2 * P["dowoz_km"]), P, trakcja="elektryczna")  # równo 100 km: dowóz = cała trasa, nadal ostrzeżenie
+    assert len(M.ostrzezenia(dict(Z, km_drogowe=2 * P["dowoz_km"] - 0.1), P, trakcja="elektryczna")) == 1
 
 
 def test_csv_ma_kolumne_ostrzezenie():
     df = pd.DataFrame([dict(id=1, skad="A", dokad="B", km_drogowe=60, masa_t=5, objetosc_m3=10, termin_dni=5),
                        dict(id=2, skad="A", dokad="C", km_drogowe=900, masa_t=5, objetosc_m3=10, termin_dni=5)])
-    wyn = M.przetworz_csv(df, P, dict(co2=1, koszt=1, czas=1))
+    wyn = M.przetworz_csv(df, P, dict(co2=1, koszt=1, czas=1), trakcja="elektryczna")
     assert wyn.loc[0, "ostrzezenie"] and not wyn.loc[1, "ostrzezenie"]
 
 

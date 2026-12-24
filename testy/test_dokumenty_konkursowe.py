@@ -41,7 +41,7 @@ def test_scenariusz_miesci_sie_w_limicie_czasu_i_zostawia_zapas():
 DK = (KORZEN / "dokumentacja" / "dla_komisji.md").read_text(encoding="utf-8")
 
 
-def _pokaz(trakcja="elektryczna", **zmiany):
+def _pokaz(trakcja=M.TRAKCJA_DOMYSLNA, **zmiany):
     """Warianty dla przykładu z przycisku „Pokaż przykład” (te same dane, które zobaczy komisja)."""
     P, _ = M.wczytaj_parametry()
     d = M.PRZYKLAD_POKAZOWY
@@ -57,16 +57,16 @@ def test_liczby_z_pokazu_w_scenariuszu_zgadzaja_sie_z_modelem():
     for wariant in ("Drogowy", "Kolejowy"):
         wiersz = f"| {wariant} | {pl(w[wariant]['co2_kg'])} | {pl(w[wariant]['koszt_pln'])} | {pl(w[wariant]['czas_dni'], 1)} |"
         assert wiersz in t, wiersz
-    for trakcja in ("elektryczna (Polska, CO₂e)", "spalinowa"):
+    for trakcja in ("elektryczna", "spalinowa"):
         assert f"{pl(_pokaz(trakcja)['Kolejowy']['co2_kg'])} kg" in t, trakcja
     for paliwo in ("Elektryczny", "CNG", "LNG", "HVO"):
         assert f"{paliwo} {pl(_pokaz(paliwo_drogowe=paliwo)['Drogowy']['co2_kg'])} kg" in t, paliwo
     assert f"{pl(_pokaz(lotnisko=True)['Lotniczy']['co2_kg'])} kg" in t
 
 
-def test_materialy_dla_komisji_nie_przypisuja_przykladowi_polskiego_miksu():
-    assert "średnia UE" in DK and "średnia UE" in SCEN
-    assert "a emisja kolei elektrycznej uwzględnia polski miks" not in DK
+def test_materialy_opisuja_domyslna_trakcje():
+    assert "domyślnie (także w przykładzie) liczony jest polski miks" in DK
+    assert "kolej elektryczna, polski miks" in SCEN and "Domyślnie jest średnia UE" not in SCEN
 
 
 def test_materialy_wymieniaja_nowe_funkcje():
