@@ -17,6 +17,9 @@ KWH = {"Sztywna 3,5–7,5 t": 0.44, "Sztywna 7,5–12 t": 0.34, "Sztywna 12–20
        "Sztywna 26–32 t": 0.16, "Zestaw do 34 t": 0.16, "Zestaw 34–40 t": 0.16}
 
 
+SIEC = 0.61668   # urzędowy wskaźnik CO2e (domyślny dla ciężarówek elektrycznych)
+
+
 def test_domyslnie_diesel_bez_zmian():
     w = M.oblicz_warianty(ZL, P, trakcja="elektryczna")
     assert w["Drogowy"]["co2_kg"] == pytest.approx(20 * 700 * 0.101)
@@ -27,9 +30,9 @@ def test_domyslnie_diesel_bez_zmian():
 @pytest.mark.parametrize("klasa,kwh", KWH.items())
 def test_elektryczny_to_kwh_razy_siec(klasa, kwh):
     w = M.oblicz_warianty(dict(ZL, klasa_pojazdu=klasa, paliwo_drogowe="Elektryczny"), P, trakcja="elektryczna")
-    assert w["Drogowy"]["co2_kg"] == pytest.approx(20 * 700 * kwh * 0.553)
+    assert w["Drogowy"]["co2_kg"] == pytest.approx(20 * 700 * kwh * SIEC)
     d = P["dowoz_km"]   # dowóz też jedzie wybranym pojazdem
-    assert w["Intermodalny"]["co2_kg"] == pytest.approx(20 * (2 * d * kwh * 0.553 + 700 * P["co2_rail_electric_kontener"]) + 2 * 20 * P["co2_transship"])
+    assert w["Intermodalny"]["co2_kg"] == pytest.approx(20 * (2 * d * kwh * SIEC + 700 * P["co2_rail_electric_kontener"]) + 2 * 20 * P["co2_transship"])
     diesel = M.oblicz_warianty(dict(ZL, klasa_pojazdu=klasa), P, trakcja="elektryczna")["Drogowy"]
     assert w["Drogowy"]["koszt_pln"] == diesel["koszt_pln"] and w["Drogowy"]["czas_dni"] == diesel["czas_dni"]
 
@@ -65,7 +68,7 @@ def test_dane_i_kazda_klasa_ma_zuzycie():
 def test_csv_kolumna_paliwo_drogowe_i_blad():
     csv = "id,skad,dokad,km_drogowe,masa_t,objetosc_m3,termin_dni,paliwo_drogowe\n1,A,B,700,20,40,,Elektryczny\n2,A,B,700,20,40,,\n"
     wyn = M.przetworz_csv(M.wczytaj_csv(csv.encode("utf-8")), P, {"co2": 1, "koszt": 1, "czas": 1}, trakcja="elektryczna")
-    assert wyn["Drogowy_co2_kg"].tolist() == pytest.approx([20 * 700 * 0.16 * 0.553, 20 * 700 * 0.101])
+    assert wyn["Drogowy_co2_kg"].tolist() == pytest.approx([20 * 700 * 0.16 * SIEC, 20 * 700 * 0.101])
     zly = csv.replace("Elektryczny", "Parowy")
     with pytest.raises(ValueError, match="Wiersz 2: Nieznane paliwo"):
         M.przetworz_csv(M.wczytaj_csv(zly.encode("utf-8")), P, {"co2": 1, "koszt": 1, "czas": 1}, trakcja="elektryczna")
@@ -77,7 +80,7 @@ def test_selektor_w_aplikacji_i_raport():
     assert sb.value == "Diesel"
     sb.set_value("Elektryczny").run()
     assert not at.exception
-    assert at.dataframe[0].value.loc["Drogowy", "CO₂ [kg]"] == pytest.approx(20 * 700 * 0.16 * 0.553)
+    assert at.dataframe[0].value.loc["Drogowy", "CO₂ [kg]"] == pytest.approx(20 * 700 * 0.16 * SIEC)
 
 
 @pytest.mark.parametrize("paliwo,ratio,kara", [("CNG", "wsp_paliwo_cng", True), ("LNG", "wsp_paliwo_lng", True), ("HVO", "wsp_paliwo_hvo", False)])

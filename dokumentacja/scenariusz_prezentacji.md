@@ -36,14 +36,14 @@ Przykład z domyślnymi ustawieniami (kolej elektryczna, polski miks energii, CO
 | Kolejowy | 275 | 2 124 | 2,0 |
 
 - Dla porównania: kolej przy średniej UE (trakcja „elektryczna”): 163 kg; kolej spalinowa: 435 kg.
-- Ten sam przewóz drogowy na innym paliwie: Elektryczny 1 168 kg, CNG 1 327 kg, LNG 1 504 kg, HVO 311 kg (to szacunki; elektryczny bez emisji związanych z wydobyciem i przesyłem, HVO zależy od surowca).
+- Ten sam przewóz drogowy na innym paliwie: Elektryczny 1 302 kg, CNG 1 327 kg, LNG 1 504 kg, HVO 311 kg (to szacunki; elektryczny z polskim urzędowym wskaźnikiem CO₂e, tym samym co kolej, HVO zależy od surowca).
 - Samolot na tej trasie: 15 898 kg.
 
 Plan B przy braku internetu: przykład działa bez sieci; przycisk „Oblicz odległości z mapy” pomijamy i mówimy, że wymaga połączenia.
 
 ## Pytania, które może zadać komisja
 
-- **Skąd są współczynniki?** Z GLEC Framework v3.1 (międzynarodowa metodyka dla logistyki), odczytane z oryginału; energia elektryczna dla kolei z KOBiZE. W zakładce „Źródła i walidacja” każdy parametr ma źródło i status.
+- **Skąd są współczynniki?** Z GLEC Framework v3.1 (międzynarodowa metodyka dla logistyki), odczytane z oryginału; polski prąd z urzędowego wskaźnika (rozporządzenie MKiŚ). W zakładce „Źródła i walidacja” każdy parametr ma źródło i status.
 - **Czy wynik jest dokładny?** To szacunek na wartościach domyślnych, nie certyfikat. Odległości z map są przybliżeniem trasy.
 - **Czy liczycie polski prąd?** Tak, domyślnie: urzędowy wskaźnik CO₂e z rozporządzenia na 2025 r. przeliczony na współczynniki GLEC (to szacunek). Średnią UE można wybrać przełącznikiem.
 - **Co z kierowcą i opłatami?** Czas drogowy ma przerwy i odpoczynek z rozp. (WE) 561/2006, a koszt opłatę e-TOLL wg obwieszczeń.

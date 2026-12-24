@@ -61,7 +61,7 @@ Formularz ma trzy części: **Transport samochodowy**, **Inne sposoby transportu
 
 | Element | Jak działa |
 | --- | --- |
-| Paliwo | diesel wg GLEC; CNG, LNG, HVO i napęd elektryczny to szacunki. HVO mocno zależy od surowca |
+| Paliwo | diesel wg GLEC; CNG, LNG, HVO i napęd elektryczny to szacunki. HVO mocno zależy od surowca, a elektryczny od wskaźnika prądu (domyślnie ten sam co dla kolei) |
 | Kierowca | przerwy i odpoczynek wg rozp. (WE) 561/2006: 45 min po 4,5 h jazdy i 11 h odpoczynku po 9 h; załoga dwuosobowa to uproszczenie |
 | e-TOLL | stawki z obwieszczeń na 2026 i 2027 r.; zależą od masy i normy Euro. Wpływa na koszt, nie na CO₂ |
 | Pusty powrót | opcjonalnie dolicza koszt powrotu bez ładunku; CO₂ bez zmian, bo GLEC zawiera średni udział pustych przebiegów |
@@ -97,7 +97,7 @@ Wagi zmieniają tylko rekomendację, a nie sam wynik CO₂, kosztu i czasu. Przy
 W zakładce **Import CSV i scenariusz** pobierz **przykładowy plik CSV**, zmień go w Excelu lub Notatniku i wczytaj z powrotem.
 
 - Kolumny wymagane: `id`, `skad`, `dokad`, `km_drogowe`, `masa_t`, `objetosc_m3`, `termin_dni`. W pliku odległości wpisujesz sam, bo mapa działa tylko w formularzu.
-- Kolumny opcjonalne: `km_kolejowe`, `obecny_wariant`, `bocznica_nadawca`, `bocznica_odbiorca` (albo samo `bocznica`), `klasa_pojazdu`, `ladunek_kolej`, `paliwo_drogowe`, `kierowcy`, `norma_euro`, `rok_etoll`, `powrot_pojazdu`, `dowoz_nadawca_km`, `dowoz_odbiorca_km`, `chlodnia`, `czynnik_chlodniczy`, `lotnisko`, `droga_wodna`, `port_morski`, `km_lotnicze`, `km_wodne`, `km_morskie`, `rodzaj_lotu`, `statek`, `statek_morski`. Pełne opisy wartości są w zakładce **Pomoc**.
+- Kolumny opcjonalne: `km_kolejowe`, `obecny_wariant`, `bocznica_nadawca`, `bocznica_odbiorca` (albo samo `bocznica`), `klasa_pojazdu`, `ladunek_kolej`, `paliwo_drogowe`, `prad_ladowania`, `kierowcy`, `norma_euro`, `rok_etoll`, `powrot_pojazdu`, `dowoz_nadawca_km`, `dowoz_odbiorca_km`, `chlodnia`, `czynnik_chlodniczy`, `lotnisko`, `droga_wodna`, `port_morski`, `km_lotnicze`, `km_wodne`, `km_morskie`, `rodzaj_lotu`, `statek`, `statek_morski`. Pełne opisy wartości są w zakładce **Pomoc**.
 - Plik: UTF-8 lub cp1250, separator przecinek albo średnik, do 5000 wierszy i 5 MB. Błędy są zgłaszane po polsku z numerem wiersza.
 
 **Scenariusz „co by było, gdybyśmy zmienili środek transportu”:** wybierz wariant docelowy, minimalną długość trasy i (opcjonalnie) konkretne trasy. Program pokaże łączną zmianę CO₂, kosztu i czasu. Zlecenia poza terminem albo bez wymaganej bocznicy zostają bez zmian. Wynik pobierzesz jako CSV albo raport zbiorczy PDF.

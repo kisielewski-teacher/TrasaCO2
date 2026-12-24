@@ -37,6 +37,7 @@ Kolumny opcjonalne:
 - `rok_etoll`: 2026 albo 2027, rok stawek e-TOLL (puste = 2027),
 - `kierowcy`: 1 lub 2 (puste = 1; wpływa na czas przewozu drogowego),
 - `paliwo_drogowe`: Diesel, Elektryczny, CNG, LNG lub HVO (puste = Diesel),
+- `prad_ladowania`: tylko dla elektrycznego, „Polska, CO₂e (rozporządzenie)” (domyślnie) albo „Polska, tylko spalanie (KOBiZE)”,
 - `ladunek_kolej`: „Średni (drobnicowy)”, „Kontener” albo nazwa towaru z listy w formularzu, np. „Samochody” lub „Zboża” (puste = średni).
 - `chlodnia`: tak lub nie, transport w kontrolowanej temperaturze (+12% CO₂ drogi i kolei; puste = nie).
 

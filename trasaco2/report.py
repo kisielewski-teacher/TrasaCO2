@@ -3,7 +3,7 @@ import io
 from datetime import date
 from xml.sax.saxutils import escape
 
-from .model import dowozy, CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, powrot_pojazdu, paliwo_drogowe, rok_etoll, ostrzezenia, liczba_pl, uzyte_parametry
+from .model import dowozy, CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, powrot_pojazdu, paliwo_drogowe, rok_etoll, ostrzezenia, liczba_pl, uzyte_parametry, prad_ladowania, PRAD_DOMYSLNY
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -101,6 +101,15 @@ def _zastrzezenie(df_parametry, styl):
     return akapity
 
 
+def _opis_pradu(zlecenie):
+    """Dopisek o wskaźniku sieci dla ciężarówki elektrycznej (pusty dla innych paliw)."""
+    if paliwo_drogowe(zlecenie) != "Elektryczny":
+        return ""
+    if prad_ladowania(zlecenie) == PRAD_DOMYSLNY:
+        return " (polska sieć, urzędowy wskaźnik CO₂e: szacunek)"
+    return " (polska sieć, tylko spalanie wg KOBiZE: dolne oszacowanie)"
+
+
 _BRAK = {"Lotniczy": "brak lotniska", "Wodny śródlądowy": "brak drogi wodnej", "Morski": "brak portu"}
 
 
@@ -119,7 +128,7 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
                ["Termin dostawy", f"{zlecenie['termin_dni']:g}".replace(".", ",") + " dni" if zlecenie.get("termin_dni") else "brak"],
                ["Trakcja kolejowa", trakcja],
                ["Klasa pojazdu drogowego", klasa_efektywna(zlecenie) + (" (dobrana z masy)" if zlecenie.get("klasa_pojazdu") == KLASA_AUTO else "")],
-               ["Paliwo pojazdu drogowego", paliwo_drogowe(zlecenie) + (" (CO₂ z polskiej sieci, tylko spalanie: dolne oszacowanie)" if paliwo_drogowe(zlecenie) == "Elektryczny" else "")],
+               ["Paliwo pojazdu drogowego", paliwo_drogowe(zlecenie) + _opis_pradu(zlecenie)],
                ["Norma Euro i stawki e-TOLL", f"{norma_euro(zlecenie)}, stawki {rok_etoll(zlecenie)}"],
                ["Powrót pojazdu", powrot_pojazdu(zlecenie)],
                ["Kierowcy", f"{liczba_kierowcow(zlecenie)} (czas drogowy z przerwami i odpoczynkiem wg rozp. 561/2006)"],

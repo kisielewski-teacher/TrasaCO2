@@ -133,11 +133,20 @@ def paliwo_drogowe(zlecenie):
     return v
 
 
+# Prąd do ładowania ciężarówki elektrycznej: domyślnie ta sama miara co dla kolei (urzędowy CO2e), do wyboru samo spalanie wg KOBiZE.
+PRADY = {"Polska, CO₂e (rozporządzenie)": "wsp_siec_pl_co2e", "Polska, tylko spalanie (KOBiZE)": "wsp_siec_pl"}
+PRAD_DOMYSLNY = next(iter(PRADY))
+
+
+def prad_ladowania(zlecenie):
+    return _wybor(zlecenie, "prad_ladowania", PRADY, PRAD_DOMYSLNY, "prąd do ładowania")
+
+
 def wspolczynnik_drogi(zlecenie, P):
     """Współczynnik CO2 transportu drogowego [kgCO2e/tkm] dla klasy pojazdu i paliwa zlecenia (bez podwyżki za chłodnię)."""
     klasa = klasa_efektywna(zlecenie)
     if paliwo_drogowe(zlecenie) == "Elektryczny":
-        return P[ZUZYCIE_ELEKTRYCZNE[klasa]] * P["wsp_siec_pl"]
+        return P[ZUZYCIE_ELEKTRYCZNE[klasa]] * P[PRADY[prad_ladowania(zlecenie)]]
     wsp = P[KLASY_POJAZDU[klasa]]
     paliwo = paliwo_drogowe(zlecenie)
     if paliwo in PALIWA_ZASTEPCZE:
