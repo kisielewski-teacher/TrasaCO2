@@ -21,13 +21,13 @@ Dlaczego to ważne: transport towarów generuje znaczną część emisji, a firm
 
 ## Skrócony opis projektu
 
-Aplikacja internetowa (Python, Streamlit). Użytkownik podaje miejscowość nadania i odbioru, masę, objętość i termin. Aplikacja pobiera odległości drogowe i kolejowe z darmowych map (OpenStreetMap, OSRM, OpenRailRouting), liczy emisję CO₂e, koszt i czas dla siedmiu wariantów (drogowy, kolejowy, kolej z dowozem, intermodalny, lotniczy, wodny śródlądowy, morski) i rekomenduje najlepszy według wag ustawionych przez użytkownika. Dodatkowo: import wielu zleceń z pliku CSV, scenariusz „co by było, gdybyśmy zmienili środek transportu”, raport PDF i szkic fragmentu sprawozdania ESG.
+Aplikacja internetowa (Python, Streamlit). Użytkownik podaje miejscowość nadania i odbioru, masę, objętość i termin. Aplikacja pobiera odległości drogowe i kolejowe z darmowych map (OpenStreetMap, OSRM, OpenRailRouting), liczy emisję CO₂e, koszt i czas dla siedmiu wariantów (drogowy, kolejowy, kolej z dowozem, intermodalny, lotniczy, wodny śródlądowy, morski) i rekomenduje najlepszy według wag ustawionych przez użytkownika. Dla transportu drogowego uwzględnia rodzaj paliwa (diesel, elektryczny, CNG, LNG, HVO), opłatę e-TOLL, przerwy i odpoczynek kierowcy (rozp. (WE) 561/2006) oraz pusty powrót, a dla kolei liczy próg opłacalności. Dodatkowo: import wielu zleceń z pliku CSV, scenariusz „co by było, gdybyśmy zmienili środek transportu”, raport PDF i szkic fragmentu sprawozdania ESG.
 
 Etapy: [uzupełnić daty] zebranie źródeł i współczynników; budowa modelu obliczeń; interfejs i raporty; testy; przygotowanie prezentacji. Budżet: [uzupełnić; projekt oparty o darmowe narzędzia i usługi].
 
 ## Realizacja projektu
 
-- **Dane:** współczynniki emisji z GLEC Framework v3.1 odczytane z oryginału; polski miks energii (KOBiZE); odpowiedniki emisji (UK Defra). Każdy parametr ma w aplikacji źródło i status (zweryfikowano, szacunek, przykład, do weryfikacji).
+- **Dane:** współczynniki emisji z GLEC Framework v3.1 odczytane z oryginału; polski miks energii (KOBiZE, rozporządzenie MKiŚ); stawki e-TOLL z Monitora Polskiego; paliwa alternatywne z UK Defra (szacunek); odpowiedniki emisji (UK Defra). Każdy parametr ma w aplikacji źródło i status (zweryfikowano, szacunek, przykład, do weryfikacji).
 - **Model:** emisja = masa × odległość × współczynnik, z osobnymi wzorami dla dowozu, przeładunku i trakcji kolejowej; ocena wariantów to średnia ważona znormalizowanych wyników.
 - **Testy:** automatyczne testy logiki, aplikacji, raportów i przeglądarek (Edge, Firefox), kontrola dostępności (kontrast, klawiatura).
 - **Zasoby:** komputer, darmowe oprogramowanie, publiczne usługi map; [konsultacje z nauczycielem lub ekspertem z branży].
