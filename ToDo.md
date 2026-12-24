@@ -44,7 +44,6 @@
 
 ## Konkurs
 
-- Podręcznik ucznia (`dokumentacja/PODRECZNIK_UCZNIA.md` i PDF) nie opisuje paliw CNG, LNG i HVO, opłaty e-TOLL, czasu pracy kierowcy ani pustego powrotu: uzupełnić i wygenerować PDF od nowa.
 - Repo jest publiczne od 2026-12-14, a regulamin wymaga pracy niepublikowanej wcześniej. Przed zgłoszeniem zapytać organizatora, czy publiczne repozytorium się liczy, albo wrócić do prywatnego (link do pobrania przestanie wtedy działać). Publiczne są też robocze dokumenty, `ToDo.md` i podręcznik (w metadanych PDF jest imię i nazwisko autora).
 - Projekt jest teraz przygotowywany na konkurs: ma zainteresować i zadowolić komisję. Część biznesowa (licencje, RODO, płatności, hosting, regulamin) jest odłożona na później, projekty dokumentów prawnych są w `dokumentacja/` i nie są pokazywane w aplikacji.
 - Konkurs to „Razem do zawodu” (Regionalna Izba Gospodarcza Pomorza, projekt „Regionalne wsparcie rozwoju szkolnictwa zawodowego”, Pomorskie). Przeczytano regulamin edycji Energetyka 2024/25 (`edukacja.pomorskie.eu`, plik `Regulamin-konkursu_2024_Energetyka.pdf`); regulaminu edycji w branży Transport, logistyka i magazynowanie (TSL) nie znaleziono, więc ustalić u autora: branża, rok edycji, terminy i czy kryteria są takie same.
