@@ -119,11 +119,27 @@ def karty_wynikow(rekomendacja, w):
     if not rekomendacja:
         return ""
     co2 = w[rekomendacja]["co2_kg"]
-    baza = w["Drogowy"]["co2_kg"]
-    roznica = round((baza - co2) / baza * 100) if baza else 0
-    etykieta = "mniej CO₂ niż drogowy" if roznica >= 0 else "więcej CO₂ niż drogowy"
+    if rekomendacja == "Drogowy":
+        trzecia = _karta_dla_drogi(w)
+    else:
+        baza = w["Drogowy"]["co2_kg"]
+        roznica = round((baza - co2) / baza * 100) if baza else 0
+        etykieta = "mniej CO₂ niż drogowy" if roznica >= 0 else "więcej CO₂ niż drogowy"
+        trzecia = f'<div class="karta"><div class="et">{etykieta}</div>{_liczba(roznica, "%", f"{abs(roznica)} procent")}</div>'
     return ('<div class="karty">'
             f'<div class="karta"><div class="et">Rekomendacja przy bieżących wagach</div><div class="wart">{escape(rekomendacja)}</div></div>'
             f'<div class="karta"><div class="et">CO₂ rekomendowanego wariantu</div>{_liczba(round(co2), "kg CO₂e", f"{co2:,.0f} kg CO₂e")}</div>'
-            f'<div class="karta"><div class="et">{etykieta}</div>{_liczba(roznica, "%", f"{abs(roznica)} procent")}</div>'
-            '</div>')
+            f'{trzecia}</div>')
+
+
+def _karta_dla_drogi(w):
+    """Gdy rekomendowana jest droga: o ile więcej CO₂ niż najczystszy wariant dostępny i w terminie."""
+    mozliwe = {n: v["co2_kg"] for n, v in w.items() if v.get("dostepny", True) and v.get("na_czas", True)}
+    mozliwe.setdefault("Drogowy", w["Drogowy"]["co2_kg"])
+    najczystszy = min(mozliwe, key=mozliwe.get)
+    nadmiar = round(w["Drogowy"]["co2_kg"] - mozliwe[najczystszy])
+    if nadmiar <= 0:
+        return '<div class="karta"><div class="et">Emisje</div><div class="wart">Najmniej CO₂</div></div>'
+    liczba = f"{nadmiar:,}".replace(",", "\u00a0")
+    return (f'<div class="karta"><div class="et">więcej CO₂ niż wariant „{escape(najczystszy)}”</div>'
+            f'<div class="wart">{liczba} kg <span class="jedn">CO₂e</span></div></div>')

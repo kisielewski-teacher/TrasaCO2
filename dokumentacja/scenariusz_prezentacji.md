@@ -21,7 +21,7 @@ Zostaw 1–2 minuty zapasu: dotrzymanie czasu jest oceniane.
 1. Zakładka „Pojedyncze zlecenie”, przycisk „Pokaż przykład”: Gdańsk – Wrocław, 24 t.
 2. Najpierw karty „Transport samochodowy”: CO₂, koszt i czas. Można zmienić paliwo i pokazać, że emisja się zmienia.
 3. Tabela: które warianty są dostępne i dlaczego niektóre nie (bocznica, lotnisko, port).
-4. Rekomendacja: kolej, czyli dużo mniej emisji niż droga. Suwak „Czas” na 10: rekomendacja zmienia się na transport drogowy.
+4. Rekomendacja: kolej, czyli dużo mniej emisji niż droga. Suwak „Czas” na 10: rekomendacja zmienia się na transport drogowy, a trzecia karta pokazuje, ile CO₂ więcej kosztuje ten wybór.
 5. Rozwinąć próg opłacalności kolei i „Co to znaczy w praktyce?” (drzewa, kilometry autem).
 6. W opcjach zaawansowanych zaznaczyć lotnisko i pokazać, jak lot wygląda na wykresie.
 7. Pobrać raport PDF (skrócony, kilka stron). Opcjonalnie: zakładka CSV i szkic ESG.
@@ -39,12 +39,15 @@ Przykład z domyślnymi ustawieniami (kolej elektryczna, polski miks energii, CO
 - Ten sam przewóz drogowy na innym paliwie: Elektryczny 1 302 kg, CNG 1 327 kg, LNG 1 504 kg, HVO 311 kg (to szacunki; elektryczny z polskim urzędowym wskaźnikiem CO₂e, tym samym co kolej, HVO zależy od surowca).
 - Samolot na tej trasie: 15 898 kg.
 
+Zrzuty na wypadek awarii: `python dokumentacja/zrzuty_pokazu.py` (folder `zrzuty_pokazu/`: kroki pokazu i raport PDF).
+
 Plan B przy braku internetu: przykład działa bez sieci; przycisk „Oblicz odległości z mapy” pomijamy i mówimy, że wymaga połączenia.
 
 ## Pytania, które może zadać komisja
 
 - **Skąd są współczynniki?** Z GLEC Framework v3.1 (międzynarodowa metodyka dla logistyki), odczytane z oryginału; polski prąd z urzędowego wskaźnika (rozporządzenie MKiŚ). W zakładce „Źródła i walidacja” każdy parametr ma źródło i status.
 - **Czy wynik jest dokładny?** To szacunek na wartościach domyślnych, nie certyfikat. Odległości z map są przybliżeniem trasy.
+- **Dlaczego wskaźnik prądu z 2025 roku?** Używamy wskaźnika z rozporządzenia na 2025 r. Szukaliśmy nowszego i go nie znaleźliśmy.
 - **Czy liczycie polski prąd?** Tak, domyślnie: urzędowy wskaźnik CO₂e z rozporządzenia na 2025 r. przeliczony na współczynniki GLEC (to szacunek). Średnią UE można wybrać przełącznikiem.
 - **Co z kierowcą i opłatami?** Czas drogowy ma przerwy i odpoczynek z rozp. (WE) 561/2006, a koszt opłatę e-TOLL wg obwieszczeń.
 - **Od kiedy kolej się opłaca?** To zależy od zlecenia: próg opłacalności liczy model i pokazuje go pod tabelą. Wynik zależy od przykładowych stawek.
