@@ -55,6 +55,11 @@ button[role="tab"]:focus-visible { outline: 2px solid #1a73e8; outline-offset: -
 st.markdown(styl.CSS, unsafe_allow_html=True)
 P, DF_P = M.wczytaj_parametry()
 
+
+def po_polsku(df, miejsca):
+    """Tabela z przecinkiem dziesiętnym: miejsca = {kolumna: liczba miejsc}. Dane pod spodem zostają liczbami (sortowanie)."""
+    return df.style.format({k: (lambda v, m=m: M.liczba_pl(v, m)) for k, m in miejsca.items() if k in df.columns}, na_rep="")
+
 # Streamlit renderuje <html lang="en">: czytniki ekranu czytałyby polski tekst angielską wymową.
 components.html("<script>window.parent.document.documentElement.lang = 'pl';</script>", height=0)
 # Baner „Brak połączenia”: Streamlit sam pokazuje rozłączenie poza widocznym fragmentem strony, a wyniki zostają nieaktualne.
@@ -234,11 +239,8 @@ with t1:
                                             "dostepny": "Dostępny"})
     tab = tab.astype({"CO₂ [kg]": float, "Koszt [PLN]": float, "Czas [dni]": float, "W terminie": bool, "Dostępny": bool})
     # Ocena jako gotowy tekst: puste komórki tabeli Streamlit wyświetla jako „None”, a nie jako napis zastępczy.
-    tab["Ocena (niżej = lepiej)"] = [f"{oc[n]:.2f}" if oc[n] is not None else "niedostępny lub poza terminem" for n in tab.index]
-    st.dataframe(tab, width="stretch", column_config={
-        "CO₂ [kg]": st.column_config.NumberColumn(format="%.0f"),
-        "Koszt [PLN]": st.column_config.NumberColumn(format="%.0f"),
-        "Czas [dni]": st.column_config.NumberColumn(format="%.1f")})
+    tab["Ocena (niżej = lepiej)"] = [M.liczba_pl(oc[n], 2) if oc[n] is not None else "niedostępny lub poza terminem" for n in tab.index]
+    st.dataframe(po_polsku(tab, {"CO₂ [kg]": 0, "Koszt [PLN]": 0, "Czas [dni]": 1}), width="stretch")
     if not (lotnisko and droga_wodna and port_morski):
         st.caption("Warianty lotniczy, wodny śródlądowy i morski są dostępne po zaznaczeniu pól „Lotnisko cargo”, „Droga wodna” i „Port morski”. Ich koszt i czas to wartości przykładowe (PRZYKŁAD).")
     with st.expander("Próg opłacalności kolei dla tego zlecenia (od ilu km kolej wygrywa z drogą)"):
@@ -269,15 +271,17 @@ with t1:
     else:
         st.warning("Żaden wariant nie mieści się w terminie")
     wykres = tab[tab["Dostępny"]][["CO₂ [kg]"]].rename(columns={"CO₂ [kg]": "CO₂ (kg)"}).rename_axis("Wariant").reset_index()  # nawiasy [] w nazwie pola Vega czyta jak ścieżkę
+    wykres["opis"] = [M.liczba_pl(v) for v in wykres["CO₂ (kg)"]]
     baza = alt.Chart(wykres).encode(x=alt.X("Wariant:N", sort=[n for n in M.WARIANTY if tab.loc[n, "Dostępny"]], axis=alt.Axis(labelAngle=0, labelLimit=140, title=None)),
-                                    y=alt.Y("CO₂ (kg):Q", axis=alt.Axis(title="CO₂ [kg]")))
+                                    y=alt.Y("CO₂ (kg):Q", axis=alt.Axis(title="CO₂ [kg]", labelExpr="replace(format(datum.value, ',.0f'), /,/g, '\\u00a0')")))
     st.altair_chart(baza.mark_bar(color="#14b8a6", cornerRadiusTopLeft=6, cornerRadiusTopRight=6)
-                    + baza.mark_text(dy=-8, fontWeight="bold", color="#ffffff" if st.context.theme.type == "dark" else "#1f2933").encode(text=alt.Text("CO₂ (kg):Q", format=",.0f")), width="stretch")
+                    + baza.mark_text(dy=-8, fontWeight="bold", color="#ffffff" if st.context.theme.type == "dark" else "#1f2933").encode(text=alt.Text("opis:N")), width="stretch")
     if not tab["Dostępny"].all():
         st.caption("Wykres pokazuje tylko dostępne warianty: „" + "”, „".join(tab.index[~tab["Dostępny"]]) + "” (niedostępne) są w tabeli.")
     walid = st.session_state.get("walidacja")
     st.caption("Koszty, prędkości i czasy to przykłady (status PRZYKŁAD). Stawki z ofert przewoźników wpiszesz w sekcji „Własne stawki i czasy” na dole strony.")
-    st.download_button("Pobierz raport PDF", raport_pdf(zl, w, oc, wagi, trakcja, DF_P, klient, walid, P),
+    pelne = st.checkbox("Pełna tabela źródeł w raporcie PDF (ok. 20 stron zamiast kilku)", key="pdf_pelne")
+    st.download_button("Pobierz raport PDF", raport_pdf(zl, w, oc, wagi, trakcja, DF_P, klient, walid, P, pelne),
                        file_name="raport_co2.pdf", mime="application/pdf")
 
 with t2:
@@ -296,7 +300,7 @@ with t2:
         except ValueError as e:
             st.error(str(e))
             st.stop()
-        st.dataframe(wyn[["id", "skad", "dokad", "km_drogowe", "masa_t", "rekomendacja"]], width="stretch")
+        st.dataframe(po_polsku(wyn[["id", "skad", "dokad", "km_drogowe", "masa_t", "rekomendacja"]], {"km_drogowe": 0, "masa_t": 2}), width="stretch")
         st.subheader("Scenariusz „co by było, gdybyśmy zmienili środek transportu”")
         c = st.columns(3)
         cel = c[0].selectbox("Zmień na", M.WARIANTY, index=M.WARIANTY.index("Intermodalny"))
@@ -306,14 +310,14 @@ with t2:
         sc, ile = M.scenariusz(wyn, cel, min_km, trasy)
         s = sc[["co2_baza", "co2_scen", "koszt_baza", "koszt_scen", "czas_baza", "czas_scen"]].sum()
         m = st.columns(3)
-        m[0].metric("CO₂ [kg]", f"{s.co2_scen:,.0f}", f"{s.co2_scen - s.co2_baza:+,.0f}", delta_color="inverse")
-        m[1].metric("Koszt [PLN]", f"{s.koszt_scen:,.0f}", f"{s.koszt_scen - s.koszt_baza:+,.0f}", delta_color="inverse")
-        m[2].metric("Łączny czas [dni]", f"{s.czas_scen:,.1f}", f"{s.czas_scen - s.czas_baza:+,.1f}", delta_color="inverse")
+        for kol, etykieta, f, co in ((m[0], "CO₂ [kg]", 0, "co2"), (m[1], "Koszt [PLN]", 0, "koszt"), (m[2], "Łączny czas [dni]", 1, "czas")):
+            kol.metric(etykieta, M.liczba_pl(s[f"{co}_scen"], f), M.liczba_pl(s[f"{co}_scen"] - s[f"{co}_baza"], f, True), delta_color="inverse")
         st.caption(f"Zmieniono {ile} z {len(sc)} zleceń; pozostałe nie spełniały filtrów lub terminu.")
-        st.dataframe(sc, width="stretch")
+        st.dataframe(po_polsku(sc, {"co2_baza": 0, "co2_scen": 0, "koszt_baza": 0, "koszt_scen": 0, "czas_baza": 1, "czas_scen": 1}), width="stretch")
         st.download_button("Pobierz wyniki (CSV)", M.bezpieczny_csv(sc), "scenariusz.csv", "text/csv")
+        pelne_zb = st.checkbox("Pełna tabela źródeł w raporcie zbiorczym", key="pdf_zb_pelne")
         st.download_button("Pobierz raport zbiorczy (PDF)",
-                           raport_zbiorczy_pdf(sc, ile, cel, min_km, trasy, trakcja, wagi, DF_P, P, klient, wyn),
+                           raport_zbiorczy_pdf(sc, ile, cel, min_km, trasy, trakcja, wagi, DF_P, P, klient, wyn, pelne_zb),
                            file_name="raport_zbiorczy_co2.pdf", mime="application/pdf")
         esg = szablon_esg_md(sc, wyn, trakcja, DF_P, klient)
         st.download_button("Pobierz szkic fragmentu raportu ESG (zakres 3, kat. 4)", esg.encode("utf-8"),
@@ -322,7 +326,7 @@ with t2:
                            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 with t3:
-    st.dataframe(DF_P[["klucz", "wartosc", "jednostka", "zrodlo", "rok", "zalozenia", "status"]], width="stretch",
+    st.dataframe(DF_P[["klucz", "wartosc", "jednostka", "zrodlo", "rok", "zalozenia", "status"]].style.format({"wartosc": lambda v: f"{v:g}".replace(".", ",")}), width="stretch",
                  column_config={"klucz": "Klucz", "wartosc": "Wartość", "jednostka": "Jednostka", "zrodlo": "Źródło", "rok": "Rok", "zalozenia": "Założenia", "status": "Status"})
     st.subheader("Walidacja względem kalkulatora referencyjnego")
     st.write("Wpisz wynik tego samego zlecenia z uznanego kalkulatora (np. EcoTransIT) dla wariantów, które porównałeś.")
@@ -332,7 +336,7 @@ with t3:
         ref = col.number_input(f"{n}: wynik referencyjny [kg CO₂e]", 0.0, 1e9, 0.0, key=f"ref_{n}")
         if ref:
             d = M.odchylenie_proc(w[n]["co2_kg"], ref)
-            col.metric("Odchylenie", f"{d:+.1f}%")
+            col.metric("Odchylenie", f"{M.liczba_pl(d, 1, True)}%")
             wal[n] = (ref, d)
     st.session_state["walidacja"] = wal or None
 

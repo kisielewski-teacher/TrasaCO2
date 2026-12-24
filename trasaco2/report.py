@@ -3,7 +3,7 @@ import io
 from datetime import date
 from xml.sax.saxutils import escape
 
-from .model import dowozy, CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, powrot_pojazdu, paliwo_drogowe, rok_etoll, ostrzezenia
+from .model import dowozy, CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, powrot_pojazdu, paliwo_drogowe, rok_etoll, ostrzezenia, liczba_pl, uzyte_parametry
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -65,14 +65,26 @@ def _dluga_tabela(tytul, h):
     return [CondPageBreak(60 * mm), Paragraph(tytul, ParagraphStyle("hd", parent=h, keepWithNext=0))]
 
 
-def _tabela_zrodel(df_parametry, h, m, tab):
+def _wybierz_parametry(df_parametry, zlecenia, parametry, trakcja, pelne):
+    """(tabela do raportu, liczba wszystkich parametrów). Domyślnie tylko te, z których policzono wynik; bez listy zleceń lub parametrów: wszystkie."""
+    if pelne or parametry is None or not zlecenia:
+        return df_parametry, len(df_parametry)
+    return df_parametry[df_parametry["klucz"].isin(uzyte_parametry(zlecenia, parametry, trakcja))], len(df_parametry)
+
+
+def _tabela_zrodel(df_parametry, h, m, tab, wszystkich=0):
     """Sekcja „Współczynniki, źródła i założenia” (te same dane co w zakładce Źródła)."""
     wp = [["Parametr", "Wartość", "Źródło / rok", "Założenia", "Status"]]
     for _, r in df_parametry.iterrows():
-        wp.append([Paragraph(escape(f"{r['opis']}"), m), Paragraph(escape(f"{r['wartosc']} {r['jednostka']}"), m),
+        wp.append([Paragraph(escape(f"{r['opis']}"), m), Paragraph(escape(f"{str(r['wartosc']).replace('.', ',')} {r['jednostka']}"), m),
                    Paragraph(escape(f"{r['zrodlo']}, {r['rok']}"), m), Paragraph(escape(str(r["zalozenia"])), m),
                    Paragraph(escape(str(r["status"])), m)])
-    return [*_dluga_tabela("Współczynniki, źródła i założenia", h), tab(wp, [42 * mm, 22 * mm, 50 * mm, 35 * mm, 29 * mm], 7)]
+    skrot = []
+    if wszystkich > len(df_parametry):
+        skrot = [Paragraph(f"Poniżej {len(df_parametry)} z {wszystkich} parametrów modelu: tylko użytych w obliczeniu tego raportu. "
+                           "Pełna tabela jest w aplikacji (zakładka „Źródła i walidacja”), można ją też dołączyć do raportu.", m), Spacer(1, 3)]
+    return [*_dluga_tabela("Współczynniki, źródła i założenia", h), *skrot,
+            tab(wp, [42 * mm, 22 * mm, 50 * mm, 35 * mm, 29 * mm], 7)]
 
 
 def _zastrzezenie(df_parametry, styl):
@@ -92,18 +104,19 @@ def _zastrzezenie(df_parametry, styl):
 _BRAK = {"Lotniczy": "brak lotniska", "Wodny śródlądowy": "brak drogi wodnej", "Morski": "brak portu"}
 
 
-def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, klient="", walidacja=None, parametry=None):
+def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, klient="", walidacja=None, parametry=None, pelne_zrodla=False):
     """Zwraca bajty PDF. wyniki_oceny: {wariant: ocena|None}; walidacja: {wariant: (ref, odchylenie_proc)}."""
     n, h, t, m, tab = _narzedzia()
+    df_parametry, wszystkich = _wybierz_parametry(df_parametry, [zlecenie], parametry, trakcja, pelne_zrodla)
 
     el = [Paragraph("Raport emisji CO₂ i porównania wariantów transportu", t),
           Paragraph(f"Data: {date.today():%d.%m.%Y}" + (f" &nbsp;|&nbsp; Klient: {escape(klient)}" if klient else ""), n),
           *_zastrzezenie(df_parametry, n),
           Paragraph("Zlecenie", h),
           tab([["Trasa", f"{zlecenie.get('skad', '')} - {zlecenie.get('dokad', '')}"],
-               ["Odległość drogowa", f"{zlecenie['km_drogowe']:.0f} km"],
-               ["Masa / objętość", f"{zlecenie['masa_t']:.2f} t / {zlecenie.get('objetosc_m3') or 0:.1f} m³"],
-               ["Termin dostawy", f"{zlecenie['termin_dni']} dni" if zlecenie.get("termin_dni") else "brak"],
+               ["Odległość drogowa", f"{liczba_pl(zlecenie['km_drogowe'])} km"],
+               ["Masa / objętość", f"{liczba_pl(zlecenie['masa_t'], 2)} t / {liczba_pl(zlecenie.get('objetosc_m3') or 0, 1)} m³"],
+               ["Termin dostawy", f"{zlecenie['termin_dni']:g}".replace(".", ",") + " dni" if zlecenie.get("termin_dni") else "brak"],
                ["Trakcja kolejowa", trakcja],
                ["Klasa pojazdu drogowego", klasa_efektywna(zlecenie) + (" (dobrana z masy)" if zlecenie.get("klasa_pojazdu") == KLASA_AUTO else "")],
                ["Paliwo pojazdu drogowego", paliwo_drogowe(zlecenie) + (" (CO₂ z polskiej sieci, tylko spalanie: dolne oszacowanie)" if paliwo_drogowe(zlecenie) == "Elektryczny" else "")],
@@ -120,9 +133,9 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
     wiersze = [["Wariant", "CO₂ [kg CO₂e]", "Koszt [PLN]", "Czas [dni]", "Dostępny", "W terminie", "Ocena"]]
     for nazwa, w in warianty.items():
         o = wyniki_oceny.get(nazwa)
-        wiersze.append([nazwa, f"{w['co2_kg']:.1f}", f"{w['koszt_pln']:.0f}", f"{w['czas_dni']:.1f}",
+        wiersze.append([nazwa, liczba_pl(w['co2_kg'], 1), liczba_pl(w['koszt_pln']), liczba_pl(w['czas_dni'], 1),
                         "tak" if w.get("dostepny", True) else "NIE (" + _BRAK.get(nazwa, "brak bocznicy") + ")", "tak" if w["na_czas"] else "NIE",
-                        "-" if o is None else f"{o:.2f}"])
+                        "-" if o is None else liczba_pl(o, 2)])
     el += [tab(wiersze, [32 * mm, 24 * mm, 22 * mm, 18 * mm, 42 * mm, 20 * mm, 20 * mm]),
            Spacer(1, 4),
            Paragraph(f"Wagi kryteriów: CO₂ {wagi['co2']}, koszt {wagi['koszt']}, czas {wagi['czas']}. "
@@ -143,8 +156,8 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
     if walidacja:
         el.append(Paragraph("Walidacja względem kalkulatora referencyjnego", h))
         el.append(tab([["Wariant", "Wynik referencyjny [kg CO₂e]", "Odchylenie"]] +
-                      [[k, f"{r:.1f}", f"{d:+.1f}%"] for k, (r, d) in walidacja.items()], [40 * mm, 60 * mm, 40 * mm], 9))
-    el += _tabela_zrodel(df_parametry, h, m, tab)
+                      [[k, liczba_pl(r, 1), f"{liczba_pl(d, 1, True)}%"] for k, (r, d) in walidacja.items()], [40 * mm, 60 * mm, 40 * mm], 9))
+    el += _tabela_zrodel(df_parametry, h, m, tab, wszystkich)
     buf = io.BytesIO()
     SimpleDocTemplate(buf, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm,
                       topMargin=15 * mm, bottomMargin=15 * mm).build(el)
@@ -153,21 +166,23 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
 
 def _suma_wiersz(nazwa, baza, scen, format_):
     roznica = scen - baza
-    proc = f"{roznica / baza * 100:+.1f}%" if baza else "-"
+    proc = f"{liczba_pl(roznica / baza * 100, 1, True)}%" if baza else "-"
     return [nazwa, format_(baza), format_(scen), format_(roznica, True), proc]
 
 
-def raport_zbiorczy_pdf(sc, zmieniono, cel, min_km, trasy, trakcja, wagi, df_parametry, parametry=None, klient="", wyniki=None):
+def raport_zbiorczy_pdf(sc, zmieniono, cel, min_km, trasy, trakcja, wagi, df_parametry, parametry=None, klient="", wyniki=None, pelne_zrodla=False):
     """Raport zbiorczy scenariusza „co by było, gdybyśmy zmienili środek transportu”.
     sc, zmieniono: wynik model.scenariusz; wyniki: tabela z model.przetworz_csv (dla ostrzeżeń o krótkich trasach)."""
     n, h, t, m, tab = _narzedzia()
+    zlecenia = wyniki.to_dict("records") if wyniki is not None else None
+    df_parametry, wszystkich = _wybierz_parametry(df_parametry, zlecenia, parametry, trakcja, pelne_zrodla)
     par = lambda tekst, st=m: Paragraph(escape(str(tekst)), st)  # noqa: E731  teksty od użytkownika zawsze eskejpowane
     el = [Paragraph("Raport zbiorczy: scenariusz zmiany środka transportu", t),
           Paragraph(f"Data: {date.today():%d.%m.%Y}" + (f" &nbsp;|&nbsp; Klient: {escape(klient)}" if klient else ""), n),
           *_zastrzezenie(df_parametry, n),
           Paragraph("Założenia scenariusza", h),
           tab([["Zmiana środka transportu na", cel],
-               ["Tylko trasy od", f"{min_km:.0f} km"],
+               ["Tylko trasy od", f"{liczba_pl(min_km)} km"],
                ["Tylko wybrane trasy", ", ".join(trasy) if trasy else "wszystkie"],
                ["Trakcja kolejowa", trakcja],
                ["Wagi kryteriów", f"CO₂ {wagi['co2']}, koszt {wagi['koszt']}, czas {wagi['czas']}"]],
@@ -176,7 +191,7 @@ def raport_zbiorczy_pdf(sc, zmieniono, cel, min_km, trasy, trakcja, wagi, df_par
                     "dostępności wariantu (np. bocznica dla kolei).", n),
           Paragraph("Podsumowanie", h)]
     s = sc[["co2_baza", "co2_scen", "koszt_baza", "koszt_scen", "czas_baza", "czas_scen"]].sum()
-    fmt = lambda f: (lambda v, znak=False: (f"{v:+,.{f}f}" if znak else f"{v:,.{f}f}").replace(",", " "))  # noqa: E731
+    fmt = lambda f: (lambda v, znak=False: liczba_pl(v, f, znak))  # noqa: E731
     el.append(tab([["Wskaźnik", "Stan obecny", "Scenariusz", "Różnica", "Różnica %"],
                    _suma_wiersz("CO₂ [kg CO₂e]", s.co2_baza, s.co2_scen, fmt(0)),
                    _suma_wiersz("Koszt [PLN]", s.koszt_baza, s.koszt_scen, fmt(0)),
@@ -186,9 +201,9 @@ def raport_zbiorczy_pdf(sc, zmieniono, cel, min_km, trasy, trakcja, wagi, df_par
     wiersze = [["ID", "Trasa", "Obecnie", "Scenariusz", "CO₂ [kg]", "Koszt [PLN]", "Czas [dni]"]]
     for _, r in sc.iterrows():
         zmiana = r["baza"] != r["scenariusz"]
+        para = lambda pole, f=0: par(f"{liczba_pl(r[pole + '_baza'], f)} → {liczba_pl(r[pole + '_scen'], f)}")  # noqa: E731, B023
         wiersze.append([par(r["id"]), par(r["trasa"]), par(r["baza"]), par(r["scenariusz"] + ("" if zmiana else " (bez zmian)")),
-                        par(f"{r['co2_baza']:.0f} → {r['co2_scen']:.0f}"), par(f"{r['koszt_baza']:.0f} → {r['koszt_scen']:.0f}"),
-                        par(f"{r['czas_baza']:.1f} → {r['czas_scen']:.1f}")])
+                        para("co2"), para("koszt"), para("czas", 1)])
     el.append(tab(wiersze, [18 * mm, 36 * mm, 24 * mm, 28 * mm, 26 * mm, 26 * mm, 20 * mm], 7))
     if wyniki is not None and "ostrzezenie" in wyniki.columns:
         uwagi = wyniki[wyniki["ostrzezenie"].astype(str).str.len() > 0]
@@ -196,7 +211,7 @@ def raport_zbiorczy_pdf(sc, zmieniono, cel, min_km, trasy, trakcja, wagi, df_par
             el += _dluga_tabela("Ostrzeżenia", h)
             el.append(tab([["ID", "Trasa", "Uwaga"]] + [[par(r["id"]), par(f"{r['skad']} - {r['dokad']}"), par(r["ostrzezenie"])]
                                                        for _, r in uwagi.iterrows()], [18 * mm, 40 * mm, 120 * mm], 7))
-    el += _tabela_zrodel(df_parametry, h, m, tab)
+    el += _tabela_zrodel(df_parametry, h, m, tab, wszystkich)
     buf = io.BytesIO()
     SimpleDocTemplate(buf, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm,
                       topMargin=15 * mm, bottomMargin=15 * mm).build(el)

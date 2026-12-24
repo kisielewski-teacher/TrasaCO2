@@ -82,14 +82,14 @@ def test_raport_zbiorczy_podaje_poprawna_roznice_procentowa():
     pdf, sc, _ = _zbiorczy(cel="Kolejowy", min_km=0.0)
     ba, sk = sc["co2_baza"].sum(), sc["co2_scen"].sum()
     proc = (sk - ba) / ba * 100
-    assert f"{proc:+.1f}%" in tekst(pdf)
+    assert f"{M.liczba_pl(proc, 1, True)}%" in tekst(pdf)
     assert proc < 0  # kolej emituje mniej niż droga
 
 
 def test_raport_zbiorczy_bez_zmian_nie_dzieli_przez_zero_i_mowi_o_tym():
     pdf, _, ile = _zbiorczy(min_km=99999.0)
     assert ile == 0 and "Zmieniono 0 z 3" in tekst(pdf)
-    assert "+0.0%" in tekst(pdf) or "0.0%" in tekst(pdf)
+    assert "+0,0%" in tekst(pdf)
 
 
 def test_raport_zbiorczy_wiele_zlecen_i_znaki_specjalne():

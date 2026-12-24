@@ -44,7 +44,7 @@ def test_brak_oceny_jest_napisem_a_nie_none():
     ocena = at.dataframe[0].value["Ocena (niżej = lepiej)"]
     assert ocena["Kolejowy"] == "niedostępny lub poza terminem"
     assert not ocena.isna().any()
-    assert float(ocena["Drogowy"]) >= 0
+    assert float(ocena["Drogowy"].replace(",", ".")) >= 0
 
 
 def _tabela(at):

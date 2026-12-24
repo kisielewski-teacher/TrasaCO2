@@ -624,6 +624,34 @@ def odpowiedniki(co2_kg, sciezka=None):
                  zrodlo=r.zrodlo, status=r.status) for r in df.itertuples()]
 
 
+def liczba_pl(x, miejsca=0, znak=False):
+    """Liczba dla człowieka: przecinek dziesiętny i niełamliwa spacja między tysiącami (znak=True dopisuje też „+”)."""
+    return f"{x:{'+' if znak else ''},.{miejsca}f}".replace(",", "\u00a0").replace(".", ",")
+
+
+class _Slad(dict):
+    """Słownik parametrów, który zapamiętuje, po które klucze sięgnął model."""
+
+    def __init__(self, P):
+        super().__init__(P)
+        self.uzyte = set()
+
+    def __getitem__(self, klucz):
+        self.uzyte.add(klucz)
+        return super().__getitem__(klucz)
+
+    def get(self, klucz, domyslna=None):
+        return self[klucz] if klucz in self else domyslna
+
+
+def uzyte_parametry(zlecenia, P, trakcja="elektryczna"):
+    """Klucze parametrów, z których policzono warianty podanych zleceń (słowniki jak dla oblicz_warianty; None i NaN = brak pola)."""
+    slad = _Slad(P)
+    for z in zlecenia:
+        oblicz_warianty({k: v for k, v in z.items() if not (v is None or (isinstance(v, float) and math.isnan(v)))}, slad, trakcja)
+    return slad.uzyte
+
+
 def format_ilosci(x):
     """Czytelny zapis liczby odpowiedników: >=100 bez miejsc po przecinku, >=10 jedno, mniej dwa; separator polski."""
     t = f"{x:,.0f}" if x >= 100 else f"{x:.1f}" if x >= 10 else f"{x:.2f}"

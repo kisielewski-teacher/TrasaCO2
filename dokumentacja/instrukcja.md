@@ -61,7 +61,7 @@ Do walidacji wpisz wynik tego samego zlecenia z innego kalkulatora (np. EcoTrans
 
 ## Raport PDF
 
-Raport zawiera dane zlecenia, porównanie wariantów, rekomendację, walidację (jeśli wpisano) oraz tabelę źródeł. Na początku jest zastrzeżenie, że to estymacja, oraz ostrzeżenie o wartościach przykładowych. Raport nie jest certyfikatem emisji.
+Raport zawiera dane zlecenia, porównanie wariantów, rekomendację, walidację (jeśli wpisano) oraz tabelę źródeł. Domyślnie tabela zawiera tylko parametry użyte w obliczeniu (kilka stron); pole „Pełna tabela źródeł” dołącza wszystkie. Na początku jest zastrzeżenie, że to estymacja, oraz ostrzeżenie o wartościach przykładowych. Raport nie jest certyfikatem emisji.
 
 ## Szkic raportu ESG
 
