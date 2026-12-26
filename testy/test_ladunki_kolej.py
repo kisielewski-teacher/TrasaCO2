@@ -105,9 +105,9 @@ def test_wybor_ladunku_w_aplikacji_zmienia_wynik_kolei():
     assert list(ladunek.options) == M.LADUNKI_KOLEJ
     next(c for c in at.checkbox if "Nadawca" in c.label).check()
     next(c for c in at.checkbox if "Odbiorca" in c.label).check().run()
-    przed = at.dataframe[0].value.loc["Kolejowy", "CO₂ [kg]"]
+    przed = at.dataframe[0].value.loc["Kolejowy", "CO₂e [kg]"]
     next(s for s in at.selectbox if s.label == "Ładunek na kolei").set_value("Samochody").run()
     assert not at.exception
-    po = at.dataframe[0].value.loc["Kolejowy", "CO₂ [kg]"]
+    po = at.dataframe[0].value.loc["Kolejowy", "CO₂e [kg]"]
     klucz = lambda l: P[M.klucz_kolej(l, M.TRAKCJA_DOMYSLNA)]  # noqa: E731
     assert po == pytest.approx(przed * klucz("Samochody") / klucz(M.LADUNEK_SREDNI), rel=1e-6)

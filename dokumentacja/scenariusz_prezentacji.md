@@ -19,9 +19,9 @@ Zostaw 1–2 minuty zapasu: dotrzymanie czasu jest oceniane.
 ## Pokaz na żywo (4 minuty)
 
 1. Zakładka „Pojedyncze zlecenie”, przycisk „Pokaż przykład”: Gdańsk – Wrocław, 24 t.
-2. Najpierw karty „Transport samochodowy”: CO₂, koszt i czas. Można zmienić paliwo i pokazać, że emisja się zmienia.
+2. Najpierw karty „Transport samochodowy”: CO₂e, koszt i czas. Można zmienić paliwo i pokazać, że emisja się zmienia.
 3. Tabela: które warianty są dostępne i dlaczego niektóre nie (bocznica, lotnisko, port).
-4. Rekomendacja: kolej, czyli dużo mniej emisji niż droga. Suwak „Czas” na 10: rekomendacja zmienia się na transport drogowy, a trzecia karta pokazuje, ile CO₂ więcej kosztuje ten wybór.
+4. Rekomendacja: kolej, czyli dużo mniej emisji niż droga. Suwak „Czas” na 10: rekomendacja zmienia się na transport drogowy, a trzecia karta pokazuje, ile CO₂e więcej kosztuje ten wybór.
 5. Rozwinąć próg opłacalności kolei i „Co to znaczy w praktyce?” (drzewa, kilometry autem).
 6. W opcjach zaawansowanych zaznaczyć lotnisko i pokazać, jak lot wygląda na wykresie.
 7. Pobrać raport PDF (skrócony, kilka stron). Opcjonalnie: zakładka CSV i szkic ESG.
@@ -30,7 +30,7 @@ Zostaw 1–2 minuty zapasu: dotrzymanie czasu jest oceniane.
 
 Przykład z domyślnymi ustawieniami (kolej elektryczna, polski miks energii, CO₂e). Jeśli zmienicie wartości w formularzu, liczby będą inne.
 
-| Wariant | CO₂ [kg CO₂e] | Koszt [PLN] | Czas [dni] |
+| Wariant | CO₂e [kg] | Koszt [PLN] | Czas [dni] |
 | --- | --- | --- | --- |
 | Drogowy | 1 637 | 3 649 | 0,4 |
 | Kolejowy | 275 | 2 124 | 2,0 |
@@ -54,7 +54,7 @@ Plan B przy braku internetu: przykład działa bez sieci; przycisk „Oblicz odl
 - **Czy HVO naprawdę daje taki spadek?** To szacunek z danych brytyjskich (Defra 2026), a wynik mocno zależy od surowca.
 - **Co jest przykładowe?** Koszty, prędkości i czasy obsługi (status PRZYKŁAD). Planujemy zastąpić je stawkami przewoźników.
 - **Czy porównaliście z innym kalkulatorem?** [Uzupełnić po porównaniu z EcoTransIT; jeśli nie wykonano, powiedzieć wprost, że to następny krok i że narzędzie do tego jest w aplikacji.]
-- **Dlaczego kolej bywa lepsza, a lot gorszy?** Lot emituje wielokrotnie więcej CO₂ na tonokilometr (wartości GLEC); kolej elektryczna ma najniższy współczynnik nawet z polskim miksem energii, choć jest on wyższy niż średnia UE.
+- **Dlaczego kolej bywa lepsza, a lot gorszy?** Lot emituje wielokrotnie więcej CO₂e na tonokilometr (wartości GLEC); kolej elektryczna ma najniższy współczynnik nawet z polskim miksem energii, choć jest on wyższy niż średnia UE.
 - **Kto korzysta?** Spedytorzy, planiści transportu, firmy raportujące emisje zakresu 3, uczniowie jako narzędzie edukacyjne.
 - **Co dalej?** Własne stawki przewoźników, lista lotnisk i portów, więcej szlaków morskich.
 - **Co w projekcie zrobił każdy z was?** [Każdy przygotowuje własną odpowiedź.]

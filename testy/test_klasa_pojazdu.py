@@ -86,4 +86,4 @@ def test_selektor_w_aplikacji():
     sb.set_value("Sztywna 3,5–7,5 t").run()
     assert not at.exception
     tab = at.dataframe[0].value
-    assert tab.loc["Drogowy", "CO₂ [kg]"] == pytest.approx(20 * 700 * 0.335)
+    assert tab.loc["Drogowy", "CO₂e [kg]"] == pytest.approx(20 * 700 * 0.335)

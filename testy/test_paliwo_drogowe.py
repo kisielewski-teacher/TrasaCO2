@@ -80,7 +80,7 @@ def test_selektor_w_aplikacji_i_raport():
     assert sb.value == "Diesel"
     sb.set_value("Elektryczny").run()
     assert not at.exception
-    assert at.dataframe[0].value.loc["Drogowy", "CO₂ [kg]"] == pytest.approx(20 * 700 * 0.16 * SIEC)
+    assert at.dataframe[0].value.loc["Drogowy", "CO₂e [kg]"] == pytest.approx(20 * 700 * 0.16 * SIEC)
 
 
 @pytest.mark.parametrize("paliwo,ratio,kara", [("CNG", "wsp_paliwo_cng", True), ("LNG", "wsp_paliwo_lng", True), ("HVO", "wsp_paliwo_hvo", False)])

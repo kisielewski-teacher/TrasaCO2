@@ -8,7 +8,7 @@
 
 ## Ważenie kryteriów
 
-Formularz zaczyna się od transportu samochodowego: po jego danych od razu widać CO₂, koszt i czas. Niżej są inne sposoby transportu (tam wybierasz trakcję kolejową; domyślnie „elektryczna (Polska, CO₂e)”, czyli polski miks energii, a „elektryczna” to średnia UE). W części „Porównanie wariantów” ustaw suwakami wagi CO₂, kosztu i czasu (0–10). Wagi wpływają na rekomendację, ale nie na same wyniki. Przynajmniej jedna waga musi być większa od zera.
+Formularz zaczyna się od transportu samochodowego: po jego danych od razu widać CO₂e, koszt i czas. Niżej są inne sposoby transportu (tam wybierasz trakcję kolejową; domyślnie „elektryczna (Polska, CO₂e)”, czyli polski miks energii, a „elektryczna” to średnia UE). W części „Porównanie wariantów” ustaw suwakami wagi CO₂e, kosztu i czasu (0–10). Wagi wpływają na rekomendację, ale nie na same wyniki. Przynajmniej jedna waga musi być większa od zera.
 
 ## Pojedyncze zlecenie
 
@@ -16,7 +16,7 @@ Formularz zaczyna się od transportu samochodowego: po jego danych od razu wida�
 2. Sprawdź i w razie potrzeby popraw odległości. Kolej jest liczona po torach między głównymi stacjami obu miejscowości (bez dojazdu do terminala), więc to szacunek. Jeśli trasy kolejowej nie da się wyznaczyć albo wynik jest nieprawdopodobny, aplikacja pokaże ostrzeżenie, a pole kolejowe zostanie puste (0 = taka sama jak drogowa) i wpiszesz je ręcznie.
 3. Podaj masę, objętość, termin (0 = brak) i klasę pojazdu drogowego. Przy małych przesyłkach wybierz „Automatycznie z masy”: aplikacja dobierze mniejszy pojazd, który ma wyższą emisję na tonokilometr niż duży zestaw.
 4. Zaznacz, czy nadawca i odbiorca mają bocznicę kolejową. Bez bocznicy kolej jest dostępna tylko w wariancie intermodalnym. Wybierz też rodzaj ładunku na kolei (średni, kontener lub konkretny towar) i zaznacz „Transport w kontrolowanej temperaturze”, jeśli przesyłka jedzie w chłodni.
-5. Odczytaj tabelę wariantów, karty z rekomendacją i wykres CO₂.
+5. Odczytaj tabelę wariantów, karty z rekomendacją i wykres CO₂e.
 6. Wpisz nazwę klienta i pobierz raport PDF.
 
 ## Import CSV i scenariusz
@@ -39,7 +39,7 @@ Kolumny opcjonalne:
 - `paliwo_drogowe`: Diesel, Elektryczny, CNG, LNG lub HVO (puste = Diesel),
 - `prad_ladowania`: tylko dla elektrycznego, „Polska, CO₂e (rozporządzenie)” (domyślnie) albo „Polska, tylko spalanie (KOBiZE)”,
 - `ladunek_kolej`: „Średni (drobnicowy)”, „Kontener” albo nazwa towaru z listy w formularzu, np. „Samochody” lub „Zboża” (puste = średni).
-- `chlodnia`: tak lub nie, transport w kontrolowanej temperaturze (+12% CO₂ drogi i kolei; puste = nie).
+- `chlodnia`: tak lub nie, transport w kontrolowanej temperaturze (+12% CO₂e drogi i kolei; puste = nie).
 
 Zasady pliku:
 

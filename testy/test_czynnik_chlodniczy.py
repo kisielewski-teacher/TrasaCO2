@@ -70,6 +70,6 @@ def test_pole_w_aplikacji():
     pole = next(s for s in at.selectbox if s.label.startswith("Czynnik chłodniczy"))
     assert pole.disabled
     next(c for c in at.checkbox if c.label.startswith("Transport w kontrolowanej")).check().run()
-    przed = at.dataframe[0].value.loc["Drogowy", "CO₂ [kg]"]
+    przed = at.dataframe[0].value.loc["Drogowy", "CO₂e [kg]"]
     next(s for s in at.selectbox if s.label.startswith("Czynnik chłodniczy")).set_value("R-404A").run()
-    assert not at.exception and at.dataframe[0].value.loc["Drogowy", "CO₂ [kg]"] > przed
+    assert not at.exception and at.dataframe[0].value.loc["Drogowy", "CO₂e [kg]"] > przed

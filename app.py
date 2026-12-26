@@ -12,7 +12,7 @@ from trasaco2 import routing
 from trasaco2 import styl
 from trasaco2.report import markdown_do_docx, markdown_do_pdf, raport_pdf, raport_zbiorczy_pdf, szablon_esg_md
 
-st.set_page_config(page_title="Kalkulator CO₂ transportu", layout="wide")
+st.set_page_config(page_title="Kalkulator śladu węglowego transportu", layout="wide")
 # Polskie napisy w polu wgrywania pliku (Streamlit nie ma lokalizacji tych tekstów).
 st.markdown("""<style>
 [data-testid="stFileUploaderDropzoneInstructions"] > div > span:nth-child(1) { font-size: 0 !important; }
@@ -156,7 +156,7 @@ with t1:
     obj = c[0].number_input("Objętość [m³]", 0.0, 100000.0, key="obj")
     termin = c[1].number_input("Termin [dni] (0 = brak)", 0.0, 365.0, key="termin")
     paliwo = c[2].selectbox("Paliwo pojazdu drogowego", M.PALIWA, key="paliwo",
-                            help="CNG, LNG i HVO: emisje diesla razy stosunek WTW paliw z Defra 2026 (gaz z karą sprawności silnika 10%; HVO bez biogenicznego CO₂). Elektryczny: zużycie energii z GLEC Table 11 razy polski wskaźnik sieci (wybór pojawi się pod spodem). Koszt i czas bez zmian.")
+                            help="CNG, LNG i HVO: emisje diesla razy stosunek WTW paliw z Defra 2026 (gaz z karą sprawności silnika 10%; HVO bez biogenicznego CO₂e). Elektryczny: zużycie energii z GLEC Table 11 razy polski wskaźnik sieci (wybór pojawi się pod spodem). Koszt i czas bez zmian.")
     prad = M.PRAD_DOMYSLNY
     if paliwo == "Elektryczny":
         prad = c[2].selectbox("Prąd do ładowania", list(M.PRADY), key="prad",
@@ -167,13 +167,13 @@ with t1:
                                    "i 11 h odpoczynku po 9 h jazdy. Załoga dwuosobowa jedzie na zmianę (uproszczenie).")
     euro = c[1].selectbox("Norma Euro pojazdu", list(M.EURO), key="euro",
                           help="Wpływa tylko na opłatę e-TOLL (stawki 2026 dla pojazdów powyżej 3,5 t, zależne od klasy masy, normy Euro i kategorii drogi). "
-                               "Emisje CO₂ z GLEC nie zależą od normy Euro. Udziały dróg płatnych to parametry udzial_drog_as i udzial_drog_gpg (PRZYKŁAD).")
+                               "Emisje CO₂e z GLEC nie zależą od normy Euro. Udziały dróg płatnych to parametry udzial_drog_as i udzial_drog_gpg (PRZYKŁAD).")
     rok_etoll = c[2].selectbox("Rok stawek e-TOLL", M.ETOLL_LATA, key="rok_etoll",
                                help="Stawki opłaty elektronicznej z obwieszczeń Ministra Infrastruktury: 2026 (M.P. 2025 poz. 1244) i 2027 (M.P. 2026 poz. 1185).")
     c = st.columns(3)
     powrot = c[0].selectbox("Powrót pojazdu", M.POWROTY, key="powrot",
                             help="Domyślnie puste przebiegi są w stawce przewoźnika. „Pusty powrót doliczony” dolicza kilometry powrotu bez ładunku "
-                                 "(parametr koszt_pusty_km, PRZYKŁAD, oraz opłata e-TOLL) na każdym odcinku drogowym. Emisje CO₂ bez zmian: współczynniki GLEC zawierają średni udział pustych przebiegów.")
+                                 "(parametr koszt_pusty_km, PRZYKŁAD, oraz opłata e-TOLL) na każdym odcinku drogowym. Emisje CO₂e bez zmian: współczynniki GLEC zawierają średni udział pustych przebiegów.")
     wynik_samochodu = st.container()  # wypełniany po obliczeniach (zależy też od chłodni z opcji zaawansowanych)
 
     st.subheader("Inne sposoby transportu")
@@ -217,7 +217,7 @@ with t1:
                                     help="GLEC v3.1 Table 14 (kontenerowiec, średnia branży, na TEU-km) i Table 13 (masowce wg nośności, na tkm). "
                                          "Kontenerowiec jest przeliczany na tonokilometry wg masy ładunku na TEU (parametr t_na_teu, PRZYKŁAD).")
         chlodnia = st.checkbox("Transport w kontrolowanej temperaturze (chłodnia)", key="chlodnia",
-                               help="GLEC v3.1 zaleca podwyżkę 12% do współczynników CO₂ drogi (pojazdy powyżej 3,5 t) i kolei. Nie obejmuje emisji czynnika chłodniczego, "
+                               help="GLEC v3.1 zaleca podwyżkę 12% do współczynników CO₂e drogi (pojazdy powyżej 3,5 t) i kolei. Nie obejmuje emisji czynnika chłodniczego, "
                                     "a koszt i czas pozostają bez zmian.")
         czynnik = st.selectbox("Czynnik chłodniczy agregatu (tylko dla chłodni)", list(M.CZYNNIKI), disabled=not chlodnia,
                                help="Doliczenie rocznego wycieku czynnika z agregatu naczepy (GLEC v3.1 Module 3: 5,5 kg i 32,5% rocznie) rozłożonego na godziny jazdy "
@@ -234,18 +234,20 @@ with t1:
     with st.container(border=True):
         st.markdown("**Ważenie kryteriów**")
         c = st.columns(3)
-        wagi = {"co2": c[0].slider("CO₂", 0, 10, 5), "koszt": c[1].slider("Koszt", 0, 10, 3), "czas": c[2].slider("Czas", 0, 10, 2)}
+        wagi = {"co2": c[0].slider("CO₂e", 0, 10, 5), "koszt": c[1].slider("Koszt", 0, 10, 3), "czas": c[2].slider("Czas", 0, 10, 2)}
         if sum(wagi.values()) == 0:
             st.error("Ustaw choć jedną wagę powyżej 0")
             st.stop()
     oc = M.ranking(w, wagi)
-    tab = pd.DataFrame(w).T.rename(columns={"co2_kg": "CO₂ [kg]", "koszt_pln": "Koszt [PLN]",
+    tab = pd.DataFrame(w).T.rename(columns={"co2_kg": "CO₂e [kg]", "koszt_pln": "Koszt [PLN]",
                                             "czas_dni": "Czas [dni]", "na_czas": "W terminie",
                                             "dostepny": "Dostępny"})
-    tab = tab.astype({"CO₂ [kg]": float, "Koszt [PLN]": float, "Czas [dni]": float, "W terminie": bool, "Dostępny": bool})
+    tab = tab.astype({"CO₂e [kg]": float, "Koszt [PLN]": float, "Czas [dni]": float, "W terminie": bool, "Dostępny": bool})
     # Ocena jako gotowy tekst: puste komórki tabeli Streamlit wyświetla jako „None”, a nie jako napis zastępczy.
     tab["Ocena (niżej = lepiej)"] = [M.liczba_pl(oc[n], 2) if oc[n] is not None else "niedostępny lub poza terminem" for n in tab.index]
-    st.dataframe(po_polsku(tab, {"CO₂ [kg]": 0, "Koszt [PLN]": 0, "Czas [dni]": 1}), width="stretch")
+    st.dataframe(po_polsku(tab, {"CO₂e [kg]": 0, "Koszt [PLN]": 0, "Czas [dni]": 1}), width="stretch")
+    if uwaga := M.uwaga_o_wskazniku([zl], trakcja):
+        st.caption(uwaga)
     if not (lotnisko and droga_wodna and port_morski):
         st.caption("Warianty lotniczy, wodny śródlądowy i morski są dostępne po zaznaczeniu pól „Lotnisko cargo”, „Droga wodna” i „Port morski”. Ich koszt i czas to wartości przykładowe (PRZYKŁAD).")
     with st.expander("Próg opłacalności kolei dla tego zlecenia (od ilu km kolej wygrywa z drogą)"):
@@ -254,7 +256,7 @@ with t1:
             if v is None:
                 return f"na żadnej (do {M.liczba_pl(M.MAKS_KM_PROGU)} km)"
             return "na każdej trasie" if v == 0 else f"od ok. {M.liczba_pl(v)} km"
-        st.markdown("| Wariant | Tańszy niż drogowy | Mniej CO₂ niż drogowy | Szybszy niż drogowy |\n|---|---|---|---|\n" +
+        st.markdown("| Wariant | Tańszy niż drogowy | Mniej CO₂e niż drogowy | Szybszy niż drogowy |\n|---|---|---|---|\n" +
                     "\n".join(f"| {n} | {_km(v['koszt'])} | {_km(v['co2'])} | {_km(v['czas'])} |" for n, v in pr.items()))
         st.caption("Liczone z modelu dla tego zlecenia (masa, klasa pojazdu, ładunek, dowozy, stawki z sekcji „Własne stawki”), przy tej samej proporcji "
                    "kilometrów kolejowych do drogowych. Wynik zależy od parametrów PRZYKŁAD, więc to wskazówka, nie gwarancja. "
@@ -277,10 +279,10 @@ with t1:
             st.caption("Przeliczenia orientacyjne, służą zobrazowaniu skali. Współczynniki i ich status (część brytyjska, drzewa do weryfikacji): zakładka „Pomoc”, metodyka.")
     else:
         st.warning("Żaden wariant nie mieści się w terminie")
-    wykres = tab[tab["Dostępny"]][["CO₂ [kg]"]].rename(columns={"CO₂ [kg]": "CO₂ (kg)"}).rename_axis("Wariant").reset_index()  # nawiasy [] w nazwie pola Vega czyta jak ścieżkę
-    wykres["opis"] = [M.liczba_pl(v) for v in wykres["CO₂ (kg)"]]
+    wykres = tab[tab["Dostępny"]][["CO₂e [kg]"]].rename(columns={"CO₂e [kg]": "CO₂e (kg)"}).rename_axis("Wariant").reset_index()  # nawiasy [] w nazwie pola Vega czyta jak ścieżkę
+    wykres["opis"] = [M.liczba_pl(v) for v in wykres["CO₂e (kg)"]]
     baza = alt.Chart(wykres).encode(x=alt.X("Wariant:N", sort=[n for n in M.WARIANTY if tab.loc[n, "Dostępny"]], axis=alt.Axis(labelAngle=0, labelLimit=140, title=None)),
-                                    y=alt.Y("CO₂ (kg):Q", axis=alt.Axis(title="CO₂ [kg]", labelExpr="replace(format(datum.value, ',.0f'), /,/g, '\\u00a0')")))
+                                    y=alt.Y("CO₂e (kg):Q", axis=alt.Axis(title="CO₂e [kg]", labelExpr="replace(format(datum.value, ',.0f'), /,/g, '\\u00a0')")))
     # Rekomendacja ma osobny kolor (kontrast co najmniej 3:1 w obu trybach) i podpis, żeby nie polegać na samym kolorze.
     kolor = alt.condition(alt.FieldEqualPredicate(field="Wariant", equal=best or ""), alt.value("#b45309"), alt.value("#14b8a6"))
     st.altair_chart(baza.mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6).encode(color=kolor)
@@ -301,7 +303,7 @@ with t2:
              "klasa_pojazdu (" + ", ".join(M.KLASY_DOSTEPNE) + "; puste = " + M.KLASA_DOMYSLNA + "), "
              "dowoz_nadawca_km i dowoz_odbiorca_km (dowóz do terminala w km; puste = domyślny " + f"{P['dowoz_km']:g}" + " km, 0 = terminal na miejscu), powrot_pojazdu (" + ", ".join(M.POWROTY) + "; puste = " + M.POWROT_WLICZONY + "), norma_euro (" + ", ".join(M.EURO) + "; puste = " + M.EURO_DOMYSLNE + "), rok_etoll (" + ", ".join(map(str, M.ETOLL_LATA)) + "; puste = " + str(M.ETOLL_ROK_DOMYSLNY) + "), kierowcy (" + ", ".join(map(str, M.KIEROWCY)) + "; puste = 1), paliwo_drogowe (" + ", ".join(M.PALIWA) + "; puste = " + M.PALIWO_DOMYSLNE + "), prad_ladowania (tylko dla elektrycznego: " + "; ".join(M.PRADY) + "; puste = " + M.PRAD_DOMYSLNY + "), "
              "ladunek_kolej (" + ", ".join(M.LADUNKI_KOLEJ) + "; puste = " + M.LADUNEK_SREDNI + "), "
-             "chlodnia (tak/nie: transport w kontrolowanej temperaturze, +12% CO₂ drogi i kolei).")
+             "chlodnia (tak/nie: transport w kontrolowanej temperaturze, +12% CO₂e drogi i kolei).")
     st.download_button("Pobierz przykładowy plik CSV", (Path(__file__).parent / "przyklad_zlecen.csv").read_bytes(),
                        file_name="przyklad_zlecen.csv", mime="text/csv")
     plik = st.file_uploader("Lista zleceń (CSV)", type="csv")
@@ -319,9 +321,11 @@ with t2:
         trasy = c[2].multiselect("Tylko wybrane trasy (puste = wszystkie)", sorted(set(wyn["skad"] + " - " + wyn["dokad"])),
                               placeholder="Wybierz trasy")
         sc, ile = M.scenariusz(wyn, cel, min_km, trasy)
+        if uwaga := M.uwaga_o_wskazniku(wyn.to_dict("records"), trakcja):
+            st.caption(uwaga)
         s = sc[["co2_baza", "co2_scen", "koszt_baza", "koszt_scen", "czas_baza", "czas_scen"]].sum()
         m = st.columns(3)
-        for kol, etykieta, f, co in ((m[0], "CO₂ [kg]", 0, "co2"), (m[1], "Koszt [PLN]", 0, "koszt"), (m[2], "Łączny czas [dni]", 1, "czas")):
+        for kol, etykieta, f, co in ((m[0], "CO₂e [kg]", 0, "co2"), (m[1], "Koszt [PLN]", 0, "koszt"), (m[2], "Łączny czas [dni]", 1, "czas")):
             kol.metric(etykieta, M.liczba_pl(s[f"{co}_scen"], f), M.liczba_pl(s[f"{co}_scen"] - s[f"{co}_baza"], f, True), delta_color="inverse")
         st.caption(f"Zmieniono {ile} z {len(sc)} zleceń; pozostałe nie spełniały filtrów lub terminu.")
         st.dataframe(po_polsku(sc, {"co2_baza": 0, "co2_scen": 0, "koszt_baza": 0, "koszt_scen": 0, "czas_baza": 1, "czas_scen": 1}), width="stretch")

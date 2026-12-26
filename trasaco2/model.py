@@ -253,14 +253,30 @@ def _wybor(zlecenie, pole, slownik, domyslny, opis):
     return v
 
 
-CZYNNIK_POMIN = "Pomiń (tylko +12% CO₂)"
+CZYNNIK_POMIN = "Pomiń (tylko +12% CO₂e)"
 CZYNNIKI = {CZYNNIK_POMIN: None, "R-404A": "gwp_r404a", "R-452A": "gwp_r452a", "R-449A": "gwp_r449a",
             "R-448A": "gwp_r448a", "R-134a": "gwp_r134a", "R-744 (CO₂)": "gwp_r744"}
 
 
 def czynnik_chlodniczy(zlecenie):
     """Czynnik chłodniczy agregatu (puste = pomiń). ValueError dla nieznanego."""
+    if str(zlecenie.get("czynnik_chlodniczy")).strip() == "Pomiń (tylko +12% CO\u2082)":   # dawna nazwa w plikach CSV
+        return CZYNNIK_POMIN
     return _wybor(zlecenie, "czynnik_chlodniczy", CZYNNIKI, CZYNNIK_POMIN, "czynnik chłodniczy")
+
+
+UWAGA_KOBIZE = "Wskaźnik KOBiZE obejmuje tylko CO₂ ze spalania, więc emisje z prądu to dolne oszacowanie CO₂e."
+
+
+def uwaga_o_wskazniku(zlecenia, trakcja):
+    """UWAGA_KOBIZE, gdy wynik któregokolwiek zlecenia korzysta z tego wskaźnika (kolej lub ciężarówka elektryczna), inaczej None."""
+    if trakcja == "elektryczna (Polska)":
+        return UWAGA_KOBIZE
+    for z in zlecenia:
+        z = {k: v for k, v in z.items() if not (v is None or (isinstance(v, float) and math.isnan(v)))}
+        if paliwo_drogowe(z) == "Elektryczny" and PRADY[prad_ladowania(z)] == "wsp_siec_pl":
+            return UWAGA_KOBIZE
+    return None
 
 
 def statek(zlecenie):
@@ -569,7 +585,7 @@ def ostrzezenia(zlecenie, P, trakcja=TRAKCJA_DOMYSLNA):
     if km >= prog:
         return []
     co2 = progi[najlepszy_wariant]["co2"]
-    emisje = f"niższe emisje CO₂ od ok. {co2:.0f} km" if co2 is not None else "emisje CO₂ nie są niższe na tych trasach"
+    emisje = f"niższe emisje CO₂e od ok. {co2:.0f} km" if co2 is not None else "emisje CO₂e nie są niższe na tych trasach"
     return [f"Trasa ({km:.0f} km) jest krótsza niż próg opłacalności kolei: najtańszy dostępny wariant kolejowy („{najlepszy_wariant}”) "
             f"jest droższy niż drogowy poniżej ok. {prog:.0f} km ({emisje}). Próg wynika z parametrów modelu (stawki PRZYKŁAD)."]
 

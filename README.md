@@ -1,6 +1,6 @@
 # Kalkulator śladu węglowego transportu (TrasaCO2)
 
-Aplikacja (Python, Streamlit), która porównuje środki transportu towarów pod względem emisji CO₂, kosztu i czasu. Projekt przygotowywany na konkurs „Razem do zawodu”.
+Aplikacja (Python, Streamlit), która porównuje środki transportu towarów pod względem emisji CO₂e, kosztu i czasu. Projekt przygotowywany na konkurs „Razem do zawodu”.
 
 ## Uruchomienie na nowym komputerze (Windows)
 
@@ -19,7 +19,7 @@ Plik buduje `python zbuduj_instalator.py` (wynik w `dist/`). Nowe wydanie powsta
 
 ## Co robi
 
-- Zlecenie (skąd, dokąd, masa, objętość, termin) -> siedem wariantów: drogowy, kolejowy, kolej z dowozem, intermodalny, lotniczy, wodny śródlądowy i morski. Dla każdego: CO₂, koszt, czas i ocena. Rekomendacja przy wagach ustawionych suwakami (ocena w skali logarytmicznej, odporna na skrajne warianty).
+- Zlecenie (skąd, dokąd, masa, objętość, termin) -> siedem wariantów: drogowy, kolejowy, kolej z dowozem, intermodalny, lotniczy, wodny śródlądowy i morski. Dla każdego: CO₂e, koszt, czas i ocena. Rekomendacja przy wagach ustawionych suwakami (ocena w skali logarytmicznej, odporna na skrajne warianty).
 - Odległości z map: droga (OSRM), tory (OpenRailRouting, między głównymi stacjami) i geokodowanie (Nominatim). Darmowe, bez klucza, dane OpenStreetMap.
 - Szczegóły modelu: 7 klas pojazdu, 10 rodzajów ładunku kolejowego, cztery trakcje (w tym dwa warianty polskiego miksu energii: KOBiZE i urzędowy wskaźnik CO₂e), chłodnia (+12% i wyciek czynnika chłodniczego), typy statków śródlądowych i morskich, rodzaje przewozu lotniczego.
 - Odpowiedniki emisji (drzewa, kilometry autem, litry benzyny, prąd) i raport PDF dla klienta ze źródłami i zastrzeżeniem.
@@ -29,7 +29,7 @@ Plik buduje `python zbuduj_instalator.py` (wynik w `dist/`). Nowe wydanie powsta
 
 ## Wiarygodność
 
-Współczynniki CO₂ dla drogi, kolei, lotu, żeglugi śródlądowej i morskiej oraz GWP czynników chłodniczych pochodzą z **GLEC Framework v3.1** (odczytane z oryginału, strony i tabele podane w `trasaco2/data/parametry.csv`). Polski miks energii to wskaźnik KOBiZE. Odpowiedniki emisji to UK Defra 2026.
+Współczynniki CO₂e dla drogi, kolei, lotu, żeglugi śródlądowej i morskiej oraz GWP czynników chłodniczych pochodzą z **GLEC Framework v3.1** (odczytane z oryginału, strony i tabele podane w `trasaco2/data/parametry.csv`). Polski miks energii to wskaźnik KOBiZE. Odpowiedniki emisji to UK Defra 2026.
 
 Każdy parametr ma źródło, rok, założenia i status:
 

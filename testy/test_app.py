@@ -103,7 +103,7 @@ def test_samochod_jest_na_pierwszym_miejscu_a_inne_srodki_pod_nim():
     assert len(zlecenie.radio) == 1 and len(zlecenie.slider) == 3  # trakcja i wagi nie stoją już nad formularzem
     karty = [m.value for m in zlecenie.markdown if 'class="karty"' in m.value]
     drogowy = _tabela(at).loc["Drogowy"]
-    assert len(karty) == 2 and "CO₂ samochodem" in karty[0]  # wynik samochodu przed rekomendacją
-    assert f"{drogowy['CO₂ [kg]']:,.0f} kg CO₂e" in karty[0]
+    assert len(karty) == 2 and "CO₂e samochodem" in karty[0]  # wynik samochodu przed rekomendacją
+    assert f"{drogowy['CO₂e [kg]']:,.0f} kg CO₂e" in karty[0]
     assert f"{drogowy['Koszt [PLN]']:,.0f} PLN" in karty[0]
     assert 'dnia</span>' in karty[0]  # po liczbie z przecinkiem: „0,5 dnia”, nie „0,5 dni”

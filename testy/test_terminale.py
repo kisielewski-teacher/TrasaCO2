@@ -129,4 +129,4 @@ def test_aplikacja_dowoz_wplywa_na_wynik_i_pola_sa(monkeypatch):
     assert not at.exception
     wiersz = at.dataframe[0].value.loc["Intermodalny"]
     oczek = M.oblicz_warianty(dict(km_drogowe=700, masa_t=20, objetosc_m3=40, termin_dni=3, dowoz_nadawca_km=10, dowoz_odbiorca_km=15), P, trakcja=M.TRAKCJA_DOMYSLNA)["Intermodalny"]["co2_kg"]
-    assert wiersz["CO₂ [kg]"] == pytest.approx(oczek, rel=1e-6)
+    assert wiersz["CO₂e [kg]"] == pytest.approx(oczek, rel=1e-6)

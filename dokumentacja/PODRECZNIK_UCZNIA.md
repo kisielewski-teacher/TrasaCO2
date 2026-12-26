@@ -40,7 +40,7 @@ Plik `TrasaCO2.bat` jest kopią programu z chwili jego zbudowania (`python zbudu
 ## 3. Pierwsze pięć minut
 
 1. Wejdź w zakładkę **Pojedyncze zlecenie** i kliknij **Pokaż przykład**. Formularz wypełni się zleceniem Gdańsk – Wrocław, 24 t, termin 5 dni, bocznice po obu stronach. Ten przykład działa bez internetu.
-2. Zobacz najpierw karty **Transport samochodowy** (CO₂, koszt, czas), potem tabelę **Porównanie wariantów**, kartę z rekomendacją i wykres CO₂.
+2. Zobacz najpierw karty **Transport samochodowy** (CO₂e, koszt, czas), potem tabelę **Porównanie wariantów**, kartę z rekomendacją i wykres CO₂e.
 3. Przesuń suwaki wag (np. dużo na czas) i zobacz, czy rekomendacja się zmieni.
 4. Rozwiń **Co to znaczy w praktyce?**: emisja przeliczona na drzewa i kilometry autem.
 5. Kliknij **Pobierz raport PDF**.
@@ -63,10 +63,10 @@ Formularz ma trzy części: **Transport samochodowy**, **Inne sposoby transportu
 | --- | --- |
 | Paliwo | diesel wg GLEC; CNG, LNG, HVO i napęd elektryczny to szacunki. HVO mocno zależy od surowca, a elektryczny od wskaźnika prądu (domyślnie ten sam co dla kolei) |
 | Kierowca | przerwy i odpoczynek wg rozp. (WE) 561/2006: 45 min po 4,5 h jazdy i 11 h odpoczynku po 9 h; załoga dwuosobowa to uproszczenie |
-| e-TOLL | stawki z obwieszczeń na 2026 i 2027 r.; zależą od masy i normy Euro. Wpływa na koszt, nie na CO₂ |
-| Pusty powrót | opcjonalnie dolicza koszt powrotu bez ładunku; CO₂ bez zmian, bo GLEC zawiera średni udział pustych przebiegów |
+| e-TOLL | stawki z obwieszczeń na 2026 i 2027 r.; zależą od masy i normy Euro. Wpływa na koszt, nie na CO₂e |
+| Pusty powrót | opcjonalnie dolicza koszt powrotu bez ładunku; CO₂e bez zmian, bo GLEC zawiera średni udział pustych przebiegów |
 
-Pod tabelą jest **próg opłacalności kolei**: od ilu kilometrów kolej wygrywa z drogą dla tego zlecenia (koszt, CO₂, czas). Na dole strony jest sekcja **Własne stawki i czasy z ofert przewoźników**, która zastępuje wartości przykładowe.
+Pod tabelą jest **próg opłacalności kolei**: od ilu kilometrów kolej wygrywa z drogą dla tego zlecenia (koszt, CO₂e, czas). Na dole strony jest sekcja **Własne stawki i czasy z ofert przewoźników**, która zastępuje wartości przykładowe.
 
 ### Dlaczego wariant jest „niedostępny”?
 
@@ -85,12 +85,12 @@ Wariant, który nie mieści się w terminie, jest wyłączony z oceny. Gdy żade
 
 | Co widzisz | Co to znaczy |
 | --- | --- |
-| Ocena (niżej = lepiej) | średnia ważona wyników CO₂, kosztu i czasu; rekomendowany jest wariant z najniższą oceną |
+| Ocena (niżej = lepiej) | średnia ważona wyników CO₂e, kosztu i czasu; rekomendowany jest wariant z najniższą oceną |
 | „niedostępny lub poza terminem” | wariant jest wyłączony z oceny (patrz tabela wyżej) |
 | Żółte ostrzeżenie | np. trasa krótsza niż próg opłacalności kolei policzony z modelu (od ilu km kolej jest tańsza niż droga) |
 | Odpowiedniki emisji | ilustracja skali, a nie wynik pomiaru |
 
-Wagi zmieniają tylko rekomendację, a nie sam wynik CO₂, kosztu i czasu. Przynajmniej jedna waga musi być większa od zera.
+Wagi zmieniają tylko rekomendację, a nie sam wynik CO₂e, kosztu i czasu. Przynajmniej jedna waga musi być większa od zera.
 
 ## 5. Import wielu zleceń (CSV) i scenariusz
 
@@ -100,7 +100,7 @@ W zakładce **Import CSV i scenariusz** pobierz **przykładowy plik CSV**, zmie�
 - Kolumny opcjonalne: `km_kolejowe`, `obecny_wariant`, `bocznica_nadawca`, `bocznica_odbiorca` (albo samo `bocznica`), `klasa_pojazdu`, `ladunek_kolej`, `paliwo_drogowe`, `prad_ladowania`, `kierowcy`, `norma_euro`, `rok_etoll`, `powrot_pojazdu`, `dowoz_nadawca_km`, `dowoz_odbiorca_km`, `chlodnia`, `czynnik_chlodniczy`, `lotnisko`, `droga_wodna`, `port_morski`, `km_lotnicze`, `km_wodne`, `km_morskie`, `rodzaj_lotu`, `statek`, `statek_morski`. Pełne opisy wartości są w zakładce **Pomoc**.
 - Plik: UTF-8 lub cp1250, separator przecinek albo średnik, do 5000 wierszy i 5 MB. Błędy są zgłaszane po polsku z numerem wiersza.
 
-**Scenariusz „co by było, gdybyśmy zmienili środek transportu”:** wybierz wariant docelowy, minimalną długość trasy i (opcjonalnie) konkretne trasy. Program pokaże łączną zmianę CO₂, kosztu i czasu. Zlecenia poza terminem albo bez wymaganej bocznicy zostają bez zmian. Wynik pobierzesz jako CSV albo raport zbiorczy PDF.
+**Scenariusz „co by było, gdybyśmy zmienili środek transportu”:** wybierz wariant docelowy, minimalną długość trasy i (opcjonalnie) konkretne trasy. Program pokaże łączną zmianę CO₂e, kosztu i czasu. Zlecenia poza terminem albo bez wymaganej bocznicy zostają bez zmian. Wynik pobierzesz jako CSV albo raport zbiorczy PDF.
 
 ## 6. Raporty i pliki do pobrania
 
@@ -137,7 +137,7 @@ Przykład: 20 t na 700 km zestawem 34–40 t daje 20 × 700 × 0,101 = 1 414 kg 
 - Wariant z dowozem lub przeładunkiem dodaje dowóz drogowy (domyślnie 50 km po każdej stronie) i emisję przeładunku (1,3 kg CO₂e na tonę za operację).
 - **Koszt** = masa rozliczeniowa × odległość × stawka za tkm, a na drodze dodatkowo opłata e-TOLL (od kilometra i pojazdu). Masa rozliczeniowa to większa z wartości: masa albo objętość × 0,25 t/m³.
 - **Czas:** na drodze jazda (70 km/h) z przerwami i odpoczynkiem kierowcy; na kolei odległość ÷ średnia prędkość handlowa plus oczekiwanie na pociąg; do tego przeładunki.
-- **Ocena:** CO₂, koszt i czas są sprowadzane do skali 0–1 w skali logarytmicznej. Dzięki temu skrajny wariant (np. lotniczy) nie spłaszcza różnic między pozostałymi. Potem liczona jest średnia ważona z wag suwaków.
+- **Ocena:** CO₂e, koszt i czas są sprowadzane do skali 0–1 w skali logarytmicznej. Dzięki temu skrajny wariant (np. lotniczy) nie spłaszcza różnic między pozostałymi. Potem liczona jest średnia ważona z wag suwaków.
 
 | Pojęcie | Znaczenie |
 | --- | --- |
@@ -167,13 +167,13 @@ Po każdej zmianie w kodzie lub w `parametry.csv` uruchom testy: `python -m pyte
 
 ## 10. Zadania dla zespołu
 
-1. **Ścieżka obliczeń.** Prześledź w `trasaco2\model.py` funkcję `oblicz_warianty` i narysuj schemat: dane zlecenia, odległość, masa rozliczeniowa, współczynnik, CO₂, koszt, czas.
-2. **Rachunek ręczny.** Wpisz w formularzu 20 t, 700 km, klasę „Zestaw 34–40 t” i porównaj CO₂ wariantu drogowego z rachunkiem z punktu 8 (1 414 kg). Zaznacz bocznice po obu stronach i sprawdź, czy kolej daje 272 kg, a po zmianie trakcji na „elektryczna” 161 kg. Jeśli wynik się różni, znajdź przyczynę.
+1. **Ścieżka obliczeń.** Prześledź w `trasaco2\model.py` funkcję `oblicz_warianty` i narysuj schemat: dane zlecenia, odległość, masa rozliczeniowa, współczynnik, CO₂e, koszt, czas.
+2. **Rachunek ręczny.** Wpisz w formularzu 20 t, 700 km, klasę „Zestaw 34–40 t” i porównaj CO₂e wariantu drogowego z rachunkiem z punktu 8 (1 414 kg). Zaznacz bocznice po obu stronach i sprawdź, czy kolej daje 272 kg, a po zmianie trakcji na „elektryczna” 161 kg. Jeśli wynik się różni, znajdź przyczynę.
 3. **Porównanie z EcoTransIT.** Dla sześciu tras z `walidacja\trasy_do_porownania.csv` policz w EcoTransIT przewóz drogowy i kolejowy, wpisz jego odległości i wyniki do arkusza i uruchom `python walidacja/porownaj.py`. Opiszcie odchylenia i ich możliwe przyczyny.
 4. **Stawki przewoźników.** Zbierzcie co najmniej trzy oferty i zastąpcie wartości PRZYKŁAD (`koszt_road`, `koszt_rail`, `predkosc_jazdy_road`, `predkosc_rail`): wpiszcie je w sekcji **Własne stawki i czasy** albo na stałe w `parametry.csv`. Zapiszcie źródło każdej oferty.
 5. **Wrażliwość na wagi.** Dla przykładu Gdańsk – Wrocław zapiszcie rekomendację przy pięciu ustawieniach wag. Znajdźcie ustawienie, przy którym rekomendacja się zmienia, i wyjaśnijcie dlaczego.
 6. **Granice modelu.** Znajdźcie zlecenie (krótka trasa, mała masa, brak bocznicy), przy którym rekomendacja może wprowadzać w błąd. Opiszcie je w trzech zdaniach.
-7. **Scenariusz dla firmy.** Ułóżcie plik z co najmniej 20 zleceniami, wczytajcie go i sprawdźcie, o ile spadnie CO₂ po zmianie środka transportu dla tras od 300 km. Pamiętajcie, że wynik kosztu i czasu zależy od wartości PRZYKŁAD.
+7. **Scenariusz dla firmy.** Ułóżcie plik z co najmniej 20 zleceniami, wczytajcie go i sprawdźcie, o ile spadnie CO₂e po zmianie środka transportu dla tras od 300 km. Pamiętajcie, że wynik kosztu i czasu zależy od wartości PRZYKŁAD.
 8. **Prezentacja.** Przećwiczcie `dokumentacja\scenariusz_prezentacji.md` z zegarem. Każdy przygotowuje odpowiedź na pytanie: „Co w projekcie zrobiłeś?”.
 
 ## 11. Gdy coś nie działa
@@ -200,5 +200,5 @@ Po każdej zmianie w kodzie lub w `parametry.csv` uruchom testy: `python -m pyte
 - **Od kiedy kolej się opłaca?** Zależy od zlecenia: próg opłacalności liczy model. Wynik zależy od przykładowych stawek.
 - **Czy HVO naprawdę daje taki spadek?** To szacunek z danych brytyjskich (Defra 2026), a wynik mocno zależy od surowca.
 - **Dlaczego lot wypada najgorzej?** Ma wielokrotnie wyższy współczynnik na tonokilometr niż kolej czy statek.
-- **Czy wagi nie ustawiają wyniku po Waszej myśli?** Wagi zmieniają tylko rekomendację, a nie same liczby CO₂, kosztu i czasu. Można to pokazać na żywo.
+- **Czy wagi nie ustawiają wyniku po Waszej myśli?** Wagi zmieniają tylko rekomendację, a nie same liczby CO₂e, kosztu i czasu. Można to pokazać na żywo.
 - **Czy korzystaliście z pomocy?** Odpowiedz zgodnie z prawdą i z wymaganiami organizatora: opiekun, eksperci i narzędzia AI. Każdy musi umieć wyjaśnić swoją część projektu.

@@ -2,7 +2,7 @@
 
 ## Problem
 
-Transport towarów to duże źródło emisji CO₂, a o środku transportu decydują zwykle tylko cena i termin. Brakuje prostego narzędzia, które pokaże obok siebie emisję, koszt i czas.
+Transport towarów to duże źródło emisji CO₂e, a o środku transportu decydują zwykle tylko cena i termin. Brakuje prostego narzędzia, które pokaże obok siebie emisję, koszt i czas.
 
 ## Rozwiązanie
 

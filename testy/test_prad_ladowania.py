@@ -54,6 +54,6 @@ def test_wybor_w_aplikacji_pojawia_sie_tylko_dla_ciezarowki_elektrycznej():
     assert not [s for s in at.selectbox if s.label == "Prąd do ładowania"]
     next(s for s in at.selectbox if s.label == "Paliwo pojazdu drogowego").set_value("Elektryczny").run()
     wybor = next(s for s in at.selectbox if s.label == "Prąd do ładowania")
-    przed = at.dataframe[0].value.loc["Drogowy", "CO₂ [kg]"]
+    przed = at.dataframe[0].value.loc["Drogowy", "CO₂e [kg]"]
     wybor.set_value(SPALANIE).run()
-    assert not at.exception and at.dataframe[0].value.loc["Drogowy", "CO₂ [kg]"] < przed
+    assert not at.exception and at.dataframe[0].value.loc["Drogowy", "CO₂e [kg]"] < przed

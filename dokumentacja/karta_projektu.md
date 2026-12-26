@@ -4,7 +4,7 @@
 
 ## Tytuł projektu
 
-Kalkulator śladu węglowego transportu: porównanie środków transportu pod względem emisji CO₂, kosztu i czasu.
+Kalkulator śladu węglowego transportu: porównanie środków transportu pod względem emisji CO₂e, kosztu i czasu.
 
 ## Zespół i opiekun
 
@@ -12,7 +12,7 @@ Kalkulator śladu węglowego transportu: porównanie środków transportu pod wz
 
 ## Główne cele projektu
 
-- Pokazać, że wybór środka transportu ma duży wpływ na emisję CO₂, i ułatwić świadomy wybór: obok siebie emisja, koszt i czas.
+- Pokazać, że wybór środka transportu ma duży wpływ na emisję CO₂e, i ułatwić świadomy wybór: obok siebie emisja, koszt i czas.
 - Stworzyć narzędzie, które da się użyć bez specjalistycznej wiedzy: wystarczy podać, skąd i dokąd jedzie towar oraz ile waży.
 - Oprzeć wyniki na uznanych źródłach (GLEC Framework, KOBiZE, UK Defra) i jawnie pokazać, które dane są pewne, a które przykładowe.
 - Pokazać uczniom skalę emisji w codziennych odpowiednikach (drzewa, kilometry autem).

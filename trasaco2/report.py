@@ -3,7 +3,7 @@ import io
 from datetime import date
 from xml.sax.saxutils import escape
 
-from .model import dowozy, CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, powrot_pojazdu, paliwo_drogowe, rok_etoll, ostrzezenia, liczba_pl, uzyte_parametry, prad_ladowania, PRAD_DOMYSLNY
+from .model import uwaga_o_wskazniku, dowozy, CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, powrot_pojazdu, paliwo_drogowe, rok_etoll, ostrzezenia, liczba_pl, uzyte_parametry, prad_ladowania, PRAD_DOMYSLNY
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -87,6 +87,11 @@ def _tabela_zrodel(df_parametry, h, m, tab, wszystkich=0):
             tab(wp, [42 * mm, 22 * mm, 50 * mm, 35 * mm, 29 * mm], 7)]
 
 
+def _nota_o_wskazniku(zlecenia, trakcja, styl):
+    uwaga = uwaga_o_wskazniku(zlecenia, trakcja)
+    return [Paragraph(uwaga, styl)] if uwaga else []
+
+
 def _zastrzezenie(df_parametry, styl):
     """Zastrzeżenie na początku raportu: estymacja, nie certyfikat; ostrzeżenie o wartościach przykładowych."""
     akapity = [Paragraph("UWAGA: wyniki są <b>szacunkami</b> opartymi na domyślnych współczynnikach emisji "
@@ -118,9 +123,10 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
     n, h, t, m, tab = _narzedzia()
     df_parametry, wszystkich = _wybierz_parametry(df_parametry, [zlecenie], parametry, trakcja, pelne_zrodla)
 
-    el = [Paragraph("Raport emisji CO₂ i porównania wariantów transportu", t),
+    el = [Paragraph("Raport emisji CO₂e i porównania wariantów transportu", t),
           Paragraph(f"Data: {date.today():%d.%m.%Y}" + (f" &nbsp;|&nbsp; Klient: {escape(klient)}" if klient else ""), n),
           *_zastrzezenie(df_parametry, n),
+          *_nota_o_wskazniku([zlecenie], trakcja, n),
           Paragraph("Zlecenie", h),
           tab([["Trasa", f"{zlecenie.get('skad', '')} - {zlecenie.get('dokad', '')}"],
                ["Odległość drogowa", f"{liczba_pl(zlecenie['km_drogowe'])} km"],
@@ -133,13 +139,13 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
                ["Powrót pojazdu", powrot_pojazdu(zlecenie)],
                ["Kierowcy", f"{liczba_kierowcow(zlecenie)} (czas drogowy z przerwami i odpoczynkiem wg rozp. 561/2006)"],
                ["Ładunek na kolei", ladunek_kolej(zlecenie)],
-               ["Kontrolowana temperatura", ("tak (+12% CO₂ drogi i kolei wg GLEC; " + ("bez emisji czynnika chłodniczego" if czynnik_chlodniczy(zlecenie) == CZYNNIK_POMIN else "z wyciekiem czynnika " + czynnik_chlodniczy(zlecenie)) + ")") if czy_tak(zlecenie.get("chlodnia")) else "nie"],
+               ["Kontrolowana temperatura", ("tak (+12% CO₂e drogi i kolei wg GLEC; " + ("bez emisji czynnika chłodniczego" if czynnik_chlodniczy(zlecenie) == CZYNNIK_POMIN else "z wyciekiem czynnika " + czynnik_chlodniczy(zlecenie)) + ")") if czy_tak(zlecenie.get("chlodnia")) else "nie"],
                ["Lotnisko / droga wodna / port", "lotnisko: {}, droga wodna: {}, port morski: {}".format(*("tak" if czy_tak(zlecenie.get(k)) else "nie" for k in ("lotnisko", "droga_wodna", "port_morski")))],
                ["Dowóz do terminala", "nadawca: {:.0f} km, odbiorca: {:.0f} km".format(*dowozy(zlecenie, parametry))] if parametry else ["Dowóz do terminala", "domyślny"],
                ["Bocznice kolejowe", "nadawca: {}, odbiorca: {}".format(*("tak" if b else "nie" for b in bocznice(zlecenie)))]],
               [50 * mm, 120 * mm], 9, naglowek=False),
           Paragraph("Porównanie wariantów", h)]
-    wiersze = [["Wariant", "CO₂ [kg CO₂e]", "Koszt [PLN]", "Czas [dni]", "Dostępny", "W terminie", "Ocena"]]
+    wiersze = [["Wariant", "CO₂e [kg]", "Koszt [PLN]", "Czas [dni]", "Dostępny", "W terminie", "Ocena"]]
     for nazwa, w in warianty.items():
         o = wyniki_oceny.get(nazwa)
         wiersze.append([nazwa, liczba_pl(w['co2_kg'], 1), liczba_pl(w['koszt_pln']), liczba_pl(w['czas_dni'], 1),
@@ -147,7 +153,7 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
                         "-" if o is None else liczba_pl(o, 2)])
     el += [tab(wiersze, [32 * mm, 24 * mm, 22 * mm, 18 * mm, 42 * mm, 20 * mm, 20 * mm]),
            Spacer(1, 4),
-           Paragraph(f"Wagi kryteriów: CO₂ {wagi['co2']}, koszt {wagi['koszt']}, czas {wagi['czas']}. "
+           Paragraph(f"Wagi kryteriów: CO₂e {wagi['co2']}, koszt {wagi['koszt']}, czas {wagi['czas']}. "
                      "Ocena (niższa wartość jest lepsza) to znormalizowana średnia ważona (skala logarytmiczna, 0 = najlepszy wariant w danym kryterium) wśród wariantów dostępnych i mieszczących się w terminie.", n)]
     if parametry:
         for uwaga in ostrzezenia(zlecenie, parametry, trakcja):
@@ -189,12 +195,13 @@ def raport_zbiorczy_pdf(sc, zmieniono, cel, min_km, trasy, trakcja, wagi, df_par
     el = [Paragraph("Raport zbiorczy: scenariusz zmiany środka transportu", t),
           Paragraph(f"Data: {date.today():%d.%m.%Y}" + (f" &nbsp;|&nbsp; Klient: {escape(klient)}" if klient else ""), n),
           *_zastrzezenie(df_parametry, n),
+          *_nota_o_wskazniku(zlecenia or [], trakcja, n),
           Paragraph("Założenia scenariusza", h),
           tab([["Zmiana środka transportu na", cel],
                ["Tylko trasy od", f"{liczba_pl(min_km)} km"],
                ["Tylko wybrane trasy", ", ".join(trasy) if trasy else "wszystkie"],
                ["Trakcja kolejowa", trakcja],
-               ["Wagi kryteriów", f"CO₂ {wagi['co2']}, koszt {wagi['koszt']}, czas {wagi['czas']}"]],
+               ["Wagi kryteriów", f"CO₂e {wagi['co2']}, koszt {wagi['koszt']}, czas {wagi['czas']}"]],
               [55 * mm, 115 * mm], 9, naglowek=False),
           Paragraph(f"Zmieniono {zmieniono} z {len(sc)} zleceń; pozostałe nie spełniały filtrów, terminu lub warunku "
                     "dostępności wariantu (np. bocznica dla kolei).", n),
@@ -202,12 +209,12 @@ def raport_zbiorczy_pdf(sc, zmieniono, cel, min_km, trasy, trakcja, wagi, df_par
     s = sc[["co2_baza", "co2_scen", "koszt_baza", "koszt_scen", "czas_baza", "czas_scen"]].sum()
     fmt = lambda f: (lambda v, znak=False: liczba_pl(v, f, znak))  # noqa: E731
     el.append(tab([["Wskaźnik", "Stan obecny", "Scenariusz", "Różnica", "Różnica %"],
-                   _suma_wiersz("CO₂ [kg CO₂e]", s.co2_baza, s.co2_scen, fmt(0)),
+                   _suma_wiersz("CO₂e [kg]", s.co2_baza, s.co2_scen, fmt(0)),
                    _suma_wiersz("Koszt [PLN]", s.koszt_baza, s.koszt_scen, fmt(0)),
                    _suma_wiersz("Łączny czas [dni]", s.czas_baza, s.czas_scen, fmt(1))],
                   [45 * mm, 30 * mm, 30 * mm, 30 * mm, 30 * mm], 9))
     el += _dluga_tabela("Zlecenia", h)
-    wiersze = [["ID", "Trasa", "Obecnie", "Scenariusz", "CO₂ [kg]", "Koszt [PLN]", "Czas [dni]"]]
+    wiersze = [["ID", "Trasa", "Obecnie", "Scenariusz", "CO₂e [kg]", "Koszt [PLN]", "Czas [dni]"]]
     for _, r in sc.iterrows():
         zmiana = r["baza"] != r["scenariusz"]
         para = lambda pole, f=0: par(f"{liczba_pl(r[pole + '_baza'], f)} → {liczba_pl(r[pole + '_scen'], f)}")  # noqa: E731, B023
@@ -255,6 +262,8 @@ def szablon_esg_md(sc, wyniki, trakcja, df_parametry, klient=""):
     zmiana = f"{(scen - baza) / baza * 100:+.1f}%".replace(".", ",") if baza else "-"
     statusy = df_parametry["status"].astype(str).str.split().str[0].value_counts()
     st_txt = ", ".join(f"{k}: {v}" for k, v in statusy.items())
+    # Przy kolei „elektryczna (Polska)” mówi o tym już opis trakcji; tu zostaje przypadek ciężarówki elektrycznej.
+    uwaga = uwaga_o_wskazniku(wyniki.to_dict("records") if wyniki is not None else [], trakcja) if trakcja != "elektryczna (Polska)" else None
     return "\n".join([
         f"# {nazwa}: emisje zakresu 3, kategoria 4 (transport i dystrybucja w górę łańcucha wartości)", "",
         f"Okres raportowania: [od – do]. Data opracowania: {date.today():%d.%m.%Y}. Osoba odpowiedzialna: [imię i nazwisko].", "",
@@ -271,6 +280,7 @@ def szablon_esg_md(sc, wyniki, trakcja, df_parametry, klient=""):
         f"- Statusy parametrów modelu (liczba): {st_txt}. Parametry ze statusem PRZYKŁAD (koszty, prędkości) nie wpływają na emisje, ale wpływają na ocenę wariantów.",
         "- Odległości pochodzą z map (OpenStreetMap) albo z danych zlecenia; to nie są odległości faktycznie przejechane.",
         "- Wynik jest szacunkiem, a nie certyfikowanym pomiarem; nie zastępuje danych pierwotnych przewoźników.",
+        *([f"- {uwaga}"] if uwaga else []),
         "- [Wpisz, czy dane pochodzą od przewoźników (dane pierwotne) czy z wartości domyślnych, oraz jaki udział zleceń objęto analizą.]", "",
         "## Do uzupełnienia przez organizację", "",
         "- [Granica organizacyjna i okres]", "- [Wybrana metoda konsolidacji]", "- [Emisje poza zakresem analizy, np. magazynowanie]",

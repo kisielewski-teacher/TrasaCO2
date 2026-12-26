@@ -177,9 +177,9 @@ def test_nieznany_typ_to_blad_po_polsku_a_puste_to_domyslny(pole, zla):
 def test_wybor_w_aplikacji_zmienia_wynik():
     at = AppTest.from_file(APP, default_timeout=60).run()
     next(c for c in at.checkbox if c.label.startswith("Droga wodna")).check().run()
-    przed = at.dataframe[0].value.loc[W, "CO₂ [kg]"]
+    przed = at.dataframe[0].value.loc[W, "CO₂e [kg]"]
     next(s for s in at.selectbox if s.label == "Typ statku śródlądowego").set_value("Statek motorowy do 50 m").run()
-    assert not at.exception and at.dataframe[0].value.loc[W, "CO₂ [kg]"] > przed
+    assert not at.exception and at.dataframe[0].value.loc[W, "CO₂e [kg]"] > przed
     next(s for s in at.selectbox if s.label == "Rodzaj przewozu lotniczego").set_value("Frachtowiec").run()
     assert not at.exception
 
@@ -239,6 +239,6 @@ def test_morski_w_raporcie_i_aplikacji():
     at = AppTest.from_file(APP, default_timeout=60).run()
     next(c for c in at.checkbox if c.label.startswith("Port morski")).check().run()
     assert not at.exception and at.dataframe[0].value.loc[MORSKI, "Dostępny"]
-    przed = at.dataframe[0].value.loc[MORSKI, "CO₂ [kg]"]
+    przed = at.dataframe[0].value.loc[MORSKI, "CO₂e [kg]"]
     next(s for s in at.selectbox if s.label == "Rodzaj statku morskiego").set_value("Masowiec do 10 tys. dwt").run()
-    assert not at.exception and at.dataframe[0].value.loc[MORSKI, "CO₂ [kg]"] > przed
+    assert not at.exception and at.dataframe[0].value.loc[MORSKI, "CO₂e [kg]"] > przed

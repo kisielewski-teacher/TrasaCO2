@@ -72,7 +72,7 @@ def test_raport_pdf_wspomina_chlodnie():
 def test_pole_w_aplikacji():
     at = AppTest.from_file(APP, default_timeout=60).run()
     pole = next(c for c in at.checkbox if c.label.startswith("Transport w kontrolowanej temperaturze"))
-    przed = at.dataframe[0].value.loc["Drogowy", "CO₂ [kg]"]
+    przed = at.dataframe[0].value.loc["Drogowy", "CO₂e [kg]"]
     pole.check().run()
     assert not at.exception
-    assert at.dataframe[0].value.loc["Drogowy", "CO₂ [kg]"] == pytest.approx(przed * 1.12)
+    assert at.dataframe[0].value.loc["Drogowy", "CO₂e [kg]"] == pytest.approx(przed * 1.12)

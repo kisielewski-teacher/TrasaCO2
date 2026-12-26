@@ -85,7 +85,7 @@ button[role="tab"][aria-selected="true"] { background: var(--akcent-tlo) !import
 _KOLA = '<circle class="kolo" cx="{x}" cy="{y}" r="4" fill="#0b3b36" stroke="#ffffff" stroke-width="2"/>'
 
 # Dekoracyjna scena (aria-hidden): ciężarówka na drodze i pociąg towarowy na torach.
-BANER = ("""<div class="hero"><p>Porównaj transport samochodowy, kolejowy, intermodalny, lotniczy i wodny: emisje CO₂, koszt i czas dostawy w jednym miejscu.</p>
+BANER = ("""<div class="hero"><p>Porównaj transport samochodowy, kolejowy, intermodalny, lotniczy i wodny: emisje CO₂e, koszt i czas dostawy w jednym miejscu.</p>
 <div class="linia tory" aria-hidden="true"></div><div class="linia droga" aria-hidden="true"></div>
 <svg class="pociag" viewBox="0 0 150 34" aria-hidden="true" focusable="false">
 <rect x="0" y="4" width="34" height="22" rx="4" fill="#fbbf24"/><rect x="8" y="9" width="14" height="8" rx="2" fill="#0b3b36"/>
@@ -106,18 +106,18 @@ def _liczba(v, jedn, opis):
 
 
 def karty_samochodu(v):
-    """Wynik transportu drogowego (CO₂, koszt, czas): pokazywany jako pierwszy, przed porównaniem z innymi środkami."""
+    """Wynik transportu drogowego (CO₂e, koszt, czas): pokazywany jako pierwszy, przed porównaniem z innymi środkami."""
     czas = f"{v['czas_dni']:.1f}".replace(".", ",")
     co2, koszt = v["co2_kg"], v["koszt_pln"]
     return ('<div class="karty">'
-            f'<div class="karta"><div class="et">CO₂ samochodem</div>{_liczba(round(co2), "kg CO₂e", f"{co2:,.0f} kg CO₂e")}</div>'
+            f'<div class="karta"><div class="et">CO₂e samochodem</div>{_liczba(round(co2), "kg CO₂e", f"{co2:,.0f} kg CO₂e")}</div>'
             f'<div class="karta"><div class="et">Koszt samochodem</div>{_liczba(round(koszt), "PLN", f"{koszt:,.0f} PLN")}</div>'
             f'<div class="karta"><div class="et">Czas samochodem</div><div class="wart">{czas} <span class="jedn">dnia</span></div></div>'
             '</div>')
 
 
 def karty_wynikow(rekomendacja, w):
-    """Trzy karty: rekomendacja, CO₂ rekomendowanego wariantu i różnica względem transportu drogowego.
+    """Trzy karty: rekomendacja, CO₂e rekomendowanego wariantu i różnica względem transportu drogowego.
     Wartości liczbowe są zapisane też tekstem dla czytników ekranu (licznik CSS jest tylko ozdobą)."""
     if not rekomendacja:
         return ""
@@ -127,22 +127,22 @@ def karty_wynikow(rekomendacja, w):
     else:
         baza = w["Drogowy"]["co2_kg"]
         roznica = round((baza - co2) / baza * 100) if baza else 0
-        etykieta = "mniej CO₂ niż drogowy" if roznica >= 0 else "więcej CO₂ niż drogowy"
+        etykieta = "mniej CO₂e niż drogowy" if roznica >= 0 else "więcej CO₂e niż drogowy"
         trzecia = f'<div class="karta"><div class="et">{etykieta}</div>{_liczba(roznica, "%", f"{abs(roznica)} procent")}</div>'
     return ('<div class="karty">'
             f'<div class="karta"><div class="et">Rekomendacja przy bieżących wagach</div><div class="wart">{escape(rekomendacja)}</div></div>'
-            f'<div class="karta"><div class="et">CO₂ rekomendowanego wariantu</div>{_liczba(round(co2), "kg CO₂e", f"{co2:,.0f} kg CO₂e")}</div>'
+            f'<div class="karta"><div class="et">CO₂e rekomendowanego wariantu</div>{_liczba(round(co2), "kg CO₂e", f"{co2:,.0f} kg CO₂e")}</div>'
             f'{trzecia}</div>')
 
 
 def _karta_dla_drogi(w):
-    """Gdy rekomendowana jest droga: o ile więcej CO₂ niż najczystszy wariant dostępny i w terminie."""
+    """Gdy rekomendowana jest droga: o ile więcej CO₂e niż najczystszy wariant dostępny i w terminie."""
     mozliwe = {n: v["co2_kg"] for n, v in w.items() if v.get("dostepny", True) and v.get("na_czas", True)}
     mozliwe.setdefault("Drogowy", w["Drogowy"]["co2_kg"])
     najczystszy = min(mozliwe, key=mozliwe.get)
     nadmiar = round(w["Drogowy"]["co2_kg"] - mozliwe[najczystszy])
     if nadmiar <= 0:
-        return '<div class="karta"><div class="et">Emisje</div><div class="wart">Najmniej CO₂</div></div>'
+        return '<div class="karta"><div class="et">Emisje</div><div class="wart">Najmniej CO₂e</div></div>'
     liczba = f"{nadmiar:,}".replace(",", "\u00a0")
-    return (f'<div class="karta"><div class="et">więcej CO₂ niż wariant „{escape(najczystszy)}”</div>'
+    return (f'<div class="karta"><div class="et">więcej CO₂e niż wariant „{escape(najczystszy)}”</div>'
             f'<div class="wart">{liczba} kg <span class="jedn">CO₂e</span></div></div>')
