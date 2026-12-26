@@ -85,7 +85,7 @@ button[role="tab"][aria-selected="true"] { background: var(--akcent-tlo) !import
 _KOLA = '<circle class="kolo" cx="{x}" cy="{y}" r="4" fill="#0b3b36" stroke="#ffffff" stroke-width="2"/>'
 
 # Dekoracyjna scena (aria-hidden): ciężarówka na drodze i pociąg towarowy na torach.
-BANER = ("""<div class="hero"><p>Porównaj transport drogowy, kolejowy i intermodalny: emisje CO₂, koszt i czas dostawy w jednym miejscu.</p>
+BANER = ("""<div class="hero"><p>Porównaj transport samochodowy, kolejowy, intermodalny, lotniczy i wodny: emisje CO₂, koszt i czas dostawy w jednym miejscu.</p>
 <div class="linia tory" aria-hidden="true"></div><div class="linia droga" aria-hidden="true"></div>
 <svg class="pociag" viewBox="0 0 150 34" aria-hidden="true" focusable="false">
 <rect x="0" y="4" width="34" height="22" rx="4" fill="#fbbf24"/><rect x="8" y="9" width="14" height="8" rx="2" fill="#0b3b36"/>
@@ -97,7 +97,10 @@ BANER = ("""<div class="hero"><p>Porównaj transport drogowy, kolejowy i intermo
 
 
 def _liczba(v, jedn, opis):
-    """Liczba z animowanym licznikiem CSS i tekstem dla czytników ekranu."""
+    """Liczba z animowanym licznikiem CSS i tekstem dla czytników ekranu. Od 10 000 bez licznika (CSS nie grupuje cyfr)."""
+    if abs(v) >= 10000:
+        liczba = f"{abs(v):,}".replace(",", "\u00a0")
+        return f'<div class="wart">{liczba}<span class="jedn">{jedn}</span></div>'
     return (f'<div class="wart"><span class="ukryty">{escape(opis)}</span>'
             f'<span class="licz" style="--cel:{abs(v)}" aria-hidden="true"></span><span class="jedn">{jedn}</span></div>')
 

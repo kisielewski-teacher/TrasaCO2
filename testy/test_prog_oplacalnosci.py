@@ -100,4 +100,4 @@ def test_sekcja_progu_w_aplikacji():
     assert not at.exception
     ex = next(e for e in at.expander if e.label.startswith("Próg opłacalności kolei"))
     tekst = " ".join(m.value for m in ex.markdown)
-    assert "Intermodalny" in tekst and "od ok." in tekst and "od 1 km" in tekst
+    assert "Intermodalny" in tekst and "od ok." in tekst and "na każdej trasie" in tekst

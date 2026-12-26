@@ -251,7 +251,9 @@ with t1:
     with st.expander("Próg opłacalności kolei dla tego zlecenia (od ilu km kolej wygrywa z drogą)"):
         pr = M.progi_oplacalnosci(zl, P, trakcja)
         def _km(v):
-            return "od 1 km" if v == 0 else ("nigdy (do 20000 km)" if v is None else f"od ok. {v:.0f} km")
+            if v is None:
+                return f"na żadnej (do {M.liczba_pl(M.MAKS_KM_PROGU)} km)"
+            return "na każdej trasie" if v == 0 else f"od ok. {M.liczba_pl(v)} km"
         st.markdown("| Wariant | Tańszy niż drogowy | Mniej CO₂ niż drogowy | Szybszy niż drogowy |\n|---|---|---|---|\n" +
                     "\n".join(f"| {n} | {_km(v['koszt'])} | {_km(v['co2'])} | {_km(v['czas'])} |" for n, v in pr.items()))
         st.caption("Liczone z modelu dla tego zlecenia (masa, klasa pojazdu, ładunek, dowozy, stawki z sekcji „Własne stawki”), przy tej samej proporcji "
@@ -279,8 +281,12 @@ with t1:
     wykres["opis"] = [M.liczba_pl(v) for v in wykres["CO₂ (kg)"]]
     baza = alt.Chart(wykres).encode(x=alt.X("Wariant:N", sort=[n for n in M.WARIANTY if tab.loc[n, "Dostępny"]], axis=alt.Axis(labelAngle=0, labelLimit=140, title=None)),
                                     y=alt.Y("CO₂ (kg):Q", axis=alt.Axis(title="CO₂ [kg]", labelExpr="replace(format(datum.value, ',.0f'), /,/g, '\\u00a0')")))
-    st.altair_chart(baza.mark_bar(color="#14b8a6", cornerRadiusTopLeft=6, cornerRadiusTopRight=6)
+    # Rekomendacja ma osobny kolor (kontrast co najmniej 3:1 w obu trybach) i podpis, żeby nie polegać na samym kolorze.
+    kolor = alt.condition(alt.FieldEqualPredicate(field="Wariant", equal=best or ""), alt.value("#b45309"), alt.value("#14b8a6"))
+    st.altair_chart(baza.mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6).encode(color=kolor)
                     + baza.mark_text(dy=-8, fontWeight="bold", color="#ffffff" if st.context.theme.type == "dark" else "#1f2933").encode(text=alt.Text("opis:N")), width="stretch")
+    if best:
+        st.caption(f"Pomarańczowy słupek to rekomendacja przy bieżących wagach: „{best}”.")
     if not tab["Dostępny"].all():
         st.caption("Wykres pokazuje tylko dostępne warianty: „" + "”, „".join(tab.index[~tab["Dostępny"]]) + "” (niedostępne) są w tabeli.")
     walid = st.session_state.get("walidacja")
