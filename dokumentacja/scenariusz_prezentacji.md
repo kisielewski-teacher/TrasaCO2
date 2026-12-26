@@ -18,7 +18,7 @@ Zostaw 1–2 minuty zapasu: dotrzymanie czasu jest oceniane.
 
 ## Pokaz na żywo (4 minuty)
 
-1. Zakładka „Pojedyncze zlecenie”, przycisk „Pokaż przykład”: Gdańsk – Wrocław, 24 t.
+1. Zakładka „Pojedyncze zlecenie”, przycisk „Pokaż przykład”: Gdańsk – Wrocław, 24 t. Pokazać mapę: droga i kolej idą trochę inaczej, więc mają różne długości.
 2. Najpierw karty „Transport samochodowy”: CO₂e, koszt i czas. Można zmienić paliwo i pokazać, że emisja się zmienia.
 3. Tabela: które warianty są dostępne i dlaczego niektóre nie (bocznica, lotnisko, port).
 4. Rekomendacja: kolej, czyli dużo mniej emisji niż droga. Suwak „Czas” na 10: rekomendacja zmienia się na transport drogowy, a trzecia karta pokazuje, ile CO₂e więcej kosztuje ten wybór.

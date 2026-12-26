@@ -39,7 +39,7 @@ Plik `TrasaCO2.bat` jest kopią programu z chwili jego zbudowania (`python zbudu
 
 ## 3. Pierwsze pięć minut
 
-1. Wejdź w zakładkę **Pojedyncze zlecenie** i kliknij **Pokaż przykład**. Formularz wypełni się zleceniem Gdańsk – Wrocław, 24 t, termin 5 dni, bocznice po obu stronach. Ten przykład działa bez internetu.
+1. Wejdź w zakładkę **Pojedyncze zlecenie** i kliknij **Pokaż przykład**. Formularz wypełni się zleceniem Gdańsk – Wrocław, 24 t, termin 5 dni, bocznice po obu stronach. Ten przykład działa bez internetu. Pod przyciskami zobaczysz mapę: droga to linia ciągła, kolej przerywana.
 2. Zobacz najpierw karty **Transport samochodowy** (CO₂e, koszt, czas), potem tabelę **Porównanie wariantów**, kartę z rekomendacją i wykres CO₂e.
 3. Przesuń suwaki wag (np. dużo na czas) i zobacz, czy rekomendacja się zmieni.
 4. Rozwiń **Co to znaczy w praktyce?**: emisja przeliczona na drzewa i kilometry autem.

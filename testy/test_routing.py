@@ -201,6 +201,7 @@ PROSTA = R.odleglosc_prosta_km
 @pytest.fixture(autouse=True)
 def _bez_sieci_dla_linii_prostej(monkeypatch):
     monkeypatch.setattr(R, "odleglosc_prosta_km", lambda a, b: 540.0)
+    monkeypatch.setattr(R, "przebiegi", lambda a, b: {"droga": None, "kolej": None})
 
 
 def test_odleglosc_prosta_jest_po_wielkim_kole_bez_osrm():

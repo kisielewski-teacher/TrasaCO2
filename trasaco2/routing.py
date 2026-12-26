@@ -12,6 +12,7 @@ import math
 import re
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from functools import lru_cache
@@ -20,9 +21,12 @@ NOMINATIM = "https://nominatim.openstreetmap.org/search"
 OSRM = "https://router.project-osrm.org/route/v1/driving/{lon1},{lat1};{lon2},{lat2}?overview=false"
 RAIL = "https://routing.openrailrouting.org/route?"
 AGENT = "KalkulatorCO2Transportu/1.0"
+# „all_tracks” obejmuje też tramwaje, więc punkt dworca bywa przyklejony do niepołączonej sieci (Katowice). Wtedy druga próba bez nich.
+PROFILE_KOLEI = ("all_tracks", "non_tgv")
 _ostatni_nominatim = 0.0
 _blokada = threading.Lock()
 MAX_DLUGOSC = 100
+MAKS_PUNKTOW = 400     # przebieg na mapie nie potrzebuje więcej
 
 
 class BladTrasy(Exception):
@@ -42,6 +46,9 @@ def _pobierz(url):
         with urllib.request.urlopen(req, timeout=10) as r:
             return json.loads(r.read(1_000_000).decode("utf-8"))
     except Exception as e:
+        # Serwer torów odpowiada kodem 400, gdy nie ma połączenia: to odpowiedź z treścią, a nie brak łączności.
+        if isinstance(e, urllib.error.HTTPError) and e.code == 400 and "openrailrouting" in url:
+            return {"message": "Connection between locations not found"}
         raise BladTrasy("Nie udało się połączyć z serwerem tras. Wpisz odległość ręcznie.") from e
 
 
@@ -132,14 +139,21 @@ def geokoduj_stacje(nazwa, pobierz=_pobierz):
     raise BladTrasy(f"Nie znaleziono stacji kolejowej w miejscowości „{nazwa}”.")
 
 
+def _trasa_po_torach(a, b, parametry, pobierz):
+    """Pierwsza odpowiedź z trasą; kolejne profile próbowane tylko, gdy poprzedni nie znalazł połączenia."""
+    for profil in PROFILE_KOLEI:
+        odp = pobierz(RAIL + urllib.parse.urlencode([("point", f"{a[0]},{a[1]}"), ("point", f"{b[0]},{b[1]}"), ("profile", profil), *parametry]))
+        if isinstance(odp, dict) and odp.get("paths"):
+            break
+    return odp
+
+
 def odleglosc_kolej_km(skad, dokad, pobierz=_pobierz):
     """Odległość po torach między głównymi stacjami (km, zaokrąglona, min 1)."""
     lat1, lon1 = geokoduj_stacje(skad, pobierz)
     lat2, lon2 = geokoduj_stacje(dokad, pobierz)
-    url = RAIL + urllib.parse.urlencode([("point", f"{lat1},{lon1}"), ("point", f"{lat2},{lon2}"), ("profile", "all_tracks"),
-                                         ("calc_points", "false"), ("instructions", "false")])
     try:
-        odp = pobierz(url)
+        odp = _trasa_po_torach((lat1, lon1), (lat2, lon2), [("calc_points", "false"), ("instructions", "false")], pobierz)
     except BladTrasy:
         raise BladTrasy("Nie udało się połączyć z serwerem tras kolejowych. Wpisz odległość kolejową ręcznie.") from None
     try:
@@ -162,6 +176,37 @@ def odleglosci(skad, dokad, pobierz=_pobierz):
         return drogowe, None, (f"Trasa kolejowa wyszła nieprawdopodobna ({kolejowe:.0f} km wobec {drogowe:.0f} km drogą), "
                                "więc jej nie użyto. Wpisz odległość kolejową ręcznie.")
     return drogowe, kolejowe, None
+
+
+def _przebieg(wspolrzedne):
+    """Punkty GeoJSON [dł., szer.] jako [[szer., dł.], ...], przerzedzone do MAKS_PUNKTOW (końce zostają). None, gdy dane są uszkodzone."""
+    try:
+        punkty = [[round(float(c[1]), 5), round(float(c[0]), 5)] for c in wspolrzedne]
+    except (TypeError, ValueError, IndexError, KeyError):
+        return None
+    if len(punkty) < 2:
+        return None
+    krok = math.ceil((len(punkty) - 1) / (MAKS_PUNKTOW - 1))
+    return punkty[::krok] + ([punkty[-1]] if (len(punkty) - 1) % krok else [])
+
+
+def przebiegi(skad, dokad, pobierz=_pobierz):
+    """Przebieg trasy drogowej i kolejowej do narysowania na mapie: {"droga": [...] lub None, "kolej": [...] lub None}.
+    Błąd jednej trasy nie blokuje drugiej."""
+    wynik = {"droga": None, "kolej": None}
+    try:
+        (lat1, lon1), (lat2, lon2) = geokoduj(skad, pobierz), geokoduj(dokad, pobierz)
+        odp = pobierz(OSRM.format(lon1=lon1, lat1=lat1, lon2=lon2, lat2=lat2).replace("overview=false", "overview=simplified&geometries=geojson"))
+        wynik["droga"] = _przebieg(odp["routes"][0]["geometry"]["coordinates"])
+    except (BladTrasy, KeyError, IndexError, TypeError):
+        pass
+    try:
+        odp = _trasa_po_torach(geokoduj_stacje(skad, pobierz), geokoduj_stacje(dokad, pobierz),
+                               [("instructions", "false"), ("points_encoded", "false"), ("way_point_max_distance", 200)], pobierz)
+        wynik["kolej"] = _przebieg(odp["paths"][0]["points"]["coordinates"])
+    except (BladTrasy, KeyError, IndexError, TypeError):
+        pass
+    return wynik
 
 
 def odleglosci_terminali(skad, dokad, terminal_nadawcy="", terminal_odbiorcy="", pobierz=_pobierz):

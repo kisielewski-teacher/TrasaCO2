@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+from trasaco2 import mapa
 from trasaco2 import model as M
 from trasaco2 import routing
 from trasaco2 import styl
@@ -108,7 +109,12 @@ with t1:
                  ("chlodnia", False), ("km_wod", 0.0), ("km_mor", 0.0), ("typ_statku", M.STATEK_DOMYSLNY)):
         st.session_state.setdefault(k, v)
 
+    def _ustaw_mape(przebiegi):
+        # Mapa pamięta, dla jakich miejscowości powstała: po ich zmianie znika, zamiast pokazywać starą trasę.
+        st.session_state["mapa"] = dict(przebiegi, skad=st.session_state["skad"], dokad=st.session_state["dokad"])
+
     def _licz_km():
+        st.session_state.pop("mapa", None)
         try:
             drogowe, kolejowe, ostrzezenie = routing.odleglosci(st.session_state["skad"], st.session_state["dokad"])
         except routing.BladTrasy as e:
@@ -118,6 +124,14 @@ with t1:
         if kolejowe is not None:
             st.session_state["km_rail"] = min(20000.0, kolejowe)
         st.session_state["km_info"] = ostrzezenie
+        try:
+            przebiegi = routing.przebiegi(st.session_state["terminal_n"].strip() or st.session_state["skad"],
+                                          st.session_state["terminal_o"].strip() or st.session_state["dokad"])
+            if st.session_state["terminal_n"].strip() or st.session_state["terminal_o"].strip():
+                przebiegi["droga"] = routing.przebiegi(st.session_state["skad"], st.session_state["dokad"])["droga"]
+            _ustaw_mape(dict(przebiegi, kolej=przebiegi["kolej"] if kolejowe is not None else None))
+        except routing.BladTrasy:
+            pass  # sama mapa nie jest potrzebna do wyniku
         try:
             dn, do, km_term = routing.odleglosci_terminali(st.session_state["skad"], st.session_state["dokad"],
                                                            st.session_state["terminal_n"], st.session_state["terminal_o"])
@@ -138,12 +152,16 @@ with t1:
         """Wypełnia formularz gotowym, realistycznym przypadkiem (Gdańsk – Wrocław, bocznice po obu stronach), bez wpisywania i bez sieci."""
         st.session_state.update(M.PRZYKLAD_POKAZOWY)
         st.session_state["km_info"] = ""
+        _ustaw_mape(mapa.przyklad())
     st.button("Pokaż przykład", on_click=_pokaz_przyklad, key="pokaz_przyklad",
               help="Wypełnia formularz przykładowym zleceniem Gdańsk – Wrocław (24 t, termin 5 dni, bocznice po obu stronach), żeby od razu zobaczyć porównanie wariantów. Lotnisko, drogę wodną i port możesz zaznaczyć sam.")
     st.caption("Nazwy miejscowości są wysyłane do serwerów OpenStreetMap (Nominatim), OSRM (trasa drogowa) i OpenRailRouting (trasa po torach). "
                "Odległość kolejowa to szacunek między głównymi stacjami obu miejscowości (albo miejscowości terminali, jeśli je podasz), a dowóz do terminala to trasa drogowa. Wartości można poprawić ręcznie.")
     if st.session_state.get("km_info"):
         st.warning(st.session_state["km_info"])
+    m = st.session_state.get("mapa")
+    if m and (m["skad"], m["dokad"]) == (skad, dokad) and (rysunek := mapa.svg_mapy(skad, dokad, m["droga"], m["kolej"])):
+        st.markdown(rysunek, unsafe_allow_html=True)
     st.subheader("Transport samochodowy")
     c = st.columns(3)
     km = c[0].number_input("Odległość drogowa [km]", 1.0, 20000.0, key="km")

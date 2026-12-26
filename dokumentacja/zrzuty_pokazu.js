@@ -23,6 +23,7 @@ const out = process.argv[2];
   await p.mouse.move(1270, 790);
   await czekaj();
   await zrzut('1_start');
+  await zrzut('1b_mapa', p.locator('.mapa-trasy'));
   await zrzut('2_samochod', p.getByRole('heading', { name: 'Transport samochodowy' }));
   const tabela = p.locator('[data-testid="stDataFrame"]').first();
   await zrzut('3_porownanie', p.getByRole('heading', { name: 'Porównanie wariantów' }));
