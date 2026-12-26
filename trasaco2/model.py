@@ -336,7 +336,10 @@ def _parametry_ladunkow():
                  zrodlo=(f"Obliczenie własne: {r.el_wytwarzanie_g} x ({PL_CO2E_KG_MWH:.2f} / {GLEC_UE_G_KWH}) + {r.el_straty_g} g CO2e/t-km. "
                          f"{r.el_wytwarzanie_g} i {r.el_straty_g} z GLEC v3.1 Table 5 ({r.nazwa_en}); 616.68 kg/MWh = 171,3 gCO2eq/MJ x 3,6 z rozporządzenia MKiŚ z 24.09.2024 (Dz.U. 2024 poz. 1439)")),
         ]
-    return pd.DataFrame(wiersze)
+    df = pd.DataFrame(wiersze)
+    for kolumna in ("zrodlo", "zalozenia"):   # liczby w opisach po polsku; numery wersji (v3.1) zostają
+        df[kolumna] = df[kolumna].str.replace(r"(?<![\w.])(\d+)\.(\d+)(?![\w.])", r"\1,\2", regex=True)
+    return df
 
 
 def _parametry_etoll():

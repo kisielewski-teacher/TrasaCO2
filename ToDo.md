@@ -24,7 +24,7 @@
 - Chłodnia: opcja dodaje +12% CO₂ drogi i kolei oraz (opcjonalnie) wyciek czynnika z agregatu naczepy (godziny pracy w roku to PRZYKŁAD). Brakuje: wycieku dla agregatów kontenerów kolejowych, lotniczych i morskich, podwyżki 15% dla vanów do 3,5 t (aplikacja nie ma klas poniżej 3,5 t, a GLEC Table 8 nie ma wartości dla dieslowego vana, tylko elektryczny 1,2 kWh/tkm w Table 10 na s. 101, więc potrzebne inne źródło, np. Defra), samochodowej klimatyzacji (1,5 kg, 15% rocznie), kosztu i czasu chłodni (stawki przewoźników) oraz osobnych parametrów chłodni dla kolei. Ładunki dobierać po kodzie towaru (np. NST) przy imporcie z systemów klienta.
 
 - Przecinek dziesiętny zostaje do zrobienia w polach liczbowych formularza (przeglądarka pokazuje kropkę), w eksporcie CSV (celowo kropka; polski Excel może oczekiwać przecinka: rozważyć wybór) i w opisach tekstowych parametrów (np. „356.4 g/kWh”).
-- Opisy parametrów: słownictwo polskie uzupełniono automatycznie (2026-12-24), a test `testy/test_raport_uklad.py` pilnuje najczęstszych form. Przeczytać tabelę źródeł w całości i poprawić styl zdań (część to skróty robocze).
+- Opisy parametrów są bez nazw zmiennych, roboczych zwrotów i kropek dziesiętnych (test `testy/test_opisy_zrodel.py`). Zostaje: zużycie energii elektrycznych ciężarówek (`kwh_road_el_*`) ma w tabeli źródeł status „spisane pośrednio i niesprawdzone ponownie”, więc przed konkursem sprawdzić je w GLEC Table 11.
 
 ## Testy
 
