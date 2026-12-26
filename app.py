@@ -174,7 +174,7 @@ with t1:
     obj = c[0].number_input("Objętość [m³]", 0.0, 100000.0, key="obj")
     termin = c[1].number_input("Termin [dni] (0 = brak)", 0.0, 365.0, key="termin")
     paliwo = c[2].selectbox("Paliwo pojazdu drogowego", M.PALIWA, key="paliwo",
-                            help="CNG, LNG i HVO: emisje diesla razy stosunek WTW paliw z Defra 2026 (gaz z karą sprawności silnika 10%; HVO bez biogenicznego CO₂e). Elektryczny: zużycie energii z GLEC Table 11 razy polski wskaźnik sieci (wybór pojawi się pod spodem). Koszt i czas bez zmian.")
+                            help="CNG i LNG: wartości z GLEC Table 8 tam, gdzie tabela je podaje; dla pozostałych klas i dla HVO emisje diesla razy stosunek WTW paliw z Defra 2026 (gaz z karą sprawności silnika 10%; HVO bez biogenicznego CO₂e). Elektryczny: zużycie energii z GLEC Table 11 razy polski wskaźnik sieci (wybór pojawi się pod spodem). Koszt i czas bez zmian.")
     prad = M.PRAD_DOMYSLNY
     if paliwo == "Elektryczny":
         prad = c[2].selectbox("Prąd do ładowania", list(M.PRADY), key="prad",

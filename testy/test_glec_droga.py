@@ -30,3 +30,31 @@ def test_adres_oryginalu_glec_jest_pelny():
     z = DF[DF["zrodlo"].str.contains("GLEC_FRAMEWORK", regex=False)]["zrodlo"]
     assert len(z) > 20
     assert not [t for t in z if ADRES not in t]
+
+
+# CNG i LNG (silnik iskrowy), Average/mixed, WTW [g CO2e/tkm]: tylko klasy, dla których Table 8 podaje wartość.
+GAZ = {("CNG", "Sztywna 3,5–7,5 t"): 317, ("CNG", "Sztywna 7,5–12 t"): 211, ("CNG", "Sztywna 12–20 t"): 181, ("CNG", "Sztywna 20–26 t"): 136,
+       ("CNG", "Zestaw 34–40 t"): 98, ("LNG", "Sztywna 20–26 t"): 152, ("LNG", "Zestaw 34–40 t"): 102}
+
+
+def _wsp(paliwo, klasa):
+    return M.wspolczynnik_drogi(dict(km_drogowe=100, masa_t=10, paliwo_drogowe=paliwo, klasa_pojazdu=klasa), P)
+
+
+@pytest.mark.parametrize("paliwo_klasa,g", GAZ.items(), ids=str)
+def test_gaz_z_table_8(paliwo_klasa, g):
+    assert _wsp(*paliwo_klasa) == pytest.approx(g / 1000)
+
+
+@pytest.mark.parametrize("paliwo", ["CNG", "LNG"])
+def test_klasy_bez_wartosci_glec_zostaja_szacunkiem_z_defry(paliwo):
+    klasy = [k for k in M.KLASY_POJAZDU if (paliwo, k) not in GAZ]
+    assert klasy
+    for klasa in klasy:
+        oczekiwane = P[M.KLASY_POJAZDU[klasa]] * P[f"wsp_paliwo_{paliwo.lower()}"] * (1 + P["kara_energetyczna_gaz"])
+        assert _wsp(paliwo, klasa) == pytest.approx(oczekiwane), klasa
+
+
+def test_uzyte_wartosci_gazu_trafiaja_do_zrodel_raportu():
+    z = dict(km_drogowe=100, masa_t=10, objetosc_m3=0, termin_dni=None, paliwo_drogowe="LNG", klasa_pojazdu="Zestaw 34–40 t")
+    assert "co2_road_lng" in M.uzyte_parametry([z], P)

@@ -61,7 +61,7 @@ Formularz ma trzy części: **Transport samochodowy**, **Inne sposoby transportu
 
 | Element | Jak działa |
 | --- | --- |
-| Paliwo | diesel wg GLEC; CNG, LNG, HVO i napęd elektryczny to szacunki. HVO mocno zależy od surowca, a elektryczny od wskaźnika prądu (domyślnie ten sam co dla kolei) |
+| Paliwo | diesel wg GLEC, CNG i LNG też, gdy GLEC podaje wartość dla klasy (np. zestaw 34–40 t: LNG nie jest lepsze od diesla); pozostałe CNG i LNG, HVO i napęd elektryczny to szacunki. HVO mocno zależy od surowca, a elektryczny od wskaźnika prądu (domyślnie ten sam co dla kolei) |
 | Kierowca | przerwy i odpoczynek wg rozp. (WE) 561/2006: 45 min po 4,5 h jazdy i 11 h odpoczynku po 9 h; załoga dwuosobowa to uproszczenie |
 | e-TOLL | stawki z obwieszczeń na 2026 i 2027 r.; zależą od masy i normy Euro. Wpływa na koszt, nie na CO₂e |
 | Pusty powrót | opcjonalnie dolicza koszt powrotu bez ładunku; CO₂e bez zmian, bo GLEC zawiera średni udział pustych przebiegów |

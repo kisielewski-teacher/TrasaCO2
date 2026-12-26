@@ -32,7 +32,7 @@ Podajesz tylko, skąd i dokąd jedzie towar oraz ile waży. Aplikacja pobiera od
 
 - Koszty, prędkości i czasy obsługi są przykładowe (PRZYKŁAD), więc ocena kosztu i czasu wymaga zastąpienia ich stawkami z ofert przewoźników.
 - Wyniki nie zostały jeszcze porównane z kalkulatorem referencyjnym EcoTransIT; narzędzie do tego porównania jest gotowe w aplikacji.
-- Emisje dla CNG, LNG, HVO i napędu elektrycznego to szacunki (m.in. dla HVO wynik mocno zależy od surowca).
+- Emisje dla HVO, napędu elektrycznego oraz CNG i LNG w klasach bez wartości w GLEC to szacunki (dla HVO wynik mocno zależy od surowca).
 - Odległość kolejowa jest liczona między głównymi stacjami, a lotnisko lub port wskazuje użytkownik.
 - Wynik jest szacunkiem na podstawie wartości domyślnych, a nie certyfikatem ani audytem emisji.
 

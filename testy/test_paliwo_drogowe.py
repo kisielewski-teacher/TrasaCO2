@@ -85,11 +85,13 @@ def test_selektor_w_aplikacji_i_raport():
 
 @pytest.mark.parametrize("paliwo,ratio,kara", [("CNG", "wsp_paliwo_cng", True), ("LNG", "wsp_paliwo_lng", True), ("HVO", "wsp_paliwo_hvo", False)])
 def test_paliwa_zastepcze_skaluja_diesla(paliwo, ratio, kara):
-    oczek = 0.101 * P[ratio] * (1 + (P["kara_energetyczna_gaz"] if kara else 0))
-    assert M.wspolczynnik_drogi(dict(ZL, paliwo_drogowe=paliwo), P) == pytest.approx(oczek)
-    w = M.oblicz_warianty(dict(ZL, paliwo_drogowe=paliwo), P, trakcja="elektryczna")
+    # Klasa bez wartości gazu w GLEC Table 8 (zestaw do 34 t, diesel 124 g); klasy z wartościami pokrywa test_glec_droga.py.
+    zl = dict(ZL, klasa_pojazdu="Zestaw do 34 t")
+    oczek = 0.124 * P[ratio] * (1 + (P["kara_energetyczna_gaz"] if kara else 0))
+    assert M.wspolczynnik_drogi(dict(zl, paliwo_drogowe=paliwo), P) == pytest.approx(oczek)
+    w = M.oblicz_warianty(dict(zl, paliwo_drogowe=paliwo), P, trakcja="elektryczna")
     assert w["Drogowy"]["co2_kg"] == pytest.approx(20 * 700 * oczek)
-    assert w["Drogowy"]["koszt_pln"] == pytest.approx(M.oblicz_warianty(ZL, P, trakcja="elektryczna")["Drogowy"]["koszt_pln"])
+    assert w["Drogowy"]["koszt_pln"] == pytest.approx(M.oblicz_warianty(zl, P, trakcja="elektryczna")["Drogowy"]["koszt_pln"])
 
 
 def test_stosunki_paliw_zgodne_z_defra():
