@@ -15,6 +15,7 @@
 
 ## Wiarygodność i dane
 
+- **CNG i LNG są zaniżone względem GLEC.** Oryginał jest dostępny (`knowledgeplatform.ecta.com/wp-content/uploads/2024/10/GLEC_FRAMEWORK_v3_23_10_24_B.pdf`) i Table 8 (s. 100) podaje gaz wprost: zestaw 34–40 t CNG 98 i LNG 102 g CO₂e/tkm (model: ok. 82 i 93), sztywne 3,5–7,5 t CNG 317 (model ok. 272). Wziąć wartości z Table 8 tam, gdzie są (brak CNG dla 26–32 t i zestawu do 34 t, LNG tylko 20–26 t i 34–40 t), a HVO i braki zostawić jako szacunek z Defry. Zastępuje to sprawdzanie kary sprawności 10%.
 - Przykład pokazowy Gdańsk – Wrocław ma wpisane na stałe 550 km drogą i 590 km koleją, a routing 2026-12-27 dał ok. 484 km i 475 km. Kliknięcie „Oblicz odległości z mapy” na prezentacji zmieni wyniki: ustalić właściwe liczby (np. z trasy przewoźnika) i poprawić razem scenariusz, dla_komisji i podręcznik.
 - Próg opłacalności pokazuje, że kolej od bocznicy do bocznicy jest tańsza i mniej emisyjna „na każdej trasie” (nawet 1 km), bo model nie ma stałych kosztów kolei (podstawienie wagonów, obsługa bocznicy). Dodać taki koszt z oferty przewoźnika albo to ograniczenie omówić na prezentacji.
 - Porównać wyniki z EcoTransIT na 5-6 trasach: to jedyny punkt, który robi człowiek (EcoTransIT to formularz w przeglądarce, bez API, a automatyzacja mogłaby naruszać regulamin). Instrukcja z ustawieniami i tabelą naszych wyników jest w `walidacja/INSTRUKCJA_ECOTRANSIT.md`, arkusz w `walidacja/trasy_do_porownania.csv` (wpisać kilometry i CO₂e z EcoTransIT), a `python walidacja/porownaj.py --trakcja wszystkie` liczy odchylenia dla wszystkich czterech trakcji kolejowych. Odchylenia wpisać do dokumentacji (zakładka „Źródła i walidacja”, `dokumentacja/metodyka.md`). Test `test_walidacja.py` pilnuje, żeby tabela w instrukcji zgadzała się z modelem: po zmianie współczynników trzeba ją odświeżyć.
@@ -24,7 +25,6 @@
 - Chłodnia: opcja dodaje +12% CO₂ drogi i kolei oraz (opcjonalnie) wyciek czynnika z agregatu naczepy (godziny pracy w roku to PRZYKŁAD). Brakuje: wycieku dla agregatów kontenerów kolejowych, lotniczych i morskich, podwyżki 15% dla vanów do 3,5 t (aplikacja nie ma klas poniżej 3,5 t, a GLEC Table 8 nie ma wartości dla dieslowego vana, tylko elektryczny 1,2 kWh/tkm w Table 10 na s. 101, więc potrzebne inne źródło, np. Defra), samochodowej klimatyzacji (1,5 kg, 15% rocznie), kosztu i czasu chłodni (stawki przewoźników) oraz osobnych parametrów chłodni dla kolei. Ładunki dobierać po kodzie towaru (np. NST) przy imporcie z systemów klienta.
 
 - Przecinek dziesiętny zostaje do zrobienia w polach liczbowych formularza (przeglądarka pokazuje kropkę), w eksporcie CSV (celowo kropka; polski Excel może oczekiwać przecinka: rozważyć wybór) i w opisach tekstowych parametrów (np. „356.4 g/kWh”).
-- Opisy parametrów są bez nazw zmiennych, roboczych zwrotów i kropek dziesiętnych (test `testy/test_opisy_zrodel.py`). Zostaje: zużycie energii elektrycznych ciężarówek (`kwh_road_el_*`) ma w tabeli źródeł status „spisane pośrednio i niesprawdzone ponownie”, więc przed konkursem sprawdzić je w GLEC Table 11.
 
 ## Testy
 

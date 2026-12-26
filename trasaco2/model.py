@@ -308,7 +308,7 @@ MAKS_BLEDOW = 10
 def _parametry_ladunkow():
     """Wiersze parametrów (jak w parametry.csv) dla dodatkowych rodzajów ładunku kolejowego z data/kolej_ladunki.csv."""
     zrodlo = ("GLEC Framework v3.1 (Smart Freight Centre, 2024), Module 2, Table {t} (s. {s}): European rail {k} traction {en}, {opis}; "
-              "oryginał: knowledgeplatform.ecta.com GLEC_FRAMEWORK_v3_23_10_24_B.pdf")
+              "oryginał: knowledgeplatform.ecta.com/wp-content/uploads/2024/10/GLEC_FRAMEWORK_v3_23_10_24_B.pdf")
     weryfikacja = "ZWERYFIKOWANO w oryginale GLEC v3.1 (2026-12-08)"
     wiersze = []
     for r in LADUNKI_DODATKOWE.itertuples():
