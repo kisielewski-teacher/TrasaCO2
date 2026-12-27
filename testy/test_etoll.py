@@ -97,7 +97,7 @@ def test_klasa_do_12_t_ma_nizsza_stawke_i_dowoz_tez_ja_placi():
     w = M.oblicz_warianty(zl, P)
     assert w["Drogowy"]["koszt_pln"] == pytest.approx(2 * 700 * P["koszt_road"] * m + 700 * opl_do12)
     assert w["Intermodalny"]["koszt_pln"] == pytest.approx(2 * (2 * d * P["koszt_road"] * m + 700 * P["koszt_rail"]) + 2 * 2 * P["koszt_transship"] + 2 * d * opl_do12)
-    assert w["Kolejowy"]["koszt_pln"] == pytest.approx(2 * 700 * P["koszt_rail"])   # kolej bez opłaty drogowej
+    assert w["Kolejowy"]["koszt_pln"] == pytest.approx(2 * 700 * P["koszt_rail"] + 2 * 2 * P["koszt_bocznica"])   # kolej bez opłaty drogowej
 
 
 def test_wlasnosci_koszt_skonczony_dla_wszystkich_klas_euro_i_mas():

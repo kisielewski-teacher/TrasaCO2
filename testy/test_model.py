@@ -123,7 +123,7 @@ def test_kolej_z_dowozem_to_jeden_dowoz_i_jeden_przeladunek():
     w = _w(True, False)["Kolej z dowozem"]
     masa, rozl, km, d = 20.0, 20.0, 700.0, P["dowoz_km"]
     assert w["co2_kg"] == pytest.approx(masa * (d * P["co2_road"] + km * P["co2_rail_electric"]) + masa * P["co2_transship"])
-    assert w["koszt_pln"] == pytest.approx(rozl * (d * P["koszt_road"] + km * P["koszt_rail"]) + rozl * P["koszt_transship"] + d * OPL)
+    assert w["koszt_pln"] == pytest.approx(rozl * (d * P["koszt_road"] + km * P["koszt_rail"]) + rozl * (P["koszt_transship"] + P["koszt_bocznica"]) + d * OPL)
     assert w["czas_dni"] * 24 == pytest.approx(d / P["predkosc_road"] + km / P["predkosc_rail"] + P["czas_transship"] + P["oczekiwanie_pociag_h"])
 
 

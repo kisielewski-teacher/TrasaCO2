@@ -59,7 +59,7 @@ Aplikacja i raport PDF przeliczają emisję rekomendowanego wariantu na codzienn
 
 ## Koszt i czas
 
-- Koszt = masa rozliczeniowa × odległość × stawka za tkm (+ koszt przeładunku za tonę). Masa rozliczeniowa to większa z wartości: masa rzeczywista albo objętość × gęstość referencyjna (0,25 t/m³).
+- Koszt = masa rozliczeniowa × odległość × stawka za tkm (+ koszt przeładunku za tonę). Na kolei dochodzi stały koszt obsługi każdej użytej bocznicy (`koszt_bocznica`, 15 zł/t, PRZYKŁAD): dwa razy dla wariantu Kolejowy, raz dla Kolej z dowozem. Bez niego kolej wygrywałaby z drogą nawet na bardzo krótkiej trasie. Masa rozliczeniowa to większa z wartości: masa rzeczywista albo objętość × gęstość referencyjna (0,25 t/m³).
 - Czas = odległość ÷ średnia prędkość handlowa (+ czas przeładunku). Dla drogi 50 km/h, dla kolei 25 km/h, przeładunek 12 h.
 - Wszystkie stawki, prędkości i czasy mają status **PRZYKŁAD**: to wartości orientacyjne do zastąpienia ofertami przewoźników. Raport PDF zawiera o tym ostrzeżenie.
 

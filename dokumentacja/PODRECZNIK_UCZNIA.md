@@ -135,7 +135,7 @@ Przykład: 20 t na 700 km zestawem 34–40 t daje 20 × 700 × 0,101 = 1 414 kg 
 
 - Emisja jest liczona w ujęciu WTW (well-to-wheel): spalanie paliwa oraz jego wytworzenie i dostarczenie.
 - Wariant z dowozem lub przeładunkiem dodaje dowóz drogowy (domyślnie 50 km po każdej stronie) i emisję przeładunku (1,3 kg CO₂e na tonę za operację).
-- **Koszt** = masa rozliczeniowa × odległość × stawka za tkm, a na drodze dodatkowo opłata e-TOLL (od kilometra i pojazdu). Masa rozliczeniowa to większa z wartości: masa albo objętość × 0,25 t/m³.
+- **Koszt** = masa rozliczeniowa × odległość × stawka za tkm, a na drodze dodatkowo opłata e-TOLL (od kilometra i pojazdu). Na kolei dochodzi opłata za obsługę każdej użytej bocznicy (15 zł za tonę, PRZYKŁAD). Masa rozliczeniowa to większa z wartości: masa albo objętość × 0,25 t/m³.
 - **Czas:** na drodze jazda (70 km/h) z przerwami i odpoczynkiem kierowcy; na kolei odległość ÷ średnia prędkość handlowa plus oczekiwanie na pociąg; do tego przeładunki.
 - **Ocena:** CO₂e, koszt i czas są sprowadzane do skali 0–1 w skali logarytmicznej. Dzięki temu skrajny wariant (np. lotniczy) nie spłaszcza różnic między pozostałymi. Potem liczona jest średnia ważona z wag suwaków.
 

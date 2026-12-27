@@ -18,6 +18,7 @@ gestosc_ref,0.25,t/m3,Gęstość referencyjna do masy rozliczeniowej (max z masy
 koszt_road,0.25,PLN/tkm,Koszt przewozu drogowego,brak źródła: wartość przykładowa do zmiany przez użytkownika,2026,Przykładowa wartość,PRZYKŁAD - zastąp stawkami z ofert
 koszt_rail,0.15,PLN/tkm,Koszt przewozu kolejowego,brak źródła: wartość przykładowa do zmiany przez użytkownika,2026,Przykładowa wartość,PRZYKŁAD - zastąp stawkami z ofert
 koszt_transship,40,PLN/t,Koszt jednej operacji przeładunku,brak źródła: wartość przykładowa do zmiany przez użytkownika,2026,Przykładowa wartość,PRZYKŁAD - zastąp stawkami z ofert
+koszt_bocznica,15,PLN/t,"Koszt obsługi jednej bocznicy (podstawienie wagonów i manewry)",brak źródła: wartość przykładowa do zmiany przez użytkownika,2026,"Przykładowa wartość, za każdą bocznicę użytą w wariancie",PRZYKŁAD - zastąp stawkami z ofert
 predkosc_road,50,km/h,Średnia prędkość handlowa transportu drogowego (z przerwami kierowcy),brak źródła: wartość przykładowa do zmiany przez użytkownika,2026,Przykładowa wartość,PRZYKŁAD - ustaw wg doświadczenia
 predkosc_rail,25,km/h,Średnia prędkość handlowa transportu kolejowego (z postojami),brak źródła: wartość przykładowa do zmiany przez użytkownika,2026,Przykładowa wartość,PRZYKŁAD - ustaw wg doświadczenia
 czas_transship,12,h,Czas jednej operacji przeładunku wraz z oczekiwaniem,brak źródła: wartość przykładowa do zmiany przez użytkownika,2026,Przykładowa wartość,PRZYKŁAD - ustaw wg doświadczenia

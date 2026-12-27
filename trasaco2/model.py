@@ -374,6 +374,7 @@ NADPISYWALNE = {"koszt_road": ("Koszt przewozu drogowego (bez opłat drogowych)"
                 "predkosc_rail": ("Średnia prędkość handlowa kolei", "km/h", 1.0),
                 "oczekiwanie_pociag_h": ("Oczekiwanie na odjazd pociągu", "h", 0.0),
                 "koszt_transship": ("Koszt jednego przeładunku", "PLN/t", 0.0),
+                "koszt_bocznica": ("Koszt obsługi jednej bocznicy", "PLN/t", 0.0),
                 "czas_transship": ("Czas jednego przeładunku z oczekiwaniem", "h", 0.0),
                 "dowoz_km": ("Domyślny dowóz do terminala", "km", 0.0)}
 
@@ -472,13 +473,13 @@ def oblicz_warianty(zlecenie, P, trakcja=TRAKCJA_DOMYSLNA):
         # mają bocznicę. W przeciwnym razie trzeba dowozu i przeładunku, czyli wariantu intermodalnego.
         "Kolejowy": dict(
             co2_kg=masa * km_rail * co2_rail,
-            koszt_pln=rozl * km_rail * P["koszt_rail"],
+            koszt_pln=rozl * km_rail * P["koszt_rail"] + 2 * rozl * P["koszt_bocznica"],
             czas_h=km_rail / P["predkosc_rail"] + P["oczekiwanie_pociag_h"],
         ),
         # kolej z jedną bocznicą: dowóz i przeładunek tylko po stronie bez bocznicy
         "Kolej z dowozem": dict(
             co2_kg=masa * (d * co2_road + km_rail * co2_rail) + masa * P["co2_transship"],
-            koszt_pln=rozl * (d * koszt_road + km_rail * P["koszt_rail"]) + rozl * P["koszt_transship"] + d * dodatki_km,
+            koszt_pln=rozl * (d * koszt_road + km_rail * P["koszt_rail"]) + rozl * (P["koszt_transship"] + P["koszt_bocznica"]) + d * dodatki_km,
             czas_h=d / P["predkosc_road"] + km_rail / P["predkosc_rail"] + P["czas_transship"] + P["oczekiwanie_pociag_h"],
         ),
         "Intermodalny": dict(

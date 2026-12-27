@@ -33,7 +33,7 @@ def test_nadpisanie_zmienia_wynik_status_i_nie_psuje_oryginalu():
     P2, DF2 = M.z_nadpisaniami(P, DF, {"koszt_rail": 0.5, "predkosc_rail": 40.0, "koszt_road": P["koszt_road"]})
     assert P2["koszt_rail"] == 0.5 and P2["predkosc_rail"] == 40.0 and P["koszt_rail"] != 0.5       # oryginał bez zmian
     w, w2 = M.oblicz_warianty(ZL, P), M.oblicz_warianty(ZL, P2)
-    assert w2["Kolejowy"]["koszt_pln"] == pytest.approx(20 * 700 * 0.5)
+    assert w2["Kolejowy"]["koszt_pln"] == pytest.approx(20 * 700 * 0.5 + 2 * 20 * P["koszt_bocznica"])
     assert w2["Kolejowy"]["czas_dni"] < w["Kolejowy"]["czas_dni"]
     D2 = DF2.set_index("klucz")
     assert D2.loc["koszt_rail", "status"].startswith("UŻYTKOWNIK") and D2.loc["koszt_rail", "wartosc"] == 0.5

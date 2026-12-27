@@ -33,7 +33,7 @@ Przykład z domyślnymi ustawieniami (kolej elektryczna, polski miks energii, CO
 | Wariant | CO₂e [kg] | Koszt [PLN] | Czas [dni] |
 | --- | --- | --- | --- |
 | Drogowy | 1 440 | 3 211 | 0,3 |
-| Kolejowy | 222 | 1 714 | 1,8 |
+| Kolejowy | 222 | 2 434 | 1,8 |
 
 - Dla porównania: kolej przy średniej UE (trakcja „elektryczna”): 131 kg; kolej spalinowa: 351 kg.
 - Ten sam przewóz drogowy na innym paliwie (diesel 1 440 kg): Elektryczny 1 146 kg, CNG 1 398 kg, LNG 1 455 kg, HVO 274 kg. Gaz kopalny prawie nic nie zmienia (LNG wychodzi nawet trochę gorzej niż diesel), bo mniej dwutlenku węgla w spalinach równoważą emisje przy wydobyciu i transporcie paliwa oraz wyższe zużycie. To szacunki; elektryczny z polskim urzędowym wskaźnikiem CO₂e, tym samym co kolej, HVO zależy od surowca.
@@ -52,6 +52,7 @@ Plan B przy braku internetu: przykład działa bez sieci; przycisk „Oblicz odl
 - **Co z kierowcą i opłatami?** Czas drogowy ma przerwy i odpoczynek z rozp. (WE) 561/2006, a koszt opłatę e-TOLL wg obwieszczeń.
 - **Od kiedy kolej się opłaca?** To zależy od zlecenia: próg opłacalności liczy model i pokazuje go pod tabelą. Wynik zależy od przykładowych stawek.
 - **Czy HVO naprawdę daje taki spadek?** To szacunek z danych brytyjskich (Defra 2026), a wynik mocno zależy od surowca.
+- **Czy koleją opłaca się wozić nawet na kilku kilometrach?** Nie. Model dolicza stały koszt obsługi każdej bocznicy (15 zł/t, wartość przykładowa), więc kolej od bocznicy do bocznicy jest tańsza od drogi dopiero od pewnej odległości: pokazuje ją próg opłacalności pod tabelą.
 - **Co jest przykładowe?** Koszty, prędkości i czasy obsługi (status PRZYKŁAD). Planujemy zastąpić je stawkami przewoźników.
 - **Czy porównaliście z innym kalkulatorem?** [Uzupełnić po porównaniu z EcoTransIT; jeśli nie wykonano, powiedzieć wprost, że to następny krok i że narzędzie do tego jest w aplikacji.]
 - **Dlaczego kolej bywa lepsza, a lot gorszy?** Lot emituje wielokrotnie więcej CO₂e na tonokilometr (wartości GLEC); kolej elektryczna ma najniższy współczynnik nawet z polskim miksem energii, choć jest on wyższy niż średnia UE.

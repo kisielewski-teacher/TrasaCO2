@@ -34,7 +34,8 @@ def test_prog_zgodny_z_bezposrednim_przeliczeniem(wariant, pole, klucz):
 
 def test_domyslne_progi_sensowne_i_ulozone():
     pr = M.progi_oplacalnosci(ZL, P, trakcja="elektryczna")
-    assert pr["Kolejowy"]["koszt"] == 0.0 and pr["Kolejowy"]["co2"] == 0.0            # bez dowozu kolej wygrywa od razu
+    assert pr["Kolejowy"]["co2"] == 0.0                                                 # emisyjnie kolej bez dowozu wygrywa od razu
+    assert 0 < pr["Kolejowy"]["koszt"] < pr["Kolej z dowozem"]["koszt"]                 # kosztowo dopiero po opłaceniu bocznic
     assert 0 < pr["Kolej z dowozem"]["koszt"] < pr["Intermodalny"]["koszt"]             # jeden dowóz < dwa dowozy
     assert pr["Intermodalny"]["co2"] < pr["Intermodalny"]["koszt"]                      # emisyjnie kolej wygrywa wcześniej niż kosztowo
     assert all(v["czas"] is None for v in pr.values())                                  # kolej wolniejsza przy domyślnych czasach
@@ -86,7 +87,7 @@ def test_ostrzezenie_nigdy_tansza_kolej():
 def test_dostepny_najtanszy_wariant_w_ostrzezeniu_zalezy_od_bocznic():
     z = dict(ZL, km_drogowe=200)
     assert "„Intermodalny”" in M.ostrzezenia(z, P, trakcja="elektryczna")[0]
-    assert M.ostrzezenia(dict(z, bocznica_nadawca=True, bocznica_odbiorca=True), P, trakcja="elektryczna") == []     # kolej bez dowozu opłaca się od 1 km
+    assert M.ostrzezenia(dict(z, bocznica_nadawca=True, bocznica_odbiorca=True, km_drogowe=400), P, trakcja="elektryczna") == []     # powyżej progu kolei bez dowozu
 
 
 def test_csv_ostrzezenie_z_progiem():
