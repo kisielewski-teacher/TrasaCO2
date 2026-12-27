@@ -66,6 +66,8 @@ def wypisz(wyniki, trakcja):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):   # Windows z cp1250 nie ma znaku ₂
+        sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plik", default=str(Path(__file__).with_name("trasy_do_porownania.csv")))
     ap.add_argument("--trakcja", default=M.TRAKCJA_DOMYSLNA, choices=[*M.TRAKCJE, "wszystkie"])

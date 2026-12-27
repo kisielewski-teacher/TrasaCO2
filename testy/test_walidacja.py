@@ -1,6 +1,9 @@
 import sys
+import os
+import subprocess
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -75,3 +78,16 @@ def test_instrukcja_ecotransit_ma_aktualne_liczby_z_modelu():
         oczek = [M.oblicz_warianty(zl, P, t) for t in ("elektryczna", "elektryczna (Polska)", "elektryczna (Polska, CO₂e)", "spalinowa")]
         assert int(drog) == pytest.approx(oczek[0]["Drogowy"]["co2_kg"], abs=1)
         assert [int(ue), int(pl), int(co2e), int(diesel)] == [pytest.approx(o["Kolejowy"]["co2_kg"], abs=1) for o in oczek]
+
+
+@pytest.mark.parametrize("argumenty", [["--help"], ["--trakcja", "wszystkie"]])
+def test_skrypt_dziala_w_konsoli_z_polska_strona_kodowa(argumenty, tmp_path):
+    """Konsola i potoki Windows (cp1250) nie mają znaku ₂, a skrypt wypisuje CO₂e."""
+    katalog = Path(__file__).parent.parent / "walidacja"
+    arkusz = tmp_path / "trasy.csv"
+    pd.read_csv(katalog / "trasy_do_porownania.csv").assign(
+        km_drogowe=500, km_kolejowe=480, masa_t=20,
+        ecotransit_drogowy_kg=900, ecotransit_kolejowy_kg=200).to_csv(arkusz, index=False)
+    wynik = subprocess.run([sys.executable, str(katalog / "porownaj.py"), "--plik", str(arkusz), *argumenty],
+                           capture_output=True, env=dict(os.environ, PYTHONIOENCODING="cp1250"), timeout=60)
+    assert wynik.returncode == 0, (wynik.stdout + wynik.stderr).decode("utf-8", "replace")[-400:]
