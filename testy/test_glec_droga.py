@@ -47,12 +47,12 @@ def test_gaz_z_table_8(paliwo_klasa, g):
 
 
 @pytest.mark.parametrize("paliwo", ["CNG", "LNG"])
-def test_klasy_bez_wartosci_glec_zostaja_szacunkiem_z_defry(paliwo):
+def test_klasy_bez_wartosci_glec_maja_proporcje_gaz_do_diesla_z_zestawu_34_40(paliwo):
+    proporcja = GAZ[(paliwo, "Zestaw 34–40 t")] / TABLE_8["co2_road"]
     klasy = [k for k in M.KLASY_POJAZDU if (paliwo, k) not in GAZ]
-    assert klasy
+    assert "Zestaw do 34 t" in klasy
     for klasa in klasy:
-        oczekiwane = P[M.KLASY_POJAZDU[klasa]] * P[f"wsp_paliwo_{paliwo.lower()}"] * (1 + P["kara_energetyczna_gaz"])
-        assert _wsp(paliwo, klasa) == pytest.approx(oczekiwane), klasa
+        assert _wsp(paliwo, klasa) == pytest.approx(P[M.KLASY_POJAZDU[klasa]] * proporcja), klasa
 
 
 def test_uzyte_wartosci_gazu_trafiaja_do_zrodel_raportu():

@@ -18,7 +18,7 @@ PRAD_KOBIZE = next(k for k, v in M.PRADY.items() if v == "wsp_siec_pl")
 PLIKI = ["app.py", "README.md", "trasaco2/model.py", "trasaco2/report.py", "trasaco2/styl.py",
          "walidacja/INSTRUKCJA_ECOTRANSIT.md"] + sorted(f"dokumentacja/{p.name}" for p in (KORZEN / "dokumentacja").glob("*.md"))
 # Zwroty, w których chodzi o sam dwutlenek węgla, a nie o wynik w ekwiwalencie.
-SAM_GAZ = re.compile(r"sam(?:o)? CO₂|tylko CO₂ ze spalania|\(CO₂ ze spalania|pochłanianie CO₂|10-40 kg CO₂|kg CO₂/MWh|R-744 \(CO₂\)|nie tylko CO₂")
+SAM_GAZ = re.compile(r"sam(?:o)? CO₂|tylko CO₂ ze spalania|\(CO₂ ze spalania|pochłanianie CO₂|10-40 kg CO₂|kg CO₂/MWh|R-744 \(CO₂\)|nie tylko CO₂|biogenicznego CO₂")
 NOTA = "tylko CO₂ ze spalania"
 
 

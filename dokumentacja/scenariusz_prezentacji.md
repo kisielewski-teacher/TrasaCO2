@@ -36,7 +36,7 @@ Przykład z domyślnymi ustawieniami (kolej elektryczna, polski miks energii, CO
 | Kolejowy | 275 | 2 124 | 2,0 |
 
 - Dla porównania: kolej przy średniej UE (trakcja „elektryczna”): 163 kg; kolej spalinowa: 435 kg.
-- Ten sam przewóz drogowy na innym paliwie: Elektryczny 1 302 kg, CNG 1 327 kg, LNG 1 504 kg, HVO 311 kg (to szacunki; elektryczny z polskim urzędowym wskaźnikiem CO₂e, tym samym co kolej, HVO zależy od surowca).
+- Ten sam przewóz drogowy na innym paliwie (diesel 1 637 kg): Elektryczny 1 302 kg, CNG 1 588 kg, LNG 1 653 kg, HVO 311 kg. Gaz kopalny prawie nic nie zmienia (LNG wychodzi nawet trochę gorzej niż diesel), bo mniej dwutlenku węgla w spalinach równoważą emisje przy wydobyciu i transporcie paliwa oraz wyższe zużycie. To szacunki; elektryczny z polskim urzędowym wskaźnikiem CO₂e, tym samym co kolej, HVO zależy od surowca.
 - Samolot na tej trasie: 15 898 kg.
 
 Zrzuty na wypadek awarii: `python dokumentacja/zrzuty_pokazu.py` (folder `zrzuty_pokazu/`: kroki pokazu i raport PDF).
