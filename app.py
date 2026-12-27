@@ -159,8 +159,10 @@ with t1:
                "Odległość kolejowa to szacunek między głównymi stacjami obu miejscowości (albo miejscowości terminali, jeśli je podasz), a dowóz do terminala to trasa drogowa. Wartości można poprawić ręcznie.")
     if st.session_state.get("km_info"):
         st.warning(st.session_state["km_info"])
-    m = st.session_state.get("mapa")
-    if m and (m["skad"], m["dokad"]) == (skad, dokad) and (rysunek := mapa.svg_mapy(skad, dokad, m["droga"], m["kolej"])):
+    trasy_mapy = st.session_state.get("mapa")
+    if trasy_mapy and (trasy_mapy["skad"], trasy_mapy["dokad"]) != (skad, dokad):
+        trasy_mapy = None
+    if trasy_mapy and (rysunek := mapa.svg_mapy(skad, dokad, trasy_mapy["droga"], trasy_mapy["kolej"])):
         st.markdown(rysunek, unsafe_allow_html=True)
     st.subheader("Transport samochodowy")
     c = st.columns(3)
@@ -312,7 +314,7 @@ with t1:
     walid = st.session_state.get("walidacja")
     st.caption("Koszty, prędkości i czasy to przykłady (status PRZYKŁAD). Stawki z ofert przewoźników wpiszesz w sekcji „Własne stawki i czasy” na dole strony.")
     pelne = st.checkbox("Pełna tabela źródeł w raporcie PDF (ok. 20 stron zamiast kilku)", key="pdf_pelne")
-    st.download_button("Pobierz raport PDF", raport_pdf(zl, w, oc, wagi, trakcja, DF_P, klient, walid, P, pelne),
+    st.download_button("Pobierz raport PDF", raport_pdf(zl, w, oc, wagi, trakcja, DF_P, klient, walid, P, pelne, mapa=trasy_mapy),
                        file_name="raport_co2.pdf", mime="application/pdf")
 
 with t2:

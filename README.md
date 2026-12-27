@@ -20,7 +20,7 @@ Plik buduje `python zbuduj_instalator.py` (wynik w `dist/`). Nowe wydanie powsta
 ## Co robi
 
 - Zlecenie (skąd, dokąd, masa, objętość, termin) -> siedem wariantów: drogowy, kolejowy, kolej z dowozem, intermodalny, lotniczy, wodny śródlądowy i morski. Dla każdego: CO₂e, koszt, czas i ocena. Rekomendacja przy wagach ustawionych suwakami (ocena w skali logarytmicznej, odporna na skrajne warianty).
-- Mapa trasy (droga i kolej na obrysie Polski), rysowana w aplikacji bez kafelków z internetu; dla przykładu działa offline.
+- Mapa trasy (droga i kolej na obrysie Polski), rysowana w aplikacji bez kafelków z internetu; dla przykładu działa offline. Trafia też do raportu PDF.
 - Odległości z map: droga (OSRM), tory (OpenRailRouting, między głównymi stacjami) i geokodowanie (Nominatim). Darmowe, bez klucza, dane OpenStreetMap.
 - Szczegóły modelu: 7 klas pojazdu, 10 rodzajów ładunku kolejowego, cztery trakcje (w tym dwa warianty polskiego miksu energii: KOBiZE i urzędowy wskaźnik CO₂e), chłodnia (+12% i wyciek czynnika chłodniczego), typy statków śródlądowych i morskich, rodzaje przewozu lotniczego.
 - Odpowiedniki emisji (drzewa, kilometry autem, litry benzyny, prąd) i raport PDF dla klienta ze źródłami i zastrzeżeniem.

@@ -3,6 +3,7 @@ import io
 from datetime import date
 from xml.sax.saxutils import escape
 
+from .mapa import rysunek_pdf
 from .model import uwaga_o_wskazniku, dowozy, CZYNNIK_POMIN, KLASA_AUTO, czynnik_chlodniczy, odpowiedniki, format_ilosci, bocznice, czy_tak, klasa_efektywna, ladunek_kolej, liczba_kierowcow, norma_euro, powrot_pojazdu, paliwo_drogowe, rok_etoll, ostrzezenia, liczba_pl, uzyte_parametry, prad_ladowania, PRAD_DOMYSLNY
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -10,7 +11,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import CondPageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import CondPageBreak, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 _FONTY = [("DejaVu", "DejaVuSans.ttf"), ("DejaVu-B", "DejaVuSans-Bold.ttf")]
 _KATALOGI = [str(__import__("pathlib").Path(__file__).parent / "fonts") + "/", "/usr/share/fonts/truetype/dejavu/", "C:/Windows/Fonts/", "/Library/Fonts/"]
@@ -118,8 +119,16 @@ def _opis_pradu(zlecenie):
 _BRAK = {"Lotniczy": "brak lotniska", "Wodny śródlądowy": "brak drogi wodnej", "Morski": "brak portu"}
 
 
-def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, klient="", walidacja=None, parametry=None, pelne_zrodla=False):
-    """Zwraca bajty PDF. wyniki_oceny: {wariant: ocena|None}; walidacja: {wariant: (ref, odchylenie_proc)}."""
+def _mapa_trasy(zlecenie, trasy, naglowek, maly):
+    """Nagłówek, rysunek i podpis mapy (trzymane razem); pusto, gdy nie ma przebiegów."""
+    rysunek = trasy and rysunek_pdf(zlecenie.get("skad", ""), zlecenie.get("dokad", ""), trasy.get("droga"), trasy.get("kolej"))
+    if not rysunek:
+        return []
+    return [KeepTogether([Paragraph("Mapa trasy", naglowek), rysunek, Paragraph("Trasy: © autorzy OpenStreetMap. Obrys: Natural Earth.", maly)])]
+
+
+def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, klient="", walidacja=None, parametry=None, pelne_zrodla=False, mapa=None):
+    """Zwraca bajty PDF. mapa: przebiegi {"droga", "kolej"} dla tych miejscowości albo None. wyniki_oceny: {wariant: ocena|None}; walidacja: {wariant: (ref, odchylenie_proc)}."""
     n, h, t, m, tab = _narzedzia()
     df_parametry, wszystkich = _wybierz_parametry(df_parametry, [zlecenie], parametry, trakcja, pelne_zrodla)
 
@@ -144,6 +153,7 @@ def raport_pdf(zlecenie, warianty, wyniki_oceny, wagi, trakcja, df_parametry, kl
                ["Dowóz do terminala", "nadawca: {:.0f} km, odbiorca: {:.0f} km".format(*dowozy(zlecenie, parametry))] if parametry else ["Dowóz do terminala", "domyślny"],
                ["Bocznice kolejowe", "nadawca: {}, odbiorca: {}".format(*("tak" if b else "nie" for b in bocznice(zlecenie)))]],
               [50 * mm, 120 * mm], 9, naglowek=False),
+          *_mapa_trasy(zlecenie, mapa, h, m),
           Paragraph("Porównanie wariantów", h)]
     wiersze = [["Wariant", "CO₂e [kg]", "Koszt [PLN]", "Czas [dni]", "Dostępny", "W terminie", "Ocena"]]
     for nazwa, w in warianty.items():

@@ -40,21 +40,27 @@ def _czysty(trasa):
     return punkty
 
 
-def svg_mapy(skad, dokad, droga, kolej):
-    """HTML z rysunkiem mapy w jednej linii (inaczej Markdown w Streamlit rozrywa blok). Pusty napis, gdy nie ma czego rysować."""
-    trasy = {k: v for k, v in (("droga", _czysty(droga)), ("kolej", _czysty(kolej))) if v}
-    if not trasy:
-        return ""
+def _trasy(droga, kolej):
+    return {k: v for k, v in (("droga", _czysty(droga)), ("kolej", _czysty(kolej))) if v}
+
+
+def _uklad(trasy, szerokosc, maks_wysokosc, margines):
+    """(funkcja punkt [szer., dł.] -> (x, y) z północą u góry, wysokość mapy). Wspólne dla ekranu i PDF."""
     wszystko = [tuple(p) for p in obrys()] + [p for t in trasy.values() for p in t]
     k = math.cos(math.radians(sum(la for la, _ in wszystko) / len(wszystko)))   # skrócenie stopnia długości
     x0, x1 = min(lo for _, lo in wszystko) * k, max(lo for _, lo in wszystko) * k
     y0, y1 = min(la for la, _ in wszystko), max(la for la, _ in wszystko)
-    skala = min((SZEROKOSC - 2 * MARGINES) / ((x1 - x0) or 1), (MAKS_WYSOKOSC - 2 * MARGINES) / ((y1 - y0) or 1))
-    lewy = (SZEROKOSC - (x1 - x0) * skala) / 2
-    wysokosc = round((y1 - y0) * skala + 2 * MARGINES)
+    skala = min((szerokosc - 2 * margines) / ((x1 - x0) or 1), (maks_wysokosc - 2 * margines) / ((y1 - y0) or 1))
+    lewy = (szerokosc - (x1 - x0) * skala) / 2
+    return (lambda p: (lewy + (p[1] * k - x0) * skala, margines + (y1 - p[0]) * skala)), round((y1 - y0) * skala + 2 * margines)
 
-    def xy(p):
-        return lewy + (p[1] * k - x0) * skala, MARGINES + (y1 - p[0]) * skala
+
+def svg_mapy(skad, dokad, droga, kolej):
+    """HTML z rysunkiem mapy w jednej linii (inaczej Markdown w Streamlit rozrywa blok). Pusty napis, gdy nie ma czego rysować."""
+    trasy = _trasy(droga, kolej)
+    if not trasy:
+        return ""
+    xy, wysokosc = _uklad(trasy, SZEROKOSC, MAKS_WYSOKOSC, MARGINES)
 
     def lista(punkty):
         return " ".join("{:.1f},{:.1f}".format(*xy(p)) for p in punkty)
@@ -80,3 +86,41 @@ def svg_mapy(skad, dokad, droga, kolej):
     el.append("</svg>")
     podpis = '<p style="text-align:center;font-size:.8rem;opacity:.8">Trasy: © autorzy OpenStreetMap. Obrys: Natural Earth.</p>'
     return '<div class="mapa-trasy">' + "".join(el).replace("\n", " ") + podpis + "</div>"
+
+
+def rysunek_pdf(skad, dokad, droga, kolej, szerokosc=420, maks_wysokosc=270):
+    """Ta sama mapa jako rysunek ReportLab (wektorowy) do raportu PDF. None, gdy nie ma czego rysować."""
+    from reportlab.graphics.shapes import Circle, Drawing, Line, PolyLine, Polygon, String
+    from reportlab.lib import colors
+
+    trasy = _trasy(droga, kolej)
+    if not trasy:
+        return None
+    legenda, margines = 18, 10
+    xy, wysokosc = _uklad(trasy, szerokosc, maks_wysokosc - legenda, margines)
+    calosc = wysokosc + legenda
+    d = Drawing(szerokosc, calosc)
+    d.hAlign = "CENTER"
+
+    def w_pdf(p):   # w PDF oś Y rośnie w górę
+        x, y = xy(p)
+        return x, calosc - y
+
+    def styl(nazwa):
+        kolor, kreski = STYLE[nazwa]
+        return dict(strokeColor=colors.HexColor(kolor), strokeWidth=2.2, strokeDashArray=[6, 4] if kreski else None)
+
+    d.add(Polygon([v for p in obrys() for v in w_pdf(p)], fillColor=colors.HexColor("#f4f4f4"), strokeColor=colors.grey, strokeWidth=0.7))
+    for nazwa, punkty in trasy.items():
+        d.add(PolyLine([v for p in punkty for v in w_pdf(p)], strokeLineJoin=1, **styl(nazwa)))
+    glowna = next(iter(trasy.values()))
+    for miasto, punkt in ((skad, glowna[0]), (dokad, glowna[-1])):
+        x, y = w_pdf(punkt)
+        kotwica, dx = ("end", -7) if x > szerokosc * 0.6 else ("start", 7)
+        d.add(Circle(x, y, 3.5, fillColor=colors.black, strokeColor=None))
+        d.add(String(x + dx, y - 3.5, str(miasto), fontName="DejaVu-B", fontSize=10, textAnchor=kotwica))
+    for i, nazwa in enumerate(trasy):
+        x = margines + i * 100
+        d.add(Line(x, 6, x + 28, 6, **styl(nazwa)))
+        d.add(String(x + 34, 3, nazwa, fontName="DejaVu", fontSize=9))
+    return d
