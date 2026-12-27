@@ -55,7 +55,7 @@
 
 ## Wydanie
 
-- `TrasaCO2.bat` (jeden plik z projektem w środku): sprawdzić na czystym komputerze bez Pythona (samo działanie instalatora Pythona, komunikat SmartScreen i reakcja antywirusa innego niż Defender nie były testowane; wersja i suma kontrolna Pythona są wpisane na stałe w `uruchom.bat`, więc co jakiś czas je zaktualizować).
+- `TrasaCO2.bat` (jeden plik z projektem w środku): wydanie 1.28 sprawdzone 2026-12-27 w pustym folderze na komputerze z Pythonem (instalacja bibliotek i start ok. 2 min, przykład i raport PDF działają). Zostaje czysty komputer bez Pythona (samo działanie instalatora Pythona, komunikat SmartScreen i reakcja antywirusa innego niż Defender nie były testowane; wersja i suma kontrolna Pythona są wpisane na stałe w `uruchom.bat`, więc co jakiś czas je zaktualizować).
 - Hosting aplikacji Streamlit (Streamlit Community Cloud lub własny serwer) i domena.
 
 ## Sprzedaż i monetyzacja
