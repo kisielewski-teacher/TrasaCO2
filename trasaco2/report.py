@@ -317,24 +317,32 @@ def markdown_do_docx(md):
     """Zamienia szkic ESG (nagłówki #/##, punkty -, tabele |, **pogrubienie**) na plik Word (.docx) bez dodatkowych bibliotek.
     Zwraca bajty. Formatowanie jest bezpośrednie (bez pliku stylów), więc dokument otwiera się w Wordzie i LibreOffice."""
     import zipfile
-    cialo, tabela = [], []
+    cialo, tabela, do_prawej = [], [], set()   # do_prawej: numery kolumn z separatorem „---:”
 
     def zrzuc_tabele():
         if not tabela:
             return
         wiersze = []
         for nr, kom in enumerate(tabela):
-            komorki = "".join(f'<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr><w:p>{_runy(k, pogrubienie=nr == 0)}</w:p></w:tc>' for k in kom)
-            wiersze.append(f"<w:tr>{komorki}</w:tr>")
+            tlo = '<w:shd w:val="clear" w:color="auto" w:fill="E6EFE6"/>' if nr == 0 else ""
+            komorki = "".join(
+                f'<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>{tlo}</w:tcPr><w:p><w:pPr><w:spacing w:before="40" w:after="40"/>'
+                + ('<w:jc w:val="right"/>' if i in do_prawej else "") + f'</w:pPr>{_runy(k, pogrubienie=nr == 0)}</w:p></w:tc>'
+                for i, k in enumerate(kom))
+            naglowek = "<w:trPr><w:tblHeader/></w:trPr>" if nr == 0 else ""
+            wiersze.append(f"<w:tr>{naglowek}{komorki}</w:tr>")
         obramowanie = "".join(f'<w:{b} w:val="single" w:sz="4" w:space="0" w:color="808080"/>' for b in ("top", "left", "bottom", "right", "insideH", "insideV"))
-        cialo.append(f'<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>{obramowanie}</w:tblBorders></w:tblPr>{"".join(wiersze)}</w:tbl><w:p/>')
+        cialo.append(f'<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>{obramowanie}</w:tblBorders><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>{"".join(wiersze)}</w:tbl><w:p/>')
         tabela.clear()
+        do_prawej.clear()
 
     for linia in md.splitlines():
         if linia.startswith("|"):
             kom = [k.strip() for k in linia.strip().strip("|").split("|")]
-            if not all(set(k) <= set("-: ") for k in kom):   # wiersz „| --- |” to tylko separator
+            if not all(set(k) <= set("-: ") for k in kom):
                 tabela.append(kom)
+            else:   # wiersz „| --- |” to tylko separator i wyrównanie kolumn
+                do_prawej.update(i for i, k in enumerate(kom) if k.endswith(":"))
             continue
         zrzuc_tabele()
         if not linia.strip():
@@ -344,7 +352,7 @@ def markdown_do_docx(md):
         elif linia.startswith("## "):
             cialo.append(f'<w:p><w:pPr><w:spacing w:before="240" w:after="120"/></w:pPr>{_runy(linia[3:], 28, True)}</w:p>')
         elif linia.startswith("- "):
-            cialo.append(f'<w:p><w:pPr><w:ind w:left="360" w:hanging="260"/></w:pPr>{_runy("• " + linia[2:])}</w:p>')
+            cialo.append(f'<w:p><w:pPr><w:spacing w:after="40"/><w:ind w:left="360" w:hanging="260"/></w:pPr>{_runy("• " + linia[2:])}</w:p>')
         else:
             cialo.append(f"<w:p>{_runy(linia)}</w:p>")
     zrzuc_tabele()

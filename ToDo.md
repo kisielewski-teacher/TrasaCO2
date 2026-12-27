@@ -77,4 +77,4 @@
 ## Pomysły
 
 - Odpowiedniki emisji (`trasaco2/data/odpowiedniki.csv`): potwierdzić współczynnik pochłaniania drzewa (22 kg CO₂/rok, zakres 10-40) w źródle pierwotnym, dodać lot krótkodystansowy (Defra 2026, arkusz lotów nie został jeszcze odnaleziony) i współczynniki dla polskich aut/kolei zamiast brytyjskich.
-- Szkic ESG (`szablon_esg_md` w `report.py`) ma eksport do Markdown i Word (`markdown_do_docx`, własny zapis bez bibliotek, sprawdzony tylko jako poprawny XML/ZIP, nie otwarty w Wordzie ani LibreOffice: otworzyć i obejrzeć). Dodać dopasowanie do ESRS E1 po konsultacji z doradcą ESG; sprawdzić, czy sformułowania o metodyce nie sugerują zgodności z ISO 14083 (obecnie tego nie twierdzą).
+- Szkic ESG (`szablon_esg_md` w `report.py`) ma eksport do Markdown i Word (`markdown_do_docx`, własny zapis bez bibliotek, obejrzany w Wordzie 2026-12-27; w LibreOffice nie sprawdzony). Dodać dopasowanie do ESRS E1 po konsultacji z doradcą ESG; sprawdzić, czy sformułowania o metodyce nie sugerują zgodności z ISO 14083 (obecnie tego nie twierdzą).
