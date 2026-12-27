@@ -11,7 +11,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from trasaco2 import mapa, routing as R  # noqa: E402
+from trasaco2 import mapa, model as M, routing as R  # noqa: E402
 
 APP = str(Path(__file__).parent.parent / "app.py")
 NS = "{http://www.w3.org/2000/svg}"
@@ -206,3 +206,9 @@ def test_odmowa_serwera_torow_to_brak_polaczenia_a_nie_brak_sieci(monkeypatch):
     assert R._pobierz("https://routing.openrailrouting.org/route?x=1")["message"].startswith("Connection")
     with pytest.raises(R.BladTrasy):
         R._pobierz("https://router.project-osrm.org/route")
+
+
+def test_liczby_przykladu_to_liczby_z_routingu():
+    """Zmierzone 2026-12-27 funkcjami przycisku „Oblicz odległości z mapy”, żeby kliknięcie po przykładzie nie zmieniało wyników."""
+    d = M.PRZYKLAD_POKAZOWY
+    assert (d["km"], d["km_rail"], d["km_lot"]) == (484.0, 476.0, 376.0)

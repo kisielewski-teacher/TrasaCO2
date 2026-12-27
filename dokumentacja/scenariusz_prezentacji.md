@@ -32,12 +32,12 @@ Przykład z domyślnymi ustawieniami (kolej elektryczna, polski miks energii, CO
 
 | Wariant | CO₂e [kg] | Koszt [PLN] | Czas [dni] |
 | --- | --- | --- | --- |
-| Drogowy | 1 637 | 3 649 | 0,4 |
-| Kolejowy | 275 | 2 124 | 2,0 |
+| Drogowy | 1 440 | 3 211 | 0,3 |
+| Kolejowy | 222 | 1 714 | 1,8 |
 
-- Dla porównania: kolej przy średniej UE (trakcja „elektryczna”): 163 kg; kolej spalinowa: 435 kg.
-- Ten sam przewóz drogowy na innym paliwie (diesel 1 637 kg): Elektryczny 1 302 kg, CNG 1 588 kg, LNG 1 653 kg, HVO 311 kg. Gaz kopalny prawie nic nie zmienia (LNG wychodzi nawet trochę gorzej niż diesel), bo mniej dwutlenku węgla w spalinach równoważą emisje przy wydobyciu i transporcie paliwa oraz wyższe zużycie. To szacunki; elektryczny z polskim urzędowym wskaźnikiem CO₂e, tym samym co kolej, HVO zależy od surowca.
-- Samolot na tej trasie: 15 898 kg.
+- Dla porównania: kolej przy średniej UE (trakcja „elektryczna”): 131 kg; kolej spalinowa: 351 kg.
+- Ten sam przewóz drogowy na innym paliwie (diesel 1 440 kg): Elektryczny 1 146 kg, CNG 1 398 kg, LNG 1 455 kg, HVO 274 kg. Gaz kopalny prawie nic nie zmienia (LNG wychodzi nawet trochę gorzej niż diesel), bo mniej dwutlenku węgla w spalinach równoważą emisje przy wydobyciu i transporcie paliwa oraz wyższe zużycie. To szacunki; elektryczny z polskim urzędowym wskaźnikiem CO₂e, tym samym co kolej, HVO zależy od surowca.
+- Samolot na tej trasie: 15 767 kg.
 
 Zrzuty na wypadek awarii: `python dokumentacja/zrzuty_pokazu.py` (folder `zrzuty_pokazu/`: kroki pokazu i raport PDF).
 

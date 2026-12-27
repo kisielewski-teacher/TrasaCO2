@@ -628,8 +628,8 @@ def najlepszy(warianty, wagi):
 
 
 # Przypadek pokazowy dla przycisku „Pokaż przykład” (klucze to klucze widgetów formularza). Odległości są stałe, żeby pokaz działał bez sieci:
-# Gdańsk – Wrocław: ok. 550 km drogą, ok. 590 km koleją, ok. 380 km po linii prostej (lot).
-PRZYKLAD_POKAZOWY = dict(skad="Gdańsk", dokad="Wrocław", klient="Przykład pokazowy", km=550.0, km_rail=590.0, km_lot=380.0,
+# Gdańsk – Wrocław: 484 km drogą, 476 km koleją, 376 km po linii prostej (lot), z routingu 2026-12-27.
+PRZYKLAD_POKAZOWY = dict(skad="Gdańsk", dokad="Wrocław", klient="Przykład pokazowy", km=484.0, km_rail=476.0, km_lot=376.0,
                          masa=24.0, obj=60.0, termin=5.0, klasa=KLASA_AUTO, ladunek=LADUNKI_KOLEJ[0], b_nadawca=True, b_odbiorca=True,
                          lotnisko=False, droga_wodna=False, port_morski=False, chlodnia=False, km_wod=0.0, km_mor=0.0, typ_statku=STATEK_DOMYSLNY)
 
